@@ -1,3 +1,4 @@
+import { normalizeDecimalInput } from "@/utils/format";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { CalendarIcon, Sparkles } from "lucide-react";
@@ -274,7 +275,7 @@ export default function RegisterEventDialog({
                 <FormItem>
                   <FormLabel>{t('animals.birthWeightKg')}</FormLabel>
                   <FormControl>
-                    <Input {...field} type="number" step="0.1" placeholder={t('animals.birthWeightExample')} />
+                    <Input {...field} type="text" inputMode="decimal" onChange={(e) => field.onChange(normalizeDecimalInput(e.target.value))} placeholder={t('animals.birthWeightExample')} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -453,7 +454,7 @@ export default function RegisterEventDialog({
                 <FormItem>
                   <FormLabel>{t('animals.price')}</FormLabel>
                   <FormControl>
-                    <Input {...field} type="number" step="0.01" placeholder={t('animals.priceExample')} />
+                    <Input {...field} type="text" inputMode="decimal" onChange={(e) => field.onChange(normalizeDecimalInput(e.target.value))} placeholder={t('animals.priceExample')} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

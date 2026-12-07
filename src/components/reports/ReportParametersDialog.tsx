@@ -1,3 +1,4 @@
+import { normalizeDecimalInput } from "@/utils/format";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -350,11 +351,12 @@ export default function ReportParametersDialog({
               {param.type === 'number' && !isBooleanParameter(param.name) && (
                 <Input
                   id={param.name}
-                  type="number"
+                  type="text"
+                  inputMode="decimal"
                   value={formData[param.name] || ''}
                   onChange={(e) => setFormData(prev => ({
                     ...prev,
-                    [param.name]: e.target.value
+                    [param.name]: normalizeDecimalInput(e.target.value)
                   }))}
                   placeholder={getParameterPlaceholder(param.name)}
                   className={errors[param.name] ? "border-destructive" : ""}

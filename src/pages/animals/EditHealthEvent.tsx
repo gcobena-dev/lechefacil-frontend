@@ -1,3 +1,4 @@
+import { normalizeDecimalInput } from "@/utils/format";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getAnimal } from "@/services/animals";
@@ -249,6 +250,7 @@ export default function EditHealthEvent() {
                   <Label htmlFor="duration_days">{t("health.treatmentDuration")} *</Label>
                   <Input
                     type="number"
+                    inputMode="numeric"
                     id="duration_days"
                     name="duration_days"
                     min="1"
@@ -276,6 +278,7 @@ export default function EditHealthEvent() {
                     <Label htmlFor="withdrawal_days">{t("health.withdrawalDaysAfter")} *</Label>
                     <Input
                       type="number"
+                      inputMode="numeric"
                       id="withdrawal_days"
                       name="withdrawal_days"
                       min="1"
@@ -313,13 +316,13 @@ export default function EditHealthEvent() {
             <div className="space-y-2">
               <Label htmlFor="cost">{t("health.cost")}</Label>
               <Input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 id="cost"
                 name="cost"
-                step="0.01"
-                min="0"
+                autoComplete="off"
                 value={formData.cost}
-                onChange={handleChange}
+                onChange={(e) => setFormData((prev: any) => ({ ...prev, cost: normalizeDecimalInput(e.target.value) }))}
               />
             </div>
 

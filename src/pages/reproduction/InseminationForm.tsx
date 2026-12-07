@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "@/utils/errors";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -74,8 +75,12 @@ export default function InseminationForm() {
       });
       toast({ title: t("reproduction.inseminationRecorded") });
       navigate("/reproduction/inseminations");
-    } catch {
-      toast({ title: "Error", variant: "destructive" });
+    } catch (e) {
+      toast({
+        title: t("common.error"),
+        description: getApiErrorMessage(e, t("common.errorOccurred")),
+        variant: "destructive",
+      });
     }
   };
 
@@ -169,6 +174,7 @@ export default function InseminationForm() {
               <Label>{t("reproduction.strawCount")}</Label>
               <Input
                 type="number"
+                inputMode="numeric"
                 min={1}
                 value={strawCount}
                 onChange={(e) => setStrawCount(parseInt(e.target.value) || 1)}

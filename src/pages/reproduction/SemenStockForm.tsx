@@ -1,3 +1,5 @@
+import { normalizeDecimalInput } from "@/utils/format";
+import { getApiErrorMessage } from "@/utils/errors";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -105,8 +107,12 @@ export default function SemenStockForm() {
         toast({ title: t("reproduction.stockAdded") });
       }
       navigate("/reproduction/semen");
-    } catch {
-      toast({ title: "Error", variant: "destructive" });
+    } catch (e) {
+      toast({
+        title: t("common.error"),
+        description: getApiErrorMessage(e, t("common.errorOccurred")),
+        variant: "destructive",
+      });
     }
   };
 
@@ -165,6 +171,7 @@ export default function SemenStockForm() {
                 <Label>{t("reproduction.currentQuantity")}</Label>
                 <Input
                   type="number"
+                  inputMode="numeric"
                   min={0}
                   value={currentQuantity}
                   onChange={(e) => setCurrentQuantity(e.target.value)}
@@ -176,6 +183,7 @@ export default function SemenStockForm() {
               <Label>{t("reproduction.initialQuantity")} *</Label>
               <Input
                 type="number"
+                inputMode="numeric"
                 min={1}
                 value={initialQuantity}
                 onChange={(e) => setInitialQuantity(e.target.value)}
@@ -232,11 +240,11 @@ export default function SemenStockForm() {
             <div className="space-y-2">
               <Label>{t("reproduction.costPerStraw")}</Label>
               <Input
-                type="number"
-                step="0.01"
-                min={0}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
                 value={costPerStraw}
-                onChange={(e) => setCostPerStraw(e.target.value)}
+                onChange={(e) => setCostPerStraw(normalizeDecimalInput(e.target.value))}
               />
             </div>
             <div className="space-y-2">

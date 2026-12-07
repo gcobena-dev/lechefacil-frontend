@@ -149,6 +149,7 @@ export default {
     "Acabamos de recargar los datos más recientes. Revisá los cambios y volvé a guardar.",
   statusRequiredTitle: "Estado requerido",
   statusRequiredDesc: "Debes seleccionar un estado para continuar.",
+  removePhoto: "Quitar foto",
 
   // Detalle
   loading: "Cargando...",

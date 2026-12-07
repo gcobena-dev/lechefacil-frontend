@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "@/utils/errors";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -99,8 +100,8 @@ export default function SireForm() {
       navigate("/reproduction/sires");
     } catch (e) {
       toast({
-        title: "Error",
-        description: e instanceof Error ? e.message : undefined,
+        title: t("common.error"),
+        description: getApiErrorMessage(e, t("common.errorOccurred")),
         variant: "destructive",
       });
     }

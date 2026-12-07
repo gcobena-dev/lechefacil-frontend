@@ -1,3 +1,4 @@
+import { normalizeDecimalInput } from "@/utils/format";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -113,16 +114,11 @@ export default function MilkPriceForm() {
                 <Label htmlFor="pricePerL">{t('milk.pricePerLiterRequired')}</Label>
                 <Input
                   id="pricePerL"
-                  type="number"
-                  step="0.01"
-                  min={0}
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
                   value={formData.pricePerL}
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    if (v === "") return handleInputChange("pricePerL", v);
-                    const n = parseFloat(v);
-                    handleInputChange("pricePerL", (isNaN(n) || n < 0) ? "0" : v);
-                  }}
+                  onChange={(e) => handleInputChange("pricePerL", normalizeDecimalInput(e.target.value))}
                   placeholder="0.00"
                   required
                 />

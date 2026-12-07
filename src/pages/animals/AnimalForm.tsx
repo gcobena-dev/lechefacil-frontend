@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "@/utils/errors";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -100,6 +101,8 @@ export default function AnimalForm() {
   });
 
   const [photos, setPhotos] = useState<PhotoFile[]>([]);
+  // Field errors show next to the field after the first save attempt
+  const [triedSubmit, setTriedSubmit] = useState(false);
   const [existingPhotos, setExistingPhotos] = useState<any[]>([]);
   const [photosToDelete, setPhotosToDelete] = useState<string[]>([]);
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
@@ -241,9 +244,11 @@ export default function AnimalForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setTriedSubmit(true);
     // Require status selection for both create and edit
     if (!formData.statusId) {
-      toast({ title: t('animals.statusRequiredTitle'), description: t('animals.statusRequiredDesc'), variant: 'destructive', duration: 4000 });
+      document.getElementById("status")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("status")?.focus();
       return;
     }
     try {
@@ -373,7 +378,7 @@ export default function AnimalForm() {
         });
         return;
       }
-      toast({ title: t('common.error'), description: t('animals.couldNotSave'), variant: "destructive" });
+      toast({ title: t('common.error'), description: getApiErrorMessage(err, t('animals.couldNotSave')), variant: "destructive" });
     }
   };
 
@@ -627,7 +632,11 @@ export default function AnimalForm() {
               <div className="space-y-2">
                 <Label htmlFor="status">{t('animals.status')} *</Label>
                 <Select value={formData.statusId} onValueChange={(value: any) => handleInputChange("statusId", value)}>
-                  <SelectTrigger>
+                  <SelectTrigger
+                    id="status"
+                    aria-invalid={triedSubmit && !formData.statusId}
+                    className={triedSubmit && !formData.statusId ? "border-destructive" : undefined}
+                  >
                     <SelectValue placeholder={t('animals.status')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -654,6 +663,9 @@ export default function AnimalForm() {
                     ))}
                   </SelectContent>
                 </Select>
+                {triedSubmit && !formData.statusId && (
+                  <p className="text-xs text-destructive">{t('animals.statusRequiredDesc')}</p>
+                )}
               </div>
             </div>
 
@@ -725,8 +737,11 @@ export default function AnimalForm() {
                         </button>
                         <button
                           onClick={() => handleDeleteExistingPhoto(photo.id)}
-                          className="absolute top-2 right-2 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                          // Always visible: phones have no hover
+                          className="absolute top-2 right-2 bg-destructive text-destructive-foreground rounded-full p-1.5 shadow-lg"
                           type="button"
+                          aria-label={t('animals.removePhoto')}
+                          title={t('animals.removePhoto')}
                         >
                           <X className="h-4 w-4" />
                         </button>

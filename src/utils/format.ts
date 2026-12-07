@@ -90,3 +90,8 @@ export function parseDecimal(value: string | number | null | undefined): number 
 export function sanitizeDecimalInput(value: string): string {
   return value.replace(/[^\d.,]/g, "");
 }
+
+/** Keep what a decimal field may hold, with a typed comma stored as a dot. */
+export function normalizeDecimalInput(value: string): string {
+  return sanitizeDecimalInput(value).replace(",", ".");
+}

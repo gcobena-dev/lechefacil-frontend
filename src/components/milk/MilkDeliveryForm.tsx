@@ -1,3 +1,4 @@
+import { normalizeDecimalInput } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -68,10 +69,11 @@ export default function MilkDeliveryForm({
               <Label htmlFor="delivery_volume">{t("milk.volumeL")}</Label>
               <Input
                 id="delivery_volume"
-                type="number"
-                step="0.1"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
                 value={deliveryFormData.volumeL}
-                onChange={(e) => onFormDataChange({ volumeL: e.target.value })}
+                onChange={(e) => onFormDataChange({ volumeL: normalizeDecimalInput(e.target.value) })}
                 placeholder="0.0"
                 required
               />
