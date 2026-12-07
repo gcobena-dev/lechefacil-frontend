@@ -13,7 +13,7 @@ import BulkAnimalSelection, { type RecordedQuantities } from "./BulkAnimalSelect
 import { useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { useFormatCurrency } from "@/hooks/useFormatCurrency";
-import { sanitizeDecimalInput } from "@/utils/format";
+import { parseDecimal, sanitizeDecimalInput } from "@/utils/format";
 import SearchableAnimalSelect from "./SearchableAnimalSelect";
 import ConfigurationInfo from "./ConfigurationInfo";
 import OcrPhotoUpload from "./OcrPhotoUpload";
@@ -208,11 +208,8 @@ export default function MilkProductionForm({
                 />
 
                 <DeviceSyncButton
-                  onResultsProcessed={handleOcrResults}
                   disabled={creating || creatingBulk}
-                  resetKey={ocrResetKey}
-                  inputUnit={formData.inputUnit}
-                  density={parseFloat(formData.density)}
+                  density={parseDecimal(formData.density)}
                   date={formData.date}
                 />
 

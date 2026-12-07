@@ -3,31 +3,17 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/hooks/useTranslation";
 import DeviceSyncWizard from "./DeviceSyncWizard";
-
-interface OcrResult {
-  animalId: string | null;
-  animalName: string;
-  liters: number;
-  matchConfidence: number;
-  extractedName: string;
-}
+import type { ScaleImportResponse } from "@/services/deviceSync";
 
 interface DeviceSyncButtonProps {
-  onResultsProcessed: (results: OcrResult[]) => void;
   disabled?: boolean;
-  resetKey?: string | number;
-  inputUnit: string;
   density: number;
   date: string;
+  onImported?: (result: ScaleImportResponse) => void;
 }
 
-export default function DeviceSyncButton({
-  onResultsProcessed,
-  disabled,
-  inputUnit,
-  density,
-  date,
-}: DeviceSyncButtonProps) {
+/** Opens the scale import: the backend creates the productions directly. */
+export default function DeviceSyncButton({ disabled, density, date, onImported }: DeviceSyncButtonProps) {
   const { t } = useTranslation();
   const [wizardOpen, setWizardOpen] = useState(false);
 
@@ -47,9 +33,8 @@ export default function DeviceSyncButton({
       <DeviceSyncWizard
         open={wizardOpen}
         onOpenChange={setWizardOpen}
-        onResultsProcessed={onResultsProcessed}
-        inputUnit={inputUnit}
-        density={density}
+        onImported={onImported}
+        density={Number.isFinite(density) && density > 0 ? density : 1.03}
         date={date}
       />
     </>

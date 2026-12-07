@@ -1,20 +1,30 @@
-import { getPref, setPref } from "@/utils/prefs";
 import { apiFetch } from "./client";
 
 // --- Types ---
+
+export type DeviceRecordStatus = "pending" | "imported" | "rejected";
 
 export interface DeviceRecord {
   id: string;
   device_record_id: number;
   codigo: string;
-  peso: string;
+  /** Kilograms, as the scale weighs; the API sends a decimal (string or number). */
+  peso: string | number;
+  /** As typed on the scale: DD/MM/YYYY and HH:MM. */
   fecha: string;
   hora: string;
   turno: string;
-  status: string;
+  status: DeviceRecordStatus | string;
   matched_animal_id: string | null;
-  batch_id: string;
+  batch_id: string | null;
   created_at: string;
+  /** Real day of the weighing (parsed by the backend from `fecha`). */
+  record_date?: string | null;
+  /** AM | PM, the shift the import uses. */
+  shift?: string | null;
+  /** Why the import rejected it. */
+  status_reason?: string | null;
+  milk_production_id?: string | null;
 }
 
 export interface ScaleDevice {
@@ -40,46 +50,6 @@ export interface PairingPinResponse {
 export interface PendingRecordsResponse {
   items: DeviceRecord[];
   total: number;
-}
-
-export interface MatchedDeviceRecord {
-  animalId: string;
-  animalName: string;
-  tag: string;
-  quantity: number;
-  deviceRecordId: string;
-}
-
-export interface UnmatchedDeviceRecord {
-  codigo: string;
-  peso: string;
-  fecha: string;
-  hora: string;
-  turno: string;
-}
-
-export interface MatchResult {
-  matched: MatchedDeviceRecord[];
-  unmatched: UnmatchedDeviceRecord[];
-}
-
-// --- Imported IDs persistence (to track what's been imported in UI) ---
-
-const IMPORTED_KEY = "lf_device_sync_imported";
-const MAX_IMPORTED = 1000;
-
-export function getImportedIds(): string[] {
-  return getPref<string[]>(IMPORTED_KEY, [], { session: false });
-}
-
-export function markAsImported(uids: string[]): void {
-  const current = getImportedIds();
-  const merged = [...current, ...uids];
-  const trimmed =
-    merged.length > MAX_IMPORTED
-      ? merged.slice(merged.length - MAX_IMPORTED)
-      : merged;
-  setPref(IMPORTED_KEY, trimmed, { session: false });
 }
 
 // --- Scale Devices API ---
@@ -162,86 +132,67 @@ export async function getPendingRecords(
   );
 }
 
-export async function fetchAllPendingRecords(
+export interface ScaleImportMapping {
+  record_id: string;
+  animal_id: string;
+}
+
+export interface ScaleImportItem {
+  record_id: string;
+  device_record_id: number;
+  codigo: string;
+  status: "imported" | "rejected" | "skipped";
+  reason: string | null;
+  animal_id: string | null;
+  milk_production_id: string | null;
+  date: string | null;
+  shift: string | null;
+}
+
+export interface ScaleImportResponse {
+  imported: number;
+  rejected: number;
+  skipped: number;
+  productions_created: number;
+  productions_updated: number;
+  items: ScaleImportItem[];
+}
+
+/**
+ * Let the backend turn weighings into milk productions: it matches the code
+ * with the ear tag (or uses `mappings`), groups by animal/day/shift and is
+ * idempotent. With `record_ids` only those are imported (plus the mapped ones,
+ * even if they were rejected before).
+ */
+export async function importDeviceRecords(
+  deviceId: string,
+  payload: {
+    record_ids?: string[];
+    mappings?: ScaleImportMapping[];
+    date_from?: string;
+    date_to?: string;
+  }
+): Promise<ScaleImportResponse> {
+  return apiFetch(`/api/v1/scale-devices/${deviceId}/records/import`, {
+    ...authOpts,
+    method: "POST",
+    body: payload,
+    timeoutMs: 60_000,
+  });
+}
+
+/** Every record of one status of a device (the API pages at 500). */
+export async function fetchDeviceRecords(
+  deviceId: string,
+  status: DeviceRecordStatus,
   fecha?: string
 ): Promise<DeviceRecord[]> {
-  // Get all devices, then all pending records
-  const devices = await listScaleDevices();
-  const activeDevices = devices.filter((d) => d.is_active);
-  if (activeDevices.length === 0) return [];
-
-  const allRecords: DeviceRecord[] = [];
-  for (const device of activeDevices) {
-    const res = await getPendingRecords(device.id, {
-      status: "pending",
-      limit: 200,
-      fecha,
-    });
-    allRecords.push(...res.items);
+  const limit = 500;
+  const out: DeviceRecord[] = [];
+  for (let offset = 0; ; offset += limit) {
+    const res = await getPendingRecords(deviceId, { status, limit, offset, fecha });
+    out.push(...res.items);
+    if (res.items.length < limit || out.length >= res.total) break;
   }
-  return allRecords;
-}
-
-// --- Matching logic (code → animal) ---
-
-interface MatchAnimal {
-  id: string;
-  name: string;
-  tag: string;
-}
-
-export function matchDeviceRecords(
-  records: DeviceRecord[],
-  animals: MatchAnimal[]
-): MatchResult {
-  const tagMap = new Map<string, MatchAnimal>();
-  for (const a of animals) {
-    if (a.tag) {
-      tagMap.set(a.tag.toLowerCase().trim(), a);
-    }
-  }
-
-  const matchedByAnimal = new Map<string, MatchedDeviceRecord>();
-  const unmatched: UnmatchedDeviceRecord[] = [];
-
-  for (const r of records) {
-    const code = (r.codigo || "").toLowerCase().trim();
-    const animal = tagMap.get(code);
-
-    if (animal) {
-      const peso = parseFloat(r.peso) || 0;
-      const existing = matchedByAnimal.get(animal.id);
-      if (existing) {
-        existing.quantity += peso;
-      } else {
-        matchedByAnimal.set(animal.id, {
-          animalId: animal.id,
-          animalName: animal.name,
-          tag: animal.tag,
-          quantity: peso,
-          deviceRecordId: r.id,
-        });
-      }
-    } else {
-      unmatched.push({
-        codigo: r.codigo,
-        peso: r.peso,
-        fecha: r.fecha,
-        hora: r.hora,
-        turno: r.turno,
-      });
-    }
-  }
-
-  return {
-    matched: Array.from(matchedByAnimal.values()),
-    unmatched,
-  };
-}
-
-// --- Check if sync is available (any active devices exist) ---
-
-export function isDeviceSyncAvailable(): boolean {
-  // Always available now - it's just an API call
-  return true;
+  return out;
 }
