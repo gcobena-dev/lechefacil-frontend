@@ -81,6 +81,8 @@ export default {
   selectAll: "Seleccionar todos",
   fromHerd: "Del hato",
   herdAnimal: "Animal del hato",
+  sireBreed: "Raza",
+  noBreed: "Sin raza",
   herdAnimalHint: "Vincúlalo si el toro también está registrado en el hato (monta natural).",
   noHerdAnimal: "No está en el hato",
   editSire: "Editar Toro",

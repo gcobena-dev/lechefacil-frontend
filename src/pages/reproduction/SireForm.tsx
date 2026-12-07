@@ -5,6 +5,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useSire, useCreateSire, useUpdateSire, useHerdBullCandidates } from "@/hooks/useReproduction";
 import { useQuery } from "@tanstack/react-query";
 import { getAnimal } from "@/services/animals";
+import { getBreeds } from "@/services/breeds";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,12 @@ export default function SireForm() {
   const [geneticNotes, setGeneticNotes] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [animalId, setAnimalId] = useState("");
+  const [breedId, setBreedId] = useState("");
+  const { data: breeds = [] } = useQuery({
+    queryKey: ["breeds", { active: true }],
+    queryFn: () => getBreeds({ active: true }),
+    staleTime: 5 * 60 * 1000,
+  });
 
   // Herd males not in the catalog yet, plus the one this sire already points at
   const { data: candidates = [] } = useHerdBullCandidates();
@@ -55,6 +62,10 @@ export default function SireForm() {
       if (!name.trim()) setName(animal.name || animal.tag);
       if (!shortCode.trim()) setShortCode(animal.tag);
     }
+    // ...and its breed, when the sire has none yet
+    const animalBreed = (animal as { breed?: string | null } | undefined)?.breed;
+    const match = animalBreed && breeds.find((b) => b.name.toLowerCase() === animalBreed.toLowerCase());
+    if (match && !breedId) setBreedId(match.id);
   };
 
   useEffect(() => {
@@ -66,6 +77,7 @@ export default function SireForm() {
       setGeneticNotes(existingSire.genetic_notes || "");
       setIsActive(existingSire.is_active);
       setAnimalId(existingSire.animal_id || "");
+      setBreedId(existingSire.breed_id || "");
     }
   }, [existingSire]);
 
@@ -83,6 +95,7 @@ export default function SireForm() {
             genetic_notes: geneticNotes.trim() || null,
             is_active: isActive,
             animal_id: animalId || null,
+            breed_id: breedId || null,
           },
         });
         toast({ title: t("reproduction.sireUpdated") });
@@ -94,6 +107,7 @@ export default function SireForm() {
           registry_name: registryName.trim() || null,
           genetic_notes: geneticNotes.trim() || null,
           animal_id: animalId || null,
+          breed_id: breedId || null,
         });
         toast({ title: t("reproduction.sireCreated") });
       }
@@ -153,6 +167,21 @@ export default function SireForm() {
               placeholder={t("reproduction.sireNamePlaceholder")}
               autoFocus
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label>{t("reproduction.sireBreed")}</Label>
+            <Select value={breedId || "none"} onValueChange={(v) => setBreedId(v === "none" ? "" : v)}>
+              <SelectTrigger aria-label={t("reproduction.sireBreed")}>
+                <SelectValue placeholder={t("reproduction.noBreed")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">{t("reproduction.noBreed")}</SelectItem>
+                {breeds.map((b) => (
+                  <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
