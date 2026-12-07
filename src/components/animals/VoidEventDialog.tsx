@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -28,19 +28,13 @@ const MAX_REASON = 500;
 /**
  * Asks why the event is being annulled, voids it and tells the user, in plain
  * words, what the backend undid (lactation reopened, calf removed, ...).
+ * Render it with `key={event?.id}` so each event starts with an empty reason.
  */
 export default function VoidEventDialog({ animalId, event, onOpenChange }: VoidEventDialogProps) {
   const { t } = useTranslation();
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const voidMutation = useVoidAnimalEvent(animalId);
-
-  useEffect(() => {
-    if (event) {
-      setReason("");
-      setError(null);
-    }
-  }, [event]);
 
   const trimmed = reason.trim();
 

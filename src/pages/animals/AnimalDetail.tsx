@@ -1116,6 +1116,7 @@ export default function AnimalDetail() {
       />
 
       <VoidEventDialog
+        key={voidingEvent?.id ?? "none"}
         animalId={id!}
         event={voidingEvent}
         onOpenChange={(open) => !open && setVoidingEvent(null)}
