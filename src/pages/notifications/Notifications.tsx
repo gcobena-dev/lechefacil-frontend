@@ -62,10 +62,10 @@ export default function NotificationsPage() {
                 <SelectItem value="50">50</SelectItem>
               </SelectContent>
             </Select>
-            <Button variant="outline" size="icon" className="h-8 w-8 shrink-0" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
+            <Button variant="outline" size="icon" className="h-8 w-8 shrink-0" aria-label={t("common.previous")} onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <Button variant="outline" size="icon" className="h-8 w-8 shrink-0" onClick={() => setPage((p) => ((p + 1) * pageSize < total ? p + 1 : p))} disabled={(page + 1) * pageSize >= total}>
+            <Button variant="outline" size="icon" className="h-8 w-8 shrink-0" aria-label={t("common.next")} onClick={() => setPage((p) => ((p + 1) * pageSize < total ? p + 1 : p))} disabled={(page + 1) * pageSize >= total}>
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
@@ -96,10 +96,10 @@ export default function NotificationsPage() {
               <div className="flex items-center justify-between pt-2">
                 <span className="text-[11px] text-muted-foreground">{t('common.showingRange', { from: notifications.length === 0 ? 0 : (page * pageSize) + 1, to: Math.min((page + 1) * pageSize, total), total })}</span>
                 <div className="flex items-center gap-1">
-                  <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
+                  <Button variant="outline" size="icon" className="h-7 w-7" aria-label={t("common.previous")} onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
                     <ChevronLeft className="h-3.5 w-3.5" />
                   </Button>
-                  <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setPage((p) => ((p + 1) * pageSize < total ? p + 1 : p))} disabled={(page + 1) * pageSize >= total}>
+                  <Button variant="outline" size="icon" className="h-7 w-7" aria-label={t("common.next")} onClick={() => setPage((p) => ((p + 1) * pageSize < total ? p + 1 : p))} disabled={(page + 1) * pageSize >= total}>
                     <ChevronRight className="h-3.5 w-3.5" />
                   </Button>
                 </div>

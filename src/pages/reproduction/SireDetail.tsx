@@ -50,7 +50,7 @@ export default function SireDetail() {
     <div className="space-y-4 p-4 md:p-6 max-w-3xl mx-auto">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/reproduction/sires")}>
+          <Button variant="ghost" size="icon" aria-label={t("common.back")} onClick={() => navigate("/reproduction/sires")}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-xl font-bold">{sire.name}</h1>

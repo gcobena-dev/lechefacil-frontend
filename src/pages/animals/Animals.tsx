@@ -273,7 +273,9 @@ export default function Animals() {
       </div>
 
       {/* Summary Cards: each one filters the list by its statuses */}
-      <div className="grid gap-4 md:grid-cols-4">
+      {/* Phones: one compact strip that scrolls sideways instead of four
+          stacked cards pushing the list below the fold */}
+      <div className="flex gap-2 overflow-x-auto -mx-2 px-2 sm:-mx-4 sm:px-4 pb-1 md:mx-0 md:px-0 md:pb-0 md:grid md:gap-4 md:grid-cols-4 md:overflow-visible">
         {summaryCards.map((card) => {
           // Until the catalog loads, the status sets are empty and would make
           // several cards look active at once
@@ -292,16 +294,16 @@ export default function Animals() {
                   applyStatusFilter(card.codes);
                 }
               }}
-              className={`cursor-pointer transition-colors hover:border-primary/60 hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
+              className={`shrink-0 min-w-[8.5rem] md:min-w-0 cursor-pointer transition-colors hover:border-primary/60 hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
                 isActive ? 'border-primary bg-muted/30' : ''
               }`}
             >
-              <CardContent className="p-4">
+              <CardContent className="p-2.5 md:p-4">
                 <div className="flex items-center gap-2">
                   {card.icon}
                   <div>
-                    <p className="text-2xl font-bold">{card.value}</p>
-                    <p className="text-sm text-muted-foreground">{card.label}</p>
+                    <p className="text-lg md:text-2xl font-bold leading-tight">{card.value}</p>
+                    <p className="text-xs md:text-sm text-muted-foreground whitespace-nowrap">{card.label}</p>
                   </div>
                 </div>
               </CardContent>

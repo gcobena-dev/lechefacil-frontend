@@ -178,6 +178,7 @@ export default function OcrPhotoUpload({ onResultsProcessed, disabled, resetKey 
                   size="icon"
                   className="absolute top-2 right-2"
                   onClick={handleClear}
+                aria-label={t("common.clear")}
                   disabled={isProcessing}
                 >
                   <X className="h-4 w-4" />

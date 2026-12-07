@@ -87,7 +87,7 @@ export default function InseminationForm() {
   return (
     <div className="space-y-4 p-4 md:p-6 max-w-2xl mx-auto">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+        <Button variant="ghost" size="icon" aria-label={t("common.back")} onClick={() => navigate(-1)}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <h1 className="text-xl font-bold">{t("reproduction.recordInsemination")}</h1>

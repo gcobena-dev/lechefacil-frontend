@@ -140,7 +140,8 @@ export default function SemenInventory() {
                             e.stopPropagation();
                             navigate(`/reproduction/semen/${stock.id}/edit`);
                           }}
-                        >
+                          aria-label={t("common.edit")}
+                  >
                           {t("reproduction.edit")}
                         </Button>
                         <Button
@@ -210,7 +211,8 @@ export default function SemenInventory() {
                           e.stopPropagation();
                           navigate(`/reproduction/semen/${stock.id}/edit`);
                         }}
-                      >
+                        aria-label={t("common.edit")}
+                  >
                         <Pencil className="h-4 w-4" />
                       </Button>
                     </div>

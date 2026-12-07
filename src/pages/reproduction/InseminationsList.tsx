@@ -122,7 +122,7 @@ export default function InseminationsList() {
     <div className="space-y-3 p-2 md:p-6 overflow-hidden">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/reproduction")}>
+          <Button variant="ghost" size="icon" aria-label={t("common.back")} onClick={() => navigate("/reproduction")}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-xl font-bold">{t("reproduction.inseminations")}</h1>
@@ -283,6 +283,7 @@ export default function InseminationsList() {
                                   e.stopPropagation();
                                   setEditingInsemination(ins);
                                 }}
+                                aria-label={t("common.edit")}
                               >
                                 <Pencil className="h-4 w-4" />
                               </Button>
@@ -294,6 +295,7 @@ export default function InseminationsList() {
                                   e.stopPropagation();
                                   setDeletingId(ins.id);
                                 }}
+                                aria-label={t("common.delete")}
                               >
                                 <Trash2 className="h-4 w-4" />
                               </Button>
@@ -404,7 +406,8 @@ export default function InseminationsList() {
                                 e.stopPropagation();
                                 setEditingInsemination(ins);
                               }}
-                            >
+                              aria-label={t("common.edit")}
+                              >
                               <Pencil className="h-4 w-4" />
                             </Button>
                             <Button
@@ -415,7 +418,8 @@ export default function InseminationsList() {
                                 e.stopPropagation();
                                 setDeletingId(ins.id);
                               }}
-                            >
+                              aria-label={t("common.delete")}
+                              >
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>
