@@ -50,9 +50,9 @@ export default function MastitisPanel() {
               <span className={cn("inline-block rounded border px-1.5 text-xs font-medium", UDDER_TONE[c])}>
                 {t(`udder.class.${c}`)}
               </span>
-              <p className="mt-1 text-2xl font-bold tabular-nums">
+              <div className="mt-1 text-2xl font-bold tabular-nums">
                 {isLoading ? <Skeleton className="h-7 w-8" /> : data?.summary?.[c] ?? 0}
-              </p>
+              </div>
             </button>
           );
         })}
@@ -98,7 +98,8 @@ export default function MastitisPanel() {
               {perms.writeHealth && (
                 <Button asChild size="sm" variant="outline" className="h-8 shrink-0">
                   <Link to={`/animals/${i.animal.id}?tab=udder&new=1`} aria-label={t("udder.registerTest")}>
-                    {t("udder.newTest")}
+                    <span className="sm:hidden">{t("udder.testShort")}</span>
+                    <span className="hidden sm:inline">{t("udder.newTest")}</span>
                   </Link>
                 </Button>
               )}

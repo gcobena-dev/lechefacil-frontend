@@ -42,6 +42,7 @@ export default {
   sccOptional: "CCS (miles/mL, opcional)",
   notes: "Notas",
   newTest: "Nueva prueba",
+  testShort: "Prueba",
   registerTest: "Registrar prueba de ubre",
   save: "Guardar prueba",
   saving: "Guardando...",
