@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTranslation } from "@/hooks/useTranslation";
-import { normalizeDecimalInput } from "@/utils/format";
+import { normalizeDecimalInput, normalizeSignedDecimalInput } from "@/utils/format";
 import { rulesError, type QualityRulesForm, type TierForm } from "@/utils/milkQuality";
 
 interface Props {
@@ -48,7 +48,7 @@ export default function QualityRulesEditor({ value, onChange }: Props) {
             autoComplete="off"
             placeholder="0,002"
             value={value[bonusKey]}
-            onChange={(e) => set({ [bonusKey]: normalizeDecimalInput(e.target.value) })}
+            onChange={(e) => set({ [bonusKey]: normalizeSignedDecimalInput(e.target.value) })}
           />
         </div>
       </div>
@@ -86,7 +86,7 @@ export default function QualityRulesEditor({ value, onChange }: Props) {
               aria-label={`${title} · ${t("milk.qualityRules.adjustmentPerLiter")} ${i + 1}`}
               placeholder="0,01"
               value={r.adjustment}
-              onChange={(e) => update(i, { adjustment: normalizeDecimalInput(e.target.value) })}
+              onChange={(e) => update(i, { adjustment: normalizeSignedDecimalInput(e.target.value) })}
             />
             <Button
               type="button"

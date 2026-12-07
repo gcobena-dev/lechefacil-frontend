@@ -86,7 +86,7 @@ export default function LactationCurveChart({ lactationId }: { lactationId: stri
       </dl>
 
       <ChartContainer config={config} className="h-[220px] sm:h-[260px] w-full aspect-auto">
-        <ComposedChart data={rows} margin={{ top: 5, right: 4, left: -8, bottom: 0 }}>
+        <ComposedChart data={rows} margin={{ top: 5, right: 8, left: -8, bottom: 12 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
           <XAxis
             dataKey="dim"

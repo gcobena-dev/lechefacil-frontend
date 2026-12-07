@@ -104,3 +104,9 @@ export function sanitizeDecimalInput(value: string): string {
 export function normalizeDecimalInput(value: string): string {
   return sanitizeDecimalInput(value).replace(",", ".");
 }
+
+/** Like normalizeDecimalInput but keeps a leading minus (bonus or penalty). */
+export function normalizeSignedDecimalInput(value: string): string {
+  const negative = /^\s*[-−]/.test(value);
+  return (negative ? "-" : "") + normalizeDecimalInput(value);
+}
