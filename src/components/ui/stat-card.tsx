@@ -115,7 +115,8 @@ export function StatCard({
         <div className="mt-2 flex items-center gap-1.5 text-xs">
           {TrendIcon && trendValue && (
             <span className={cn("flex items-center gap-1 font-medium", trendColor)}>
-              <TrendIcon className="h-3.5 w-3.5" />
+              {/* "—" (nothing to compare with) needs no arrow */}
+              {trendValue !== "—" && <TrendIcon className="h-3.5 w-3.5" />}
               <span data-metric>{trendValue}</span>
             </span>
           )}
