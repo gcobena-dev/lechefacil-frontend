@@ -70,6 +70,7 @@ import { useAnimalEvents } from "@/hooks/useAnimalEvents";
 import { useAnimalLactations } from "@/hooks/useAnimalLactations";
 import EventTimelineCard from "@/components/animals/EventTimelineCard";
 import VoidEventDialog from "@/components/animals/VoidEventDialog";
+import WithdrawalBadge from "@/components/animals/WithdrawalBadge";
 import type { AnimalEvent } from "@/services/animalEvents";
 import LactationCard from "@/components/animals/LactationCard";
 import CertificateFiles from "@/components/animals/CertificateFiles";
@@ -421,7 +422,10 @@ export default function AnimalDetail() {
           <div className="grid gap-6 grid-cols-2 lg:grid-cols-5">
             <div className="space-y-2">
               <p className="text-sm font-medium text-muted-foreground">{t('animals.status')}</p>
-              {getStatusBadge((animal as any).status)}
+              <div className="flex flex-wrap items-center gap-1">
+                {getStatusBadge((animal as any).status)}
+                <WithdrawalBadge inWithdrawal={animal.in_milk_withdrawal} until={animal.withdrawal_until} />
+              </div>
             </div>
             <div className="space-y-2">
               <p className="text-sm font-medium text-muted-foreground">{t('animals.gender')}</p>

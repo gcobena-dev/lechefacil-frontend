@@ -223,6 +223,8 @@ export default {
   summaryUpcomingDosesHint: "En los próximos 30 días",
   searchPlaceholder: "Buscar por arete, nombre, producto...",
   allTypes: "Todos los tipos",
+  allAnimals: "Todos los animales",
+  onlyInWithdrawal: "Solo animales en retiro hoy",
   period: "Período",
   last30Days: "Últimos 30 días",
   last90Days: "Últimos 90 días",

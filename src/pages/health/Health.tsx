@@ -1,18 +1,25 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import SearchableAnimalSelect from "@/components/milk/SearchableAnimalSelect";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, AlertTriangle, Syringe, Stethoscope, Search, Pencil, Heart, RefreshCw } from "lucide-react";
+import { Plus, AlertTriangle, Syringe, Stethoscope, Pencil, Heart, RefreshCw, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { FloatingActionButton } from "@/components/ui/floating-action-button";
-import { listHerdHealthRecords, type HerdHealthRecord, type HealthEventType } from "@/services/healthRecords";
+import {
+  listAllHerdHealthRecords,
+  listHerdHealthRecords,
+  type HerdHealthRecord,
+  type HealthEventType,
+} from "@/services/healthRecords";
 import { formatDateOnly } from "@/utils/format";
-import { getLocalDateString, getTodayLocalDateString, getTodayPlusDaysLocalDateString, toDate } from "@/utils/dateUtils";
+import { getTodayLocalDateString, getTodayPlusDaysLocalDateString, toDate } from "@/utils/dateUtils";
 import { useTranslation } from "@/hooks/useTranslation";
 import { usePermissions } from "@/hooks/usePermissions";
 import { getApiErrorMessage } from "@/utils/errors";
@@ -34,9 +41,6 @@ const TYPE_BADGE: Record<HealthEventType, string> = {
   EMERGENCY: "bg-destructive/10 text-destructive border-destructive/20",
 };
 
-/** Local calendar day of a record (YYYY-MM-DD). */
-const dayOf = (iso: string) => getLocalDateString(new Date(iso));
-
 function animalLabel(r: HerdHealthRecord) {
   if (!r.animal) return "-";
   return r.animal.name ? `${r.animal.tag} · ${r.animal.name}` : r.animal.tag;
@@ -52,65 +56,63 @@ export default function Health() {
   const perms = usePermissions();
   const [period, setPeriod] = useState<Period>("90");
   const [type, setType] = useState<"all" | HealthEventType>("all");
-  const [search, setSearch] = useState("");
-  const [shown, setShown] = useState(PAGE);
-
-  // One query for the whole history: the summary cards must not change with
-  // the filters below them, and the list is filtered on the device.
-  const { data, isLoading, error, refetch, isFetching } = useQuery({
-    queryKey: ["health-records", "herd"],
-    queryFn: () => listHerdHealthRecords(),
-    staleTime: 60_000,
-  });
-  const records = useMemo(() => data ?? [], [data]);
+  const [animalId, setAnimalId] = useState("");
+  const [onlyWithdrawal, setOnlyWithdrawal] = useState(false);
+  const [page, setPage] = useState(0);
 
   const today = getTodayLocalDateString();
-  const monthPrefix = today.slice(0, 7);
+  const monthStart = `${today.slice(0, 7)}-01`;
   const in30 = getTodayPlusDaysLocalDateString(30);
 
-  const summary = useMemo(() => {
-    const withdrawalAnimals = new Set<string>();
-    let thisMonth = 0;
-    let treatmentsThisMonth = 0;
-    const upcomingDoses = new Set<string>();
-    for (const r of records) {
-      if (r.withdrawal_until && r.withdrawal_until.slice(0, 10) >= today && dayOf(r.occurred_at) <= today) {
-        withdrawalAnimals.add(r.animal_id);
-      }
-      if (dayOf(r.occurred_at).startsWith(monthPrefix)) {
-        thisMonth++;
-        if (r.event_type === "TREATMENT") treatmentsThisMonth++;
-      }
-      if (r.next_dose_date && r.next_dose_date >= today && r.next_dose_date <= in30) {
-        upcomingDoses.add(r.id);
-      }
-    }
-    return {
-      inWithdrawal: withdrawalAnimals.size,
-      thisMonth,
-      treatmentsThisMonth,
-      upcomingDoses: upcomingDoses.size,
-    };
-  }, [records, today, monthPrefix, in30]);
+  // The summary is about today and does not move with the filters below it.
+  const summaryQuery = useQuery({
+    queryKey: ["health-records", "summary", today],
+    queryFn: async () => {
+      const [withdrawal, month, treatments, vaccinations] = await Promise.all([
+        listAllHerdHealthRecords({ in_withdrawal: true }),
+        listHerdHealthRecords({ date_from: monthStart, date_to: today, limit: 1 }),
+        listHerdHealthRecords({ date_from: monthStart, date_to: today, event_type: "TREATMENT", limit: 1 }),
+        // Next doses fall at most a year after the vaccination
+        listAllHerdHealthRecords({ event_type: "VACCINATION", date_from: getTodayPlusDaysLocalDateString(-400) }),
+      ]);
+      return {
+        inWithdrawal: new Set(withdrawal.map((r) => r.animal_id)).size,
+        thisMonth: month.total,
+        treatmentsThisMonth: treatments.total,
+        upcomingDoses: vaccinations.filter(
+          (r) => r.next_dose_date && r.next_dose_date >= today && r.next_dose_date <= in30
+        ).length,
+      };
+    },
+    staleTime: 60_000,
+  });
+  const summary = summaryQuery.data ?? { inWithdrawal: 0, thisMonth: 0, treatmentsThisMonth: 0, upcomingDoses: 0 };
 
-  const filtered = useMemo(() => {
-    const from =
-      period === "all" ? null : getTodayPlusDaysLocalDateString(-(Number(period) - 1));
-    const q = search.trim().toLowerCase();
-    return records.filter((r) => {
-      if (from && dayOf(r.occurred_at) < from) return false;
-      if (type !== "all" && r.event_type !== type) return false;
-      if (q) {
-        const hay = `${r.animal?.tag ?? ""} ${r.animal?.name ?? ""} ${recordDetail(r)} ${r.veterinarian ?? ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [records, period, type, search]);
+  const filters = useMemo(
+    () => ({
+      date_from: period === "all" ? undefined : getTodayPlusDaysLocalDateString(-(Number(period) - 1)),
+      date_to: undefined as string | undefined,
+      event_type: type === "all" ? undefined : type,
+      animal_id: animalId || undefined,
+      in_withdrawal: onlyWithdrawal || undefined,
+    }),
+    [period, type, animalId, onlyWithdrawal]
+  );
 
-  const visible = filtered.slice(0, shown);
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
+    queryKey: ["health-records", "herd", filters, page],
+    queryFn: () => listHerdHealthRecords({ ...filters, limit: PAGE, offset: page * PAGE }),
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+  });
+  const visible = data?.items ?? [];
+  const total = data?.total ?? 0;
+  const hasFilters = period !== "all" || type !== "all" || !!animalId || onlyWithdrawal;
+  const isLoadingSummary = summaryQuery.isLoading;
+
+  const resetPage = () => setPage(0);
   const isInWithdrawal = (r: HerdHealthRecord) =>
-    !!r.withdrawal_until && r.withdrawal_until.slice(0, 10) >= today;
+    r.in_withdrawal ?? (!!r.withdrawal_until && r.withdrawal_until.slice(0, 10) >= today);
 
   const openRecord = (r: HerdHealthRecord) => navigate(`/animals/${r.animal_id}?tab=health`);
 
@@ -164,7 +166,7 @@ export default function Health() {
                 <p className="text-xs sm:text-sm font-medium text-muted-foreground">{c.label}</p>
                 <c.icon className={`h-4 w-4 shrink-0 ${c.tone}`} />
               </div>
-              <div className="text-2xl font-bold mt-1">{isLoading ? <Skeleton className="h-7 w-10" /> : c.value}</div>
+              <div className="text-2xl font-bold mt-1">{isLoadingSummary ? <Skeleton className="h-7 w-10" /> : c.value}</div>
               <p className="text-xs text-muted-foreground">{c.hint}</p>
             </CardContent>
           </Card>
@@ -175,20 +177,27 @@ export default function Health() {
         <CardHeader className="space-y-3">
           <CardTitle className="text-lg">{t("health.herdHistory")}</CardTitle>
           <div className="grid gap-2 sm:grid-cols-[1fr_180px_180px]">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setShown(PAGE);
-                }}
-                placeholder={t("health.searchPlaceholder")}
-                className="pl-8"
-                aria-label={t("health.searchPlaceholder")}
-              />
+            <div className="flex gap-1 min-w-0">
+              <div className="flex-1 min-w-0">
+                <SearchableAnimalSelect
+                  value={animalId}
+                  onValueChange={(v) => { setAnimalId(v); resetPage(); }}
+                  placeholder={t("health.allAnimals")}
+                  statusCodes=""
+                />
+              </div>
+              {animalId && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t("common.clear")}
+                  onClick={() => { setAnimalId(""); resetPage(); }}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
             </div>
-            <Select value={type} onValueChange={(v) => { setType(v as typeof type); setShown(PAGE); }}>
+            <Select value={type} onValueChange={(v) => { setType(v as typeof type); resetPage(); }}>
               <SelectTrigger aria-label={t("health.eventType")}>
                 <SelectValue />
               </SelectTrigger>
@@ -199,7 +208,7 @@ export default function Health() {
                 ))}
               </SelectContent>
             </Select>
-            <Select value={period} onValueChange={(v) => { setPeriod(v as Period); setShown(PAGE); }}>
+            <Select value={period} onValueChange={(v) => { setPeriod(v as Period); resetPage(); }}>
               <SelectTrigger aria-label={t("health.period")}>
                 <SelectValue />
               </SelectTrigger>
@@ -210,6 +219,16 @@ export default function Health() {
                 <SelectItem value="all">{t("health.allHistory")}</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+          <div className="flex items-center gap-2">
+            <Switch
+              id="health-only-withdrawal"
+              checked={onlyWithdrawal}
+              onCheckedChange={(v) => { setOnlyWithdrawal(v); resetPage(); }}
+            />
+            <Label htmlFor="health-only-withdrawal" className="text-sm font-normal">
+              {t("health.onlyInWithdrawal")}
+            </Label>
           </div>
         </CardHeader>
         <CardContent>
@@ -225,13 +244,13 @@ export default function Health() {
                 {t("common.retry")}
               </Button>
             </div>
-          ) : filtered.length === 0 ? (
+          ) : visible.length === 0 ? (
             <div className="text-center py-10">
               <Heart className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
               <p className="text-muted-foreground">
-                {records.length === 0 ? t("health.noHealthEvents") : t("health.noEventsForFilters")}
+                {hasFilters ? t("health.noEventsForFilters") : t("health.noHealthEvents")}
               </p>
-              {records.length === 0 && perms.writeHealth && (
+              {!hasFilters && perms.writeHealth && (
                 <Button asChild variant="outline" className="mt-4">
                   <Link to="/health/new">
                     <Plus className="mr-2 h-4 w-4" />
@@ -312,7 +331,7 @@ export default function Health() {
                       <Badge variant="outline" className={`shrink-0 ${TYPE_BADGE[r.event_type]}`}>{t(TYPE_KEYS[r.event_type])}</Badge>
                     </div>
                     {recordDetail(r) && <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{recordDetail(r)}</p>}
-                    {isInWithdrawal(r) && (
+                    {isInWithdrawal(r) && r.withdrawal_until && (
                       <p className="text-xs text-warning font-medium mt-2">
                         {t("health.withdrawalUntilShort", { date: formatDateOnly(r.withdrawal_until!.slice(0, 10)) })}
                       </p>
@@ -321,13 +340,34 @@ export default function Health() {
                 ))}
               </div>
 
-              <div className="flex flex-col items-center gap-2 pt-4 text-sm text-muted-foreground">
-                <span>{t("common.showingFiltered", { shown: visible.length, total: filtered.length })}</span>
-                {visible.length < filtered.length && (
-                  <Button variant="outline" size="sm" onClick={() => setShown((n) => n + PAGE)}>
-                    {t("common.showMore")}
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-4 text-sm text-muted-foreground">
+                <span>
+                  {t("common.showingRange", {
+                    from: page * PAGE + 1,
+                    to: page * PAGE + visible.length,
+                    total,
+                  })}
+                </span>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPage((p) => Math.max(0, p - 1))}
+                    disabled={page === 0 || isFetching}
+                  >
+                    <ChevronLeft className="h-4 w-4 mr-1" />
+                    {t("common.previous")}
                   </Button>
-                )}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPage((p) => p + 1)}
+                    disabled={(page + 1) * PAGE >= total || isFetching}
+                  >
+                    {t("common.next")}
+                    <ChevronRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </div>
               </div>
             </>
           )}

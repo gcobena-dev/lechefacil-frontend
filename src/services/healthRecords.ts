@@ -118,10 +118,14 @@ export async function deleteHealthRecord(animalId: string, recordId: string) {
 export type HealthEventType = HealthRecordResponse["event_type"];
 
 export interface HerdHealthFilters {
-  date_from?: string; // YYYY-MM-DD, inclusive
+  date_from?: string; // YYYY-MM-DD, inclusive (event day, Ecuador)
   date_to?: string; // YYYY-MM-DD, inclusive
   event_type?: HealthEventType;
   animal_id?: string;
+  /** Only records that keep their animal in milk withdrawal today. */
+  in_withdrawal?: boolean;
+  limit?: number; // ≤ 1000
+  offset?: number;
 }
 
 /** Animal fields the herd list needs next to each record. */
@@ -133,78 +137,46 @@ export interface HealthRecordAnimal {
 
 export interface HerdHealthRecord extends HealthRecordResponse {
   animal?: HealthRecordAnimal | null;
+  /** Computed by the API for today. */
+  in_withdrawal?: boolean;
 }
 
-/** YYYY-MM-DD of an ISO datetime, in the device's local time. */
-function localDay(iso: string): string {
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return iso.slice(0, 10);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export interface HerdHealthListResponse {
+  items: HerdHealthRecord[];
+  total: number;
+  limit: number;
+  offset: number;
 }
 
-function matchesFilters(r: HealthRecordResponse, f: HerdHealthFilters): boolean {
-  const day = localDay(r.occurred_at);
-  if (f.date_from && day < f.date_from) return false;
-  if (f.date_to && day > f.date_to) return false;
-  if (f.event_type && r.event_type !== f.event_type) return false;
-  if (f.animal_id && r.animal_id !== f.animal_id) return false;
-  return true;
-}
-
-async function mapWithConcurrency<T, R>(
-  items: T[],
-  limit: number,
-  fn: (item: T) => Promise<R>
-): Promise<R[]> {
-  const results: R[] = new Array(items.length);
-  let next = 0;
-  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (next < items.length) {
-      const i = next++;
-      results[i] = await fn(items[i]);
-    }
-  });
-  await Promise.all(workers);
-  return results;
-}
-
-/**
- * Health records of the whole herd, newest first.
- *
- * The API only lists records per animal (`/animals/{id}/health`), so the list
- * is put together from every animal of the farm (sold and dead included: their
- * history still counts), a few requests at a time. Do not probe for a herd-wide
- * route: unknown API paths answer 401, which the client treats as an expired
- * session and logs the user out.
- */
+/** Health records of the whole herd, newest first, filtered on the server. */
 export async function listHerdHealthRecords(
   filters: HerdHealthFilters = {}
-): Promise<HerdHealthRecord[]> {
-  const { listAnimals } = await import("./animals");
-  const animals: HealthRecordAnimal[] = [];
-  if (filters.animal_id) {
-    const { getAnimal } = await import("./animals");
-    const a = await getAnimal(filters.animal_id);
-    animals.push({ id: a.id, tag: a.tag, name: a.name });
-  } else {
-    const pageSize = 100;
-    for (let page = 1; ; page++) {
-      const res = await listAnimals({ page, limit: pageSize });
-      animals.push(...(res.items ?? []).map((a) => ({ id: a.id, tag: a.tag, name: a.name })));
-      const total = res.total ?? animals.length;
-      if (!res.items?.length || animals.length >= total) break;
-    }
-  }
-
-  const perAnimal = await mapWithConcurrency(animals, 6, async (animal) => {
-    const res = await listHealthRecords(animal.id, { limit: 500 });
-    return res.items
-      .filter((r) => matchesFilters(r, filters))
-      .map((r) => ({ ...r, animal }));
+): Promise<HerdHealthListResponse> {
+  return apiFetch<HerdHealthListResponse>("/api/v1/health-records", {
+    withAuth: true,
+    withTenant: true,
+    query: {
+      date_from: filters.date_from,
+      date_to: filters.date_to,
+      event_type: filters.event_type,
+      animal_id: filters.animal_id,
+      in_withdrawal: filters.in_withdrawal || undefined,
+      limit: filters.limit,
+      offset: filters.offset,
+    },
   });
+}
 
-  return perAnimal
-    .flat()
-    .sort((a, b) => new Date(b.occurred_at).getTime() - new Date(a.occurred_at).getTime());
+/** Every record matching the filters (pages of 1000). */
+export async function listAllHerdHealthRecords(
+  filters: Omit<HerdHealthFilters, "limit" | "offset"> = {}
+): Promise<HerdHealthRecord[]> {
+  const limit = 1000;
+  const out: HerdHealthRecord[] = [];
+  for (let offset = 0; ; offset += limit) {
+    const res = await listHerdHealthRecords({ ...filters, limit, offset });
+    out.push(...res.items);
+    if (res.items.length < limit || out.length >= res.total) break;
+  }
+  return out;
 }

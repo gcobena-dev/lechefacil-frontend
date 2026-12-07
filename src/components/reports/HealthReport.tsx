@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useFormatCurrency } from "@/hooks/useFormatCurrency";
-import { listHerdHealthRecords, type HealthEventType, type HerdHealthRecord } from "@/services/healthRecords";
+import { listAllHerdHealthRecords, type HealthEventType, type HerdHealthRecord } from "@/services/healthRecords";
 import { formatDateOnly } from "@/utils/format";
 import { getApiErrorMessage } from "@/utils/errors";
-import { getLocalDateString, getTodayLocalDateString } from "@/utils/dateUtils";
+import { getLocalDateString } from "@/utils/dateUtils";
 import ReportDateRange, { quickRange, type DateRange } from "./ReportDateRange";
 
 const TYPES: { type: HealthEventType; key: string }[] = [
@@ -23,27 +23,29 @@ const TYPES: { type: HealthEventType; key: string }[] = [
 const dayOf = (iso: string) => getLocalDateString(new Date(iso));
 
 /**
- * Health in the period, built from the same herd-wide list the Salud screen
- * uses (the API's /reports/health is still a placeholder).
+ * Health in the period, from the herd-wide GET /health-records (the API's
+ * /reports/health is still a placeholder).
  */
 export default function HealthReport() {
   const { t } = useTranslation();
   const formatCurrency = useFormatCurrency();
   const [range, setRange] = useState<DateRange>(() => quickRange("lastMonth"));
 
-  // Same key as the Salud screen, so whichever opens first fills the cache.
+  // The period is filtered by the API; withdrawal is a "today" fact,
+  // independent of the chosen range.
   const { data, isLoading, error, refetch, isFetching } = useQuery({
-    queryKey: ["health-records", "herd"],
-    queryFn: () => listHerdHealthRecords(),
+    queryKey: ["health-records", "report", range.date_from, range.date_to],
+    queryFn: async () => {
+      const [inRange, withdrawal] = await Promise.all([
+        listAllHerdHealthRecords({ date_from: range.date_from, date_to: range.date_to }),
+        listAllHerdHealthRecords({ in_withdrawal: true }),
+      ]);
+      return { inRange, withdrawal };
+    },
   });
 
   const stats = useMemo(() => {
-    const today = getTodayLocalDateString();
-    const all = data ?? [];
-    const inRange = all.filter((r) => {
-      const d = dayOf(r.occurred_at);
-      return d >= range.date_from && d <= range.date_to;
-    });
+    const inRange = data?.inRange ?? [];
     const byType = Object.fromEntries(TYPES.map((x) => [x.type, 0])) as Record<HealthEventType, number>;
     let cost = 0;
     const animals = new Set<string>();
@@ -52,17 +54,15 @@ export default function HealthReport() {
       cost += Number(r.cost) || 0;
       animals.add(r.animal_id);
     }
-    // Withdrawal is a "today" fact, independent of the chosen range
+    // One row per animal: the record whose withdrawal ends last
     const withdrawals = new Map<string, HerdHealthRecord>();
-    for (const r of all) {
-      if (r.withdrawal_until && r.withdrawal_until >= today) {
-        const prev = withdrawals.get(r.animal_id);
-        if (!prev || (prev.withdrawal_until ?? "") < r.withdrawal_until) withdrawals.set(r.animal_id, r);
-      }
+    for (const r of data?.withdrawal ?? []) {
+      const prev = withdrawals.get(r.animal_id);
+      if (!prev || (prev.withdrawal_until ?? "") < (r.withdrawal_until ?? "")) withdrawals.set(r.animal_id, r);
     }
-    const recent = [...inRange].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)).slice(0, 10);
+    const recent = inRange.slice(0, 10); // the API answers newest first
     return { inRange, byType, cost, animals: animals.size, withdrawals: [...withdrawals.values()], recent };
-  }, [data, range]);
+  }, [data]);
 
   const label = (r: HerdHealthRecord) =>
     r.animal ? [r.animal.tag, r.animal.name].filter(Boolean).join(" · ") : "-";

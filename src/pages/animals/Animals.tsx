@@ -5,6 +5,7 @@ import { FloatingActionButton } from "@/components/ui/floating-action-button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import WithdrawalBadge from "@/components/animals/WithdrawalBadge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Table,
@@ -431,7 +432,12 @@ export default function Animals() {
                     <TableCell>{animal.breed}</TableCell>
                     <TableCell>{calculateAge((animal as any).birth_date)}</TableCell>
                     <TableCell>{animal.lot}</TableCell>
-                    <TableCell>{getStatusBadge(((animal as any).status_code ?? (animal as any).status) || "", (animal as any).status, (animal as any).status_desc)}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap items-center gap-1">
+                        {getStatusBadge(((animal as any).status_code ?? (animal as any).status) || "", (animal as any).status, (animal as any).status_desc)}
+                        <WithdrawalBadge inWithdrawal={animal.in_milk_withdrawal} until={animal.withdrawal_until} />
+                      </div>
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <Button
@@ -505,9 +511,10 @@ export default function Animals() {
                   <div className="flex gap-3">
                     {renderPhoto(animal)}
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-bold">{animal.tag}</span>
                         {getStatusBadge(((animal as any).status_code ?? (animal as any).status) || "", (animal as any).status, (animal as any).status_desc)}
+                        <WithdrawalBadge inWithdrawal={animal.in_milk_withdrawal} until={animal.withdrawal_until} />
                       </div>
                       <h3 className="font-medium">{animal.name}</h3>
                     </div>
