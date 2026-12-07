@@ -27,6 +27,8 @@ interface BulkAnimalSelectionProps {
   onUpdateQuantity: (animalId: string, quantity: string) => void;
   /** Animals that already have a record for the chosen date and shift. */
   recorded?: RecordedQuantities;
+  /** animal_id -> why the last save refused it (male, sold...). */
+  invalid?: Record<string, string>;
 }
 
 /**
@@ -46,6 +48,7 @@ export default function BulkAnimalSelection({
   onToggleSelection,
   onUpdateQuantity,
   recorded = {},
+  invalid = {},
 }: BulkAnimalSelectionProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
@@ -149,13 +152,13 @@ export default function BulkAnimalSelection({
           const raw = animalQuantities[animal.id] ?? "";
           const hasValue = raw !== "" && !isNaN(parseFloat(raw));
           const done = recorded[animal.id];
+          const refused = invalid[animal.id];
           return (
             <div
               key={animal.id}
-              className={`flex items-center gap-1.5 px-1.5 py-1.5 ${
-                isSelected ? "" : "opacity-55"
-              }`}
+              className={`${refused ? "bg-destructive/5" : ""} ${isSelected ? "" : "opacity-55"}`}
             >
+            <div className="flex items-center gap-1.5 px-1.5 py-1.5">
               <button
                 type="button"
                 onClick={() => onToggleSelection(animal.id)}
@@ -229,12 +232,20 @@ export default function BulkAnimalSelection({
                   }
                 }}
                 className={`w-20 h-10 px-2 text-right shrink-0 tabular-nums ${
-                  hasValue ? "border-primary/60" : ""
+                  refused ? "border-destructive" : hasValue ? "border-primary/60" : ""
                 }`}
+                aria-invalid={!!refused}
               />
               <span className="w-5 shrink-0 text-xs text-muted-foreground">
                 {unitLabel}
               </span>
+            </div>
+            {refused && (
+              <p role="alert" className="flex items-start gap-1 px-2 pb-1.5 text-xs text-destructive">
+                <AlertTriangle className="h-3.5 w-3.5 mt-px shrink-0" />
+                {refused}
+              </p>
+            )}
             </div>
           );
         })}

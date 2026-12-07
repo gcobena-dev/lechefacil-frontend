@@ -52,6 +52,8 @@ interface MilkProductionFormProps {
   onSubmit: () => void;
   ocrResetKey?: string | number;
   recordedQuantities?: RecordedQuantities;
+  /** animal_id -> why the API refused it in the last bulk save. */
+  invalidAnimals?: Record<string, string>;
 }
 
 interface OcrResult {
@@ -80,6 +82,7 @@ export default function MilkProductionForm({
   onSubmit,
   ocrResetKey,
   recordedQuantities,
+  invalidAnimals,
 }: MilkProductionFormProps) {
   const { t } = useTranslation();
   const formatCurrency = useFormatCurrency();
@@ -223,6 +226,7 @@ export default function MilkProductionForm({
                 {/* Bulk Animal Selection */}
                 <BulkAnimalSelection
                   recorded={recordedQuantities}
+                  invalid={invalidAnimals}
                   animals={activeAnimals}
                   selectedAnimals={selectedAnimals}
                   animalQuantities={animalQuantities}

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -32,6 +33,22 @@ import {
 } from "@/utils/dateUtils";
 import { invalidateMilkQueries } from "@/lib/queryInvalidation";
 
+/**
+ * Why the API refused milk for an animal, in Spanish. Single creates send
+ * `details.reason` (male | inactive); the bulk endpoint only a message per
+ * animal, so that one is classified by its wording.
+ */
+export function milkAnimalErrorKey(reason?: string | null, message?: string | null): string | null {
+  const r = (reason ?? "").toLowerCase();
+  if (r === "male") return "milk.invalidAnimal.male";
+  if (r === "inactive") return "milk.invalidAnimal.inactive";
+  const m = (message ?? "").toLowerCase();
+  if (m.includes("macho") || m.includes("male")) return "milk.invalidAnimal.male";
+  if (m.includes("baja") || m.includes("inactive")) return "milk.invalidAnimal.inactive";
+  if (m.includes("not found") || m.includes("no existe")) return "milk.invalidAnimal.notFound";
+  return null;
+}
+
 const UNIT_MAP: Record<string, "l" | "kg" | "lb"> = {
   L: "l",
   KG: "kg",
@@ -53,6 +70,8 @@ export function useMilkCollectionActions(
   const { toast } = useToast();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  /** animal_id -> why the last bulk save refused it (shown on its row). */
+  const [invalidAnimals, setInvalidAnimals] = useState<Record<string, string>>({});
 
   const { mutateAsync: doCreate, isPending: creating } = useMutation({
     mutationFn: (payload: CreateMilkProductionPayload) =>
@@ -208,10 +227,12 @@ export function useMilkCollectionActions(
         return;
       }
       console.error(err);
+      const key = milkAnimalErrorKey(err?.details?.details?.reason);
       toast({
         title: t("common.error"),
-        description:
-          err?.details?.message || t("common.recordError") + " la producción",
+        description: key
+          ? t(key, { animal: nameOf(formData.animalId) })
+          : err?.details?.message || t("common.recordError") + " la producción",
         variant: "destructive",
       });
     }
@@ -310,6 +331,7 @@ export function useMilkCollectionActions(
 
     try {
       await doCreateBulk(payload);
+      setInvalidAnimals({});
 
       await invalidateMilkQueries(queryClient);
       toast({
@@ -339,6 +361,30 @@ export function useMilkCollectionActions(
       }
 
       console.error("Bulk submission error:", err);
+
+      // Some cows cannot give milk (male, sold, unknown): nothing was saved.
+      // Mark each one on its row so the user can untick it and save again.
+      const invalid = err?.details?.details?.invalid_animals as
+        | Array<{ animal_id: string; message?: string }>
+        | undefined;
+      if (err?.status === 422 && Array.isArray(invalid) && invalid.length > 0) {
+        const byAnimal: Record<string, string> = {};
+        for (const item of invalid) {
+          const key = milkAnimalErrorKey(null, item.message);
+          byAnimal[item.animal_id] = key
+            ? t(key, { animal: nameOf(item.animal_id) })
+            : item.message || t("milk.invalidAnimal.generic");
+        }
+        setInvalidAnimals(byAnimal);
+        toast({
+          title: t("milk.invalidAnimal.bulkTitle", { count: invalid.length }),
+          description: t("milk.invalidAnimal.bulkDescription", {
+            animals: invalid.slice(0, 3).map((i) => nameOf(i.animal_id)).join(", "),
+          }),
+          variant: "destructive",
+        });
+        return;
+      }
 
       // Check if this is a validation error with conflicts
       // The error structure from API client is: err.details.code and err.details.details.conflicts
@@ -470,5 +516,6 @@ export function useMilkCollectionActions(
     creating,
     creatingBulk,
     creatingDelivery,
+    invalidAnimals,
   };
 }

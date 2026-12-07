@@ -82,7 +82,8 @@ export default function MilkCollect() {
     handleDeliverySubmit,
     creating,
     creatingBulk,
-    creatingDelivery
+    creatingDelivery,
+    invalidAnimals,
   } = useMilkCollectionActions(
     formData,
     deliveryFormData,
@@ -278,6 +279,7 @@ export default function MilkCollect() {
                 onSubmit={handleProductionSubmit}
                 ocrResetKey={ocrResetKey}
                 recordedQuantities={recordedQuantities}
+                invalidAnimals={invalidAnimals}
               />
             </div>
             <div>

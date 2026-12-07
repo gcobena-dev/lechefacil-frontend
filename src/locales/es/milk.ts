@@ -333,4 +333,14 @@ export default {
   byProduction: "Por producción",
   byName: "Por nombre",
   byCode: "Por código",
+  invalidAnimal: {
+    male: "{{animal}} es macho: no se puede registrar leche",
+    inactive: "{{animal}} está dada de baja (vendida, muerta o descartada): no se puede registrar leche",
+    notFound: "{{animal}} no existe en esta finca",
+    generic: "No se puede registrar leche de este animal",
+    bulkTitle_one: "{{count}} animal no puede registrar leche",
+    bulkTitle_other: "{{count}} animales no pueden registrar leche",
+    bulkDescription:
+      "No se guardó nada. Quita de la lista a {{animals}} (marcados en rojo) y vuelve a guardar.",
+  },
 };
