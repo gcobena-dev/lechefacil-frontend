@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field, FieldGrid } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 
 interface CreateSireDialogProps {
@@ -64,50 +64,45 @@ export function CreateSireDialog({
           <DialogTitle>{t("reproduction.createSireInline")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          <div className="space-y-2">
-            <Label>{t("reproduction.sireName")}</Label>
+          <Field label={t("reproduction.sireName")}>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t("reproduction.sireNamePlaceholder")}
               autoFocus
             />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>{t("reproduction.shortCode")}</Label>
+          </Field>
+          <FieldGrid>
+            <Field label={t("reproduction.shortCode")}>
               <Input
                 value={shortCode}
                 onChange={(e) => setShortCode(e.target.value)}
                 placeholder={t("reproduction.shortCodePlaceholder")}
               />
-            </div>
-            <div className="space-y-2">
-              <Label>{t("reproduction.registryCode")}</Label>
+            </Field>
+            <Field label={t("reproduction.registryCode")}>
               <Input
                 value={registryCode}
                 onChange={(e) => setRegistryCode(e.target.value)}
                 placeholder={t("reproduction.registryCodePlaceholder")}
               />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label>{t("reproduction.registryName")}</Label>
+            </Field>
+          </FieldGrid>
+          <Field label={t("reproduction.registryName")}>
             <Input
               value={registryName}
               onChange={(e) => setRegistryName(e.target.value)}
               placeholder={t("reproduction.registryNamePlaceholder")}
             />
-          </div>
-          <div className="space-y-2">
-            <Label>{t("reproduction.geneticNotes")}</Label>
+          </Field>
+          <Field label={t("reproduction.geneticNotes")}>
             <Textarea
               value={geneticNotes}
               onChange={(e) => setGeneticNotes(e.target.value)}
               placeholder={t("reproduction.geneticNotesPlaceholder")}
               rows={2}
             />
-          </div>
+          </Field>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
@@ -115,8 +110,7 @@ export function CreateSireDialog({
           </Button>
           <Button
             onClick={handleSubmit}
-            disabled={!name.trim() || mutation.isPending}
-          >
+            disabled={!name.trim() || mutation.isPending}>
             {mutation.isPending
               ? t("reproduction.saving")
               : t("reproduction.save")}

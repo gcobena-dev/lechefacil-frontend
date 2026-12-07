@@ -2,6 +2,8 @@ import { APP_LOCALE } from "@/utils/format";
 import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ProductionReportData } from "@/services/reports";
 import { useTenantSettings } from "@/hooks/useTenantSettings";
@@ -129,12 +131,7 @@ export default function DailyDetailReport({ reportData }: DailyDetailReportProps
         <div className="px-3 py-2 border-b md:hidden flex items-center justify-between">
           <span className="text-xs text-muted-foreground">{t('reports.viewMode') ?? 'Modo de vista'}</span>
           <label className="flex items-center gap-2 text-xs">
-            <input
-              type="checkbox"
-              className="rounded border-input"
-              checked={mobileCards}
-              onChange={(e) => setMobileCards(e.target.checked)}
-            />
+            <Switch checked={mobileCards} onCheckedChange={setMobileCards} />
             {mobileCards ? (t('reports.cards') ?? 'Tarjetas') : (t('reports.table') ?? 'Tabla')}
           </label>
         </div>
@@ -142,7 +139,7 @@ export default function DailyDetailReport({ reportData }: DailyDetailReportProps
         {mobileCards && (
           <div className="md:hidden p-3 space-y-3">
             {/* Totals across dates per all animals (collapsible, default collapsed) */}
-            <div className="border-2 border-primary rounded-lg bg-muted/50">
+            <div className="rounded-lg border border-primary/40 bg-muted/50">
               <button
                 type="button"
                 className="w-full p-3 flex items-center justify-between"
@@ -210,7 +207,7 @@ export default function DailyDetailReport({ reportData }: DailyDetailReportProps
               const dayTotal = Object.values(dayData).reduce((sum, d: any) => sum + d.total_liters, 0);
               const dayRevenue = dayTotal * (tenantSettings?.default_price_per_l || 1);
               return (
-                <div key={dateKey} className="border border-border rounded-lg bg-card">
+                <div key={dateKey} className="rounded-lg border bg-card">
                   <button
                     type="button"
                     className="w-full p-3 flex items-baseline justify-between"
@@ -271,7 +268,7 @@ export default function DailyDetailReport({ reportData }: DailyDetailReportProps
         {/* Table mode (default): keep controls and table together so only content switches */}
         {!mobileCards && (
           <>
-            <div className="bg-muted/30 px-3 py-2 border-b flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2 border-b bg-muted/30 px-3 py-2">
               <div className="text-xs text-muted-foreground">
                 {t('reports.showingAnimalsRange', {
                   start: startIndex + 1,
@@ -284,10 +281,11 @@ export default function DailyDetailReport({ reportData }: DailyDetailReportProps
                   variant="outline"
                   size="sm"
                   onClick={() => setAnimalPage(p => Math.max(0, p - 1))}
+                  aria-label={t("common.previous")}
                   disabled={animalPage === 0 || totalPages <= 1}
-                  className="h-7 w-7 p-0"
+                  className="w-9 px-0"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft />
                 </Button>
                 <span className="text-xs text-muted-foreground">
                   {totalPages > 0 ? `${animalPage + 1}/${totalPages}` : '0/0'}
@@ -296,24 +294,24 @@ export default function DailyDetailReport({ reportData }: DailyDetailReportProps
                   variant="outline"
                   size="sm"
                   onClick={() => setAnimalPage(p => Math.min(totalPages - 1, p + 1))}
+                  aria-label={t("common.next")}
                   disabled={animalPage >= totalPages - 1 || totalPages <= 1}
-                  className="h-7 w-7 p-0"
+                  className="w-9 px-0"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight />
                 </Button>
               </div>
               </div>
-            <div className={`overflow-x-auto`}>
-              <table className="text-xs md:text-sm md:w-full" style={{ minWidth: '100%' }}>
-            <thead className="bg-muted/50 border-b">
-              <tr>
-                <th className="sticky left-0 bg-muted/50 z-10 px-2 md:px-4 py-2 md:py-3 text-left font-semibold w-[80px] md:w-[120px]">
+              <Table className="text-xs md:text-sm">
+            <TableHeader className="bg-muted/50">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="sticky left-0 z-10 w-[80px] bg-muted px-2 py-2 md:w-[120px] md:px-4 md:py-3">
                   {t('reports.dateLabel')}
-                </th>
+                </TableHead>
                 {visibleAnimals?.map((animal) => {
                   const photoUrl = photoByAnimalId.get(animal.id) ?? "/logo.png";
                   return (
-                    <th key={animal.id} className="px-2 md:px-3 py-2 md:py-3 text-center font-semibold w-[90px] md:w-[120px] align-top">
+                    <TableHead key={animal.id} className="h-auto w-[90px] whitespace-normal px-2 py-2 text-center align-top font-semibold normal-case tracking-normal text-foreground md:w-[120px] md:px-3 md:py-3">
                       <Link to={`/animals/${animal.id}`} className="flex flex-col items-center gap-1 hover:text-primary">
                         <div className="h-10 w-10 rounded-full overflow-hidden bg-muted border border-border">
                           <AnimalPhotoLightbox
@@ -331,73 +329,72 @@ export default function DailyDetailReport({ reportData }: DailyDetailReportProps
                           {animal.name || "\u00A0"}
                         </div>
                       </Link>
-                    </th>
+                    </TableHead>
                   );
                 })}
-                <th className="sticky right-0 bg-muted/50 z-10 px-2 md:px-4 py-2 md:py-3 text-center font-semibold w-[70px] md:w-[140px] border-l">
+                <TableHead className="sticky right-0 z-10 h-auto w-[70px] border-l bg-muted px-2 py-2 text-center md:w-[140px] md:px-4 md:py-3">
                   <div>{t('reports.total')}</div>
-                  <div className="text-[9px] md:text-xs font-normal text-muted-foreground">{t('reports.revenue')}</div>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                  <div className="text-[9px] font-normal normal-case tracking-normal md:text-xs">{t('reports.revenue')}</div>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {dates.map((dateKey) => {
                 const dayData = daily[dateKey];
                 const dayTotal = Object.values(dayData).reduce((sum, d) => sum + d.total_liters, 0);
                 const dayRevenue = dayTotal * (tenantSettings?.default_price_per_l || 1);
 
                 return (
-                  <tr key={dateKey} className="border-b hover:bg-muted/30">
-                    <td className="sticky left-0 bg-background z-10 px-2 md:px-4 py-2 md:py-3 font-medium text-[10px] md:text-sm">
+                  <TableRow key={dateKey}>
+                    <TableCell className="sticky left-0 z-10 bg-card px-2 py-2 text-[10px] font-medium md:px-4 md:py-3 md:text-sm">
                       {formatDate(dateKey)}
-                    </td>
+                    </TableCell>
                     {visibleAnimals?.map((animal) => {
                       const data = dayData[animal.id];
                       if (!data) {
                         return (
-                          <td key={animal.id} className="px-2 md:px-3 py-2 md:py-3 text-center text-muted-foreground">
+                          <TableCell key={animal.id} className="px-2 py-2 text-center text-muted-foreground md:px-3 md:py-3">
                             -
-                          </td>
+                          </TableCell>
                         );
                       }
                       return (
-                        <td key={animal.id} className="px-2 md:px-3 py-2 md:py-3 text-center">
+                        <TableCell key={animal.id} className="px-2 py-2 text-center tabular-nums md:px-3 md:py-3">
                           <div>
                             <div className="text-muted-foreground text-[10px] md:text-xs">({data.weight_lb.toFixed(1)})</div>
                             <div className="font-semibold text-primary text-xs md:text-sm">{data.total_liters.toFixed(1)}L</div>
                           </div>
-                        </td>
+                        </TableCell>
                       );
                     })}
-                    <td className="sticky right-0 bg-background z-10 px-2 md:px-4 py-2 md:py-3 text-center border-l">
+                    <TableCell className="sticky right-0 z-10 border-l bg-card px-2 py-2 text-center tabular-nums md:px-4 md:py-3">
                       <div className="font-semibold text-[10px] md:text-sm">{dayTotal.toFixed(1)}L</div>
                       <div className="text-[9px] md:text-xs text-muted-foreground whitespace-nowrap">{formatCurrency(dayRevenue)}</div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
               {/* Totals Row */}
-              <tr className="bg-primary/5 font-bold border-t-2">
-                <td className="sticky left-0 bg-primary/5 z-10 px-2 md:px-4 py-2 md:py-3 text-[10px] md:text-sm">
+              <TableRow className="border-t-2 bg-muted/50 font-bold hover:bg-muted/50">
+                <TableCell className="sticky left-0 z-10 bg-muted px-2 py-2 text-[10px] md:px-4 md:py-3 md:text-sm">
                   {t('reports.total')}
-                </td>
+                </TableCell>
                 {visibleAnimals?.map((animal) => {
                   const totals = animalTotals[animal.id];
                   return (
-                    <td key={animal.id} className="px-2 md:px-3 py-2 md:py-3 text-center">
+                    <TableCell key={animal.id} className="px-2 py-2 text-center tabular-nums md:px-3 md:py-3">
                       <div className="font-bold text-primary text-xs md:text-sm">{totals.liters.toFixed(1)}L</div>
                       <div className="text-[9px] md:text-xs text-muted-foreground whitespace-nowrap">{formatCurrency(totals.revenue)}</div>
-                    </td>
+                    </TableCell>
                   );
                 })}
-                <td className="sticky right-0 bg-primary/5 z-10 px-2 md:px-4 py-2 md:py-3 text-center border-l">
+                <TableCell className="sticky right-0 z-10 border-l bg-muted px-2 py-2 text-center tabular-nums md:px-4 md:py-3">
                   <div className="font-bold text-xs md:text-sm">{reportData.summary.total_liters_produced.toFixed(1)}L</div>
                   <div className="text-[9px] md:text-xs text-muted-foreground whitespace-nowrap">{formatCurrency(reportData.summary.total_liters_produced * (tenantSettings?.default_price_per_l || 1))}</div>
-                </td>
-              </tr>
-            </tbody>
-              </table>
-            </div>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+              </Table>
           </>
         )}
       </CardContent>

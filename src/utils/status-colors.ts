@@ -12,10 +12,10 @@
 
 /** Clases tonales de estado, para badges y chips. */
 export const statusTone = {
-  success: "bg-success/10 text-success border-success/20",
-  warning: "bg-warning/15 text-warning border-warning/25",
-  destructive: "bg-destructive/10 text-destructive border-destructive/20",
-  info: "bg-info/10 text-info border-info/20",
+  success: "bg-success/10 text-success-strong border-success/20",
+  warning: "bg-warning/15 text-warning-strong border-warning/25",
+  destructive: "bg-destructive/10 text-destructive-strong border-destructive/20",
+  info: "bg-info/10 text-info-strong border-info/20",
   neutral: "bg-muted text-muted-foreground border-border",
 } as const;
 

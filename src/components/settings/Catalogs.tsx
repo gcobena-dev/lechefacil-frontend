@@ -3,11 +3,12 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
+import { EmptyState } from "@/components/ui/empty-state";
 import { getBreeds, createBreed, updateBreed } from "@/services/breeds";
 import { invalidateAnimalQueries } from "@/lib/queryInvalidation";
 import { getLots, createLot, updateLot, deleteLot } from "@/services/lots";
-import { Pencil, Trash2 } from "lucide-react";
+import { Dna, Layers3, Pencil, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { useToast } from "@/hooks/use-toast";
 import { getApiErrorMessage } from "@/utils/errors";
@@ -108,7 +109,7 @@ export default function Catalogs() {
 
   return (
     <>
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
       {/* Breeds */}
       <Card>
         <CardHeader>
@@ -123,11 +124,11 @@ export default function Catalogs() {
             }}
             className="flex gap-2"
           >
-            <Input placeholder={t("animals.newBreed")} value={breedName} onChange={(e) => setBreedName(e.target.value)} />
+            <Input placeholder={t("animals.newBreed")} aria-label={t("animals.newBreed")} value={breedName} onChange={(e) => setBreedName(e.target.value)} />
             <Button type="submit" disabled={createBreedMut.isPending || !breedName.trim()}>{t("animals.addBreed")}</Button>
           </form>
           {/* Rows instead of a table: the five columns did not fit a phone */}
-          <div className="divide-y divide-border rounded-md border border-border">
+          <div className="divide-y rounded-lg border">
             {(breeds as any[]).map((b) => (
               <div key={b.id} className="flex items-center gap-3 px-3 py-2">
                 <div className="flex-1 min-w-0">
@@ -145,9 +146,9 @@ export default function Catalogs() {
                   aria-label={t("animals.rename")}
                   disabled={b.is_system_default}
                   onClick={() => openRename('breed', b.id, b.name)}
-                  className="h-10 w-10 shrink-0"
+                  className="shrink-0"
                 >
-                  <Pencil className="h-4 w-4" />
+                  <Pencil />
                 </Button>
                 <Switch
                   checked={b.active}
@@ -156,12 +157,12 @@ export default function Catalogs() {
                   title={b.active ? t("animals.deactivate") : t("animals.activate")}
                   aria-label={b.active ? t("animals.deactivate") : t("animals.activate")}
                   size="sm"
-                  className="data-[state=checked]:bg-success shrink-0"
+                  className="shrink-0"
                 />
               </div>
             ))}
             {(!breeds || (breeds as any[]).length === 0) && (
-              <p className="text-center text-muted-foreground py-4">{t("animals.noBreeds")}</p>
+              <EmptyState size="sm" icon={Dna} title={t("animals.noBreeds")} />
             )}
           </div>
         </CardContent>
@@ -179,21 +180,17 @@ export default function Catalogs() {
               if (!lotName.trim()) return;
               createLotMut.mutate();
             }}
-            className="grid grid-cols-1 sm:grid-cols-3 gap-2"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end"
           >
-            <div className="sm:col-span-1">
-              <Label>{t("animals.lotName")}</Label>
-              <Input placeholder={t("animals.newLot")} value={lotName} onChange={(e) => setLotName(e.target.value)} />
-            </div>
-            <div className="sm:col-span-1">
-              <Label>{t("animals.lotNotes")}</Label>
-              <Input placeholder={t("animals.optional")} value={lotNotes} onChange={(e) => setLotNotes(e.target.value)} />
-            </div>
-            <div className="sm:col-span-1 flex items-end">
-              <Button type="submit" className="w-full" disabled={createLotMut.isPending || !lotName.trim()}>{t("animals.addLot")}</Button>
-            </div>
+            <Field label={t("animals.lotName")} htmlFor="lot-name">
+              <Input id="lot-name" placeholder={t("animals.newLot")} value={lotName} onChange={(e) => setLotName(e.target.value)} />
+            </Field>
+            <Field label={t("animals.lotNotes")} htmlFor="lot-notes">
+              <Input id="lot-notes" placeholder={t("animals.optional")} value={lotNotes} onChange={(e) => setLotNotes(e.target.value)} />
+            </Field>
+            <Button type="submit" className="w-full" disabled={createLotMut.isPending || !lotName.trim()}>{t("animals.addLot")}</Button>
           </form>
-          <div className="divide-y divide-border rounded-md border border-border">
+          <div className="divide-y rounded-lg border">
             {(lots as any[]).map((l) => (
               <div key={l.id} className="flex items-center gap-2 px-3 py-2">
                 <div className="flex-1 min-w-0">
@@ -208,9 +205,9 @@ export default function Catalogs() {
                   title={t("animals.rename")}
                   aria-label={t("animals.rename")}
                   onClick={() => openRename('lot', l.id, l.name)}
-                  className="h-10 w-10 shrink-0"
+                  className="shrink-0"
                 >
-                  <Pencil className="h-4 w-4" />
+                  <Pencil />
                 </Button>
                 <Button
                   size="icon"
@@ -218,9 +215,9 @@ export default function Catalogs() {
                   title={t("animals.deleteLot")}
                   aria-label={t("animals.deleteLot")}
                   onClick={() => setLotToDelete({ id: l.id, name: l.name })}
-                  className="h-10 w-10 shrink-0 text-destructive hover:text-destructive"
+                  className="shrink-0 text-destructive hover:text-destructive"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 />
                 </Button>
                 <Switch
                   checked={l.active}
@@ -228,12 +225,12 @@ export default function Catalogs() {
                   title={l.active ? t("animals.deactivate") : t("animals.activate")}
                   aria-label={l.active ? t("animals.deactivate") : t("animals.activate")}
                   size="sm"
-                  className="data-[state=checked]:bg-success shrink-0"
+                  className="shrink-0"
                 />
               </div>
             ))}
             {(!lots || (lots as any[]).length === 0) && (
-              <p className="text-center text-muted-foreground py-4">{t("animals.noLots")}</p>
+              <EmptyState size="sm" icon={Layers3} title={t("animals.noLots")} />
             )}
           </div>
         </CardContent>
@@ -241,16 +238,15 @@ export default function Catalogs() {
     </div>
 
     <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
-      <DialogContent>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
             {renameTarget?.type === 'breed' ? t("animals.renameBreed") : t("animals.renameLot")}
           </DialogTitle>
         </DialogHeader>
-        <div className="space-y-2">
-          <Label>{t("animals.newName")}</Label>
-          <Input value={renameValue} onChange={(e) => setRenameValue(e.target.value)} autoFocus />
-        </div>
+        <Field label={t("animals.newName")} htmlFor="rename-value">
+          <Input id="rename-value" value={renameValue} onChange={(e) => setRenameValue(e.target.value)} autoFocus />
+        </Field>
         <DialogFooter>
           <Button variant="outline" onClick={() => setRenameOpen(false)}>{t("common.cancel")}</Button>
           <Button onClick={submitRename} disabled={!renameValue.trim() || renameValue.trim() === renameTarget?.name}>{t("animals.save")}</Button>

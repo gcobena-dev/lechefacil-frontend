@@ -1,7 +1,8 @@
 import { normalizeDecimalInput } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field, FieldGrid } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
@@ -46,9 +47,8 @@ export default function MilkDeliveryForm({
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="delivery_datetime">{t("milk.deliveryDateTime")}</Label>
+          <FieldGrid>
+            <Field label={t("milk.deliveryDateTime")} htmlFor="delivery_datetime">
               <Input
                 id="delivery_datetime"
                 type="datetime-local"
@@ -58,19 +58,17 @@ export default function MilkDeliveryForm({
                 max={maxDateTime}
                 required
               />
-            </div>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="delivery_buyer">{t("common.defaultBuyer")}</Label>
-              <div className="p-3 bg-muted rounded-md">
+            <Field label={t("common.defaultBuyer")}>
+              <div className="rounded-control bg-muted p-3">
                 <p className="text-sm font-medium">
                   {deliveryFormData.buyerId ? buyers.find(b => b.id === deliveryFormData.buyerId)?.name || t('milk.notFound') : t('milk.notConfigured')}
                 </p>
               </div>
-            </div>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="delivery_volume">{t("milk.volumeL")}</Label>
+            <Field label={t("milk.volumeL")} htmlFor="delivery_volume">
               <Input
                 id="delivery_volume"
                 type="text"
@@ -81,20 +79,19 @@ export default function MilkDeliveryForm({
                 placeholder="0.0"
                 required
               />
-            </div>
+            </Field>
 
-            <div className="space-y-2">
-              <Label>{t("milk.pricePerLiter")}</Label>
-              <div className="p-3 bg-muted rounded-md">
+            <Field label={t("milk.pricePerLiter")}>
+              <div className="rounded-control bg-muted p-3">
                 <p className="text-sm font-medium">
                   {defaultPricePerL !== undefined && defaultPricePerL !== null ? `$${Number(defaultPricePerL).toFixed(2)}` : t('milk.notConfigured')}
                 </p>
               </div>
-            </div>
-          </div>
+            </Field>
+          </FieldGrid>
 
           {/* Quality results (optional, usually from the buyer's lab) */}
-          <div className="rounded-md border">
+          <div className="rounded-lg border">
             <button
               type="button"
               className="flex w-full items-center justify-between gap-2 p-3 text-left"
@@ -106,7 +103,7 @@ export default function MilkDeliveryForm({
                   <FlaskConical className="h-4 w-4 shrink-0" />
                   {t("milk.lab.sectionTitle")}
                   {filledQuality > 0 && (
-                    <span className="rounded-full bg-primary/10 px-2 text-xs text-primary">{filledQuality}</span>
+                    <Badge variant="secondary">{filledQuality}</Badge>
                   )}
                 </span>
                 <span className="block text-xs text-muted-foreground">{t("milk.lab.sectionHint")}</span>
@@ -128,8 +125,7 @@ export default function MilkDeliveryForm({
           <ConfigurationInfo />
 
           {/* Delivery notes - full width */}
-          <div className="space-y-2">
-            <Label htmlFor="delivery_notes">{t("milk.deliveryNotes")}</Label>
+          <Field label={t("milk.deliveryNotes")} htmlFor="delivery_notes">
             <Textarea
               id="delivery_notes"
               value={deliveryFormData.notes}
@@ -137,14 +133,13 @@ export default function MilkDeliveryForm({
               placeholder={t("milk.deliveryNotes")}
               rows={3}
             />
-          </div>
+          </Field>
 
           <Button
             onClick={onSubmit}
             className="w-full"
-            disabled={creatingDelivery || !deliveryFormData.buyerId || !deliveryFormData.volumeL}
-          >
-            <Truck className="w-4 h-4 mr-2" />
+            disabled={creatingDelivery || !deliveryFormData.buyerId || !deliveryFormData.volumeL}>
+            <Truck />
             {t("milk.deliverMilk")}
           </Button>
         </div>

@@ -17,7 +17,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ArrowLeft, Package, Pencil, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Package, Pencil, Plus } from "lucide-react";
+import { Page, PageHeader } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function SemenInventory() {
   const { t } = useTranslation();
@@ -53,44 +56,56 @@ export default function SemenInventory() {
   };
 
   return (
-    <div className="space-y-4 p-4 md:p-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/reproduction")} aria-label={t("common.back")}>
-            <ArrowLeft className="h-5 w-5" />
+    <Page>
+      <PageHeader
+        title={t("reproduction.semenStock")}
+        back="/reproduction"
+        backLabel={t("common.back")}
+        actions={
+          <Button onClick={() => navigate("/reproduction/semen/new")}>
+            <Plus />
+            {t("reproduction.addStock")}
           </Button>
-          <h1 className="text-xl font-bold">{t("reproduction.semenStock")}</h1>
-        </div>
-        <Button onClick={() => navigate("/reproduction/semen/new")}>
-          <Plus className="mr-2 h-4 w-4" />
-          {t("reproduction.addStock")}
-        </Button>
-      </div>
+        }
+      />
 
       {isLoading ? (
-        <div className="text-center py-8 text-muted-foreground">
-          {t("reproduction.loading")}
-        </div>
+        <Card>
+          <div className="space-y-2 p-[var(--card-p)]">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-12 w-full" />
+            ))}
+          </div>
+        </Card>
       ) : items.length === 0 ? (
-        <div className="text-center py-12 text-muted-foreground">
-          <Package className="h-12 w-12 mx-auto mb-3 opacity-20" />
-          <p>{t("reproduction.noStock")}</p>
-          <p className="text-sm mt-1">{t("reproduction.addFirstStock")}</p>
-        </div>
+        <Card>
+          <EmptyState
+            size="sm"
+            icon={Package}
+            title={t("reproduction.noStock")}
+            description={t("reproduction.addFirstStock")}
+            action={
+              <Button size="sm" onClick={() => navigate("/reproduction/semen/new")}>
+                <Plus />
+                {t("reproduction.addStock")}
+              </Button>
+            }
+          />
+        </Card>
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block">
+          <Card className="hidden md:block">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("reproduction.sire")}</TableHead>
                   <TableHead>{t("reproduction.batchCode")}</TableHead>
                   <TableHead>{t("reproduction.tankId")}</TableHead>
-                  <TableHead>{t("reproduction.currentQuantity")}</TableHead>
-                  <TableHead>{t("reproduction.initialQuantity")}</TableHead>
+                  <TableHead className="text-right">{t("reproduction.currentQuantity")}</TableHead>
+                  <TableHead className="text-right">{t("reproduction.initialQuantity")}</TableHead>
                   <TableHead>{t("reproduction.supplier")}</TableHead>
-                  <TableHead>{t("reproduction.costPerStraw")}</TableHead>
+                  <TableHead className="text-right">{t("reproduction.costPerStraw")}</TableHead>
                   <TableHead>{t("reproduction.purchaseDate")}</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
@@ -114,14 +129,14 @@ export default function SemenInventory() {
                     </TableCell>
                     <TableCell>{stock.batch_code || "-"}</TableCell>
                     <TableCell>{stock.tank_id || "-"}</TableCell>
-                    <TableCell>
-                      <Badge variant={stock.current_quantity > 0 ? "default" : "destructive"}>
+                    <TableCell className="text-right">
+                      <Badge variant={stock.current_quantity > 0 ? "success" : "destructive"} className="tabular-nums">
                         {stock.current_quantity}
                       </Badge>
                     </TableCell>
-                    <TableCell>{stock.initial_quantity}</TableCell>
+                    <TableCell className="text-right tabular-nums">{stock.initial_quantity}</TableCell>
                     <TableCell>{stock.supplier || "-"}</TableCell>
-                    <TableCell>
+                    <TableCell className="text-right tabular-nums">
                       {stock.cost_per_straw
                         ? `${stock.cost_per_straw} ${stock.currency}`
                         : "-"}
@@ -132,7 +147,7 @@ export default function SemenInventory() {
                         : "-"}
                     </TableCell>
                     <TableCell>
-                      <div className="flex gap-1">
+                      <div className="flex justify-end gap-1">
                         <Button
                           variant="ghost"
                           size="sm"
@@ -141,13 +156,13 @@ export default function SemenInventory() {
                             navigate(`/reproduction/semen/${stock.id}/edit`);
                           }}
                           aria-label={t("common.edit")}
-                  >
+                        >
                           {t("reproduction.edit")}
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-destructive"
+                          className="text-destructive hover:text-destructive"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleDelete(stock.id);
@@ -161,19 +176,19 @@ export default function SemenInventory() {
                 ))}
               </TableBody>
             </Table>
-          </div>
+          </Card>
 
           {/* Mobile Cards */}
-          <div className="md:hidden space-y-3">
+          <div className="space-y-3 md:hidden">
             {items.map((stock) => (
               <Card
                 key={stock.id}
                 className="cursor-pointer active:bg-muted/50"
                 onClick={() => navigate(`/reproduction/sires/${stock.sire_catalog_id}`)}
               >
-                <CardContent className="p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="space-y-1">
+                <CardContent className="pt-[var(--card-p)]">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 space-y-1">
                       <p className="font-semibold">
                         {stock.sire_name || t("reproduction.sire")}
                         {stock.sire_code && (
@@ -199,21 +214,20 @@ export default function SemenInventory() {
                         </p>
                       )}
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant={stock.current_quantity > 0 ? "default" : "destructive"}>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <Badge variant={stock.current_quantity > 0 ? "success" : "destructive"} className="tabular-nums">
                         {stock.current_quantity} / {stock.initial_quantity}
                       </Badge>
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8"
                         onClick={(e) => {
                           e.stopPropagation();
                           navigate(`/reproduction/semen/${stock.id}/edit`);
                         }}
                         aria-label={t("common.edit")}
-                  >
-                        <Pencil className="h-4 w-4" />
+                      >
+                        <Pencil />
                       </Button>
                     </div>
                   </div>
@@ -223,15 +237,15 @@ export default function SemenInventory() {
           </div>
 
           {totalPages > 1 && (
-            <div className="flex justify-center gap-2">
-              <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage(p => p - 1)}>
-                &lt;
+            <div className="flex items-center justify-center gap-2">
+              <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage(p => p - 1)} aria-label={t("common.previous")}>
+                <ChevronLeft />
               </Button>
-              <span className="flex items-center text-sm text-muted-foreground">
+              <span className="text-sm tabular-nums text-muted-foreground">
                 {page + 1} / {totalPages}
               </span>
-              <Button variant="outline" size="sm" disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>
-                &gt;
+              <Button variant="outline" size="sm" disabled={page>= totalPages - 1} onClick={() => setPage(p => p + 1)} aria-label={t("common.next")}>
+                <ChevronRight />
               </Button>
             </div>
           )}
@@ -244,6 +258,6 @@ export default function SemenInventory() {
         description={t("reproduction.confirmDeleteStock")}
         onConfirm={confirmDelete}
       />
-    </div>
+    </Page>
   );
 }

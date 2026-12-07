@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Milk, Truck } from "lucide-react";
+import { Page, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useMilkCollectionData } from "@/hooks/useMilkCollectionData";
@@ -237,15 +238,11 @@ export default function MilkCollect() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 px-0 sm:px-4">
-      <div className="text-center">
-        <div className="mx-auto w-12 h-12 sm:w-16 sm:h-16 bg-primary rounded-full flex items-center justify-center mb-4">
-          <Milk className="w-6 h-6 sm:w-8 sm:h-8 text-primary-foreground" />
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("milk.milkCollectionTitle")}</h1>
-        <p className="text-muted-foreground text-sm sm:text-base">{t("milk.milkCollectionSubtitle")}</p>
+    <Page>
+      <div className="space-y-2">
+        <PageHeader title={t("milk.milkCollectionTitle")} description={t("milk.milkCollectionSubtitle")} />
         {productionsFailed && (
-          <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400">
+          <p className="inline-flex items-center gap-1.5 text-xs text-warning-strong">
             <CloudOff className="h-3.5 w-3.5" />
             {productionsUpdatedAt
               ? t("offline.cachedData", {
@@ -257,25 +254,25 @@ export default function MilkCollect() {
       </div>
 
       {perms.isLoaded && !perms.recordMilk && (
-        <div className="rounded-md border border-info/20 bg-info/10 p-3 text-sm text-foreground flex items-start gap-2">
-          <Info className="h-4 w-4 mt-0.5 shrink-0 text-info" />
+        <div className="flex items-start gap-2 rounded-lg border border-info/20 bg-info/10 p-3 text-sm text-foreground">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-info-strong" />
           {t("milk.readOnlyRole")}
         </div>
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="production" className="flex items-center gap-2">
+        <TabsList>
+          <TabsTrigger value="production">
             <Milk className="h-4 w-4" />
             {t("milk.production")}
           </TabsTrigger>
-          <TabsTrigger value="delivery" className="flex items-center gap-2">
+          <TabsTrigger value="delivery">
             <Truck className="h-4 w-4" />
             {t("milk.delivery")}
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="production" className="mt-6">
+        <TabsContent value="production" className="mt-4">
           <div className="mb-4 flex justify-end">
             <ExportMilkDialog />
           </div>
@@ -316,7 +313,7 @@ export default function MilkCollect() {
           </div>
         </TabsContent>
 
-        <TabsContent value="delivery" className="mt-6">
+        <TabsContent value="delivery" className="mt-4">
           <div className="grid gap-6 xl:grid-cols-3">
             <div className={`xl:col-span-2 min-w-0 ${perms.recordMilk ? "" : "hidden"}`}>
               <MilkDeliveryForm
@@ -352,7 +349,7 @@ export default function MilkCollect() {
           <DialogHeader>
             <DialogTitle className="text-destructive">{conflictsHeader}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3 max-h-96 overflow-y-auto">
+          <div className="space-y-3">
             {conflictsLines.map((line, index) => (
               <div key={index} className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
                 <p className="text-sm text-foreground">{line}</p>
@@ -411,22 +408,21 @@ export default function MilkCollect() {
               </>
             )}
             {!online && (
-              <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3">
-                <CloudOff className="h-4 w-4 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
-                <span className="text-xs text-amber-900 dark:text-amber-200">
+              <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/15 p-3">
+                <CloudOff className="mt-0.5 h-4 w-4 shrink-0 text-warning-strong" />
+                <span className="text-xs text-warning-strong">
                   {t("offline.willQueueOnConfirm")}
                 </span>
               </div>
             )}
           </div>
-          <DialogFooter className="gap-2">
+          <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmProductionOpen(false)}>
               {t("common.cancel")}
             </Button>
             <Button
               onClick={handleConfirmProduction}
-              disabled={creating || creatingBulk}
-            >
+              disabled={creating || creatingBulk}>
               {creating || creatingBulk ? t("milk.saving") : t("common.confirm")}
             </Button>
           </DialogFooter>
@@ -456,15 +452,15 @@ export default function MilkCollect() {
               <span className="font-medium">{deliveryFormData.volumeL}L</span>
             </div>
             {!online && (
-              <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3">
-                <CloudOff className="h-4 w-4 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
-                <span className="text-xs text-amber-900 dark:text-amber-200">
+              <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/15 p-3">
+                <CloudOff className="mt-0.5 h-4 w-4 shrink-0 text-warning-strong" />
+                <span className="text-xs text-warning-strong">
                   {t("offline.willQueueOnConfirm")}
                 </span>
               </div>
             )}
           </div>
-          <DialogFooter className="gap-2">
+          <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmDeliveryOpen(false)}>
               {t("common.cancel")}
             </Button>
@@ -474,6 +470,6 @@ export default function MilkCollect() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </Page>
   );
 }

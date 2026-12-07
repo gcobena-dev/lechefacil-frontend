@@ -6,6 +6,8 @@ import {
   type BucketCounts,
 } from "@/services/reproductionDashboard";
 import { useTranslation } from "@/hooks/useTranslation";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 
 interface Props {
   active: ReproductiveBucket;
@@ -13,42 +15,15 @@ interface Props {
   onChange: (b: ReproductiveBucket) => void;
 }
 
-// Icon and highlight per tab. The order comes from REPRODUCTIVE_BUCKETS so the
-// bar and the mobile swipe navigation can never drift apart.
-const TAB_STYLE: Record<
-  ReproductiveBucket,
-  { icon: typeof AlertTriangle; activeClass: string; labelKey: string }
-> = {
-  alertas: {
-    icon: AlertTriangle,
-    activeClass: "text-destructive border-destructive",
-    labelKey: "reproduction.tabAlertas",
-  },
-  inseminadas: {
-    icon: Syringe,
-    activeClass: "text-foreground border-foreground",
-    labelKey: "reproduction.tabInseminadas",
-  },
-  prenadas: {
-    icon: CheckCircle2,
-    activeClass: "text-foreground border-foreground",
-    labelKey: "reproduction.tabPrenadas",
-  },
-  vacias: {
-    icon: CircleSlash,
-    activeClass: "text-foreground border-foreground",
-    labelKey: "reproduction.tabVacias",
-  },
-  sin_inseminar: {
-    icon: Calendar,
-    activeClass: "text-foreground border-foreground",
-    labelKey: "reproduction.tabSinInseminar",
-  },
-  todas: {
-    icon: Users,
-    activeClass: "text-foreground border-foreground",
-    labelKey: "reproduction.tabTodas",
-  },
+// Icon per tab. The order comes from REPRODUCTIVE_BUCKETS so the bar and the
+// mobile swipe navigation can never drift apart.
+const TAB_STYLE: Record<ReproductiveBucket, { icon: typeof AlertTriangle; labelKey: string }> = {
+  alertas: { icon: AlertTriangle, labelKey: "reproduction.tabAlertas" },
+  inseminadas: { icon: Syringe, labelKey: "reproduction.tabInseminadas" },
+  prenadas: { icon: CheckCircle2, labelKey: "reproduction.tabPrenadas" },
+  vacias: { icon: CircleSlash, labelKey: "reproduction.tabVacias" },
+  sin_inseminar: { icon: Calendar, labelKey: "reproduction.tabSinInseminar" },
+  todas: { icon: Users, labelKey: "reproduction.tabTodas" },
 };
 
 export default function ReproductiveStatusTabs({ active, counts, onChange }: Props) {
@@ -66,36 +41,27 @@ export default function ReproductiveStatusTabs({ active, counts, onChange }: Pro
   }, [active]);
 
   return (
-    <div className="border-b overflow-x-auto">
-      <div className="flex items-center gap-1 min-w-max">
+    <Tabs value={active} onValueChange={(v) => onChange(v as ReproductiveBucket)}>
+      <TabsList>
         {REPRODUCTIVE_BUCKETS.map((id) => {
-          const { icon: Icon, activeClass, labelKey } = TAB_STYLE[id];
+          const { icon: Icon, labelKey } = TAB_STYLE[id];
           const isActive = active === id;
           return (
-            <button
-              key={id}
-              ref={isActive ? activeRef : undefined}
-              type="button"
-              onClick={() => onChange(id)}
-              className={`flex items-center gap-2 px-3 py-2 text-sm border-b-2 -mb-px transition-colors ${
-                isActive
-                  ? activeClass
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              <span>{t(labelKey)}</span>
+            <TabsTrigger key={id} value={id} ref={isActive ? activeRef : undefined}>
+              <Icon className={cn(id === "alertas" && counts[id] > 0 && "text-destructive")} />
+              {t(labelKey)}
               <span
-                className={`text-xs rounded-md px-1.5 py-0.5 ${
-                  isActive ? "bg-muted" : "bg-muted text-muted-foreground"
-                }`}
+                className={cn(
+                  "rounded-md px-1.5 text-xs tabular-nums",
+                  isActive ? "bg-muted" : "bg-background/70",
+                )}
               >
                 {counts[id]}
               </span>
-            </button>
+            </TabsTrigger>
           );
         })}
-      </div>
-    </div>
+      </TabsList>
+    </Tabs>
   );
 }

@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
 import { Badge } from '../ui/badge';
+import { EmptyState } from '@/components/ui/empty-state';
 // Use native scroll for better trackpad support inside dropdown
 import { useTranslation } from '@/hooks/useTranslation';
 import { formatDateOnly } from '@/utils/format';
@@ -116,8 +117,8 @@ export function NotificationBell() {
 
       {unreadCount > 0 && (
         <Badge
-          variant="destructive"
-          className="absolute -top-1 -right-1 h-5 min-w-5 flex items-center justify-center p-0 text-xs"
+          variant="solid"
+          className="absolute -top-1 -right-1 h-5 min-w-5 justify-center px-1"
         >
           {unreadCount > 9 ? '9+' : unreadCount}
         </Badge>
@@ -139,9 +140,7 @@ export function NotificationBell() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={markAllAsRead}
-                      className="h-auto p-1 text-xs text-info hover:text-info"
-                    >
+                      onClick={markAllAsRead}>
                       {t('notifications.markAll')}
                     </Button>
                   )}
@@ -149,7 +148,6 @@ export function NotificationBell() {
                     variant="ghost"
                     size="sm"
                     onClick={() => { setMobileOpen(false); navigate('/notifications'); }}
-                    className="h-auto p-1 text-xs"
                   >
                     {t('notifications.viewAll')}
                   </Button>
@@ -159,16 +157,15 @@ export function NotificationBell() {
 
             <div className="flex-1 overflow-y-auto p-2">
               {notifications.length === 0 ? (
-                <div className="p-8 text-center text-muted-foreground">
-                  {t('notifications.empty')}
-                </div>
+                <EmptyState size="sm" icon={Bell} title={t('notifications.empty')} />
               ) : (
                 <div>
                   {notifications.map((notification) => (
                     <button
+                      type="button"
                       key={notification.id}
                       onClick={() => { handleNotificationClick(notification); setMobileOpen(false); }}
-                      className={`w-full text-left p-3 border-b cursor-pointer hover:bg-accent ${
+                      className={`w-full text-left p-3 border-b cursor-pointer transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:bg-accent ${
                         !notification.read ? 'bg-info/10' : ''
                       }`}
                     >
@@ -215,16 +212,14 @@ export function NotificationBell() {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-80 p-0 sm:w-96">
-        <div className="flex items-center justify-between p-3 border-b">
+        <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
           <h3 className="font-semibold">{t('notifications.title')}</h3>
           <div className="flex items-center gap-2">
             {unreadCount > 0 && (
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={markAllAsRead}
-                className="h-auto p-1 text-xs text-info hover:text-info"
-              >
+                onClick={markAllAsRead}>
                 {t('notifications.markAll')}
               </Button>
             )}
@@ -232,7 +227,6 @@ export function NotificationBell() {
               variant="ghost"
               size="sm"
               onClick={() => { setOpen(false); navigate('/notifications'); }}
-              className="h-auto p-1 text-xs"
             >
               {t('notifications.viewAll')}
             </Button>
@@ -241,9 +235,7 @@ export function NotificationBell() {
 
         <div className="max-h-[320px] overflow-y-auto">
           {notifications.length === 0 ? (
-            <div className="p-8 text-center text-muted-foreground">
-              {t('notifications.empty')}
-            </div>
+            <EmptyState size="sm" icon={Bell} title={t('notifications.empty')} />
           ) : (
             <div>
               {notifications.map((notification) => (

@@ -13,6 +13,8 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import { BarChart3 } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useTranslation } from "@/hooks/useTranslation";
 import type {
   MonthlyActivity,
@@ -30,27 +32,25 @@ export default function InseminationActivityChart({ data, trends }: Props) {
   const chartConfig: ChartConfig = {
     straws_used: {
       label: t("reproduction.kpiStrawsUsed"),
-      color: "hsl(220 70% 50%)",
+      color: "hsl(var(--chart-1))",
     },
     cows_inseminated: {
       label: t("reproduction.kpiCowsInseminated"),
-      color: "hsl(160 60% 45%)",
+      color: "hsl(var(--chart-3))",
     },
     conception_rate: {
       label: t("reproduction.kpiConceptionRate"),
-      color: "hsl(142 71% 45%)",
+      color: "hsl(var(--chart-6))",
     },
     services_per_cow: {
       label: t("reproduction.kpiServicesPerCow"),
-      color: "hsl(25 95% 53%)",
+      color: "hsl(var(--chart-2))",
     },
   };
 
   if (!data.length) {
     return (
-      <div className="flex items-center justify-center h-[200px] sm:h-[250px] text-muted-foreground text-sm">
-        {t("reproduction.noData")}
-      </div>
+      <EmptyState size="sm" icon={BarChart3} title={t("reproduction.noData")} className="h-[200px] sm:h-[250px]" />
     );
   }
 
@@ -100,20 +100,20 @@ export default function InseminationActivityChart({ data, trends }: Props) {
         <Bar
           yAxisId="counts"
           dataKey="straws_used"
-          fill="hsl(220 70% 50%)"
+          fill="hsl(var(--chart-1))"
           radius={[4, 4, 0, 0]}
         />
         <Bar
           yAxisId="counts"
           dataKey="cows_inseminated"
-          fill="hsl(160 60% 45%)"
+          fill="hsl(var(--chart-3))"
           radius={[4, 4, 0, 0]}
         />
         <Line
           yAxisId="rate"
           type="monotone"
           dataKey="conception_rate"
-          stroke="hsl(142 71% 45%)"
+          stroke="hsl(var(--chart-6))"
           strokeWidth={2.5}
           dot={{ r: 3 }}
           connectNulls
@@ -122,7 +122,7 @@ export default function InseminationActivityChart({ data, trends }: Props) {
           yAxisId="rate"
           type="monotone"
           dataKey="services_per_cow"
-          stroke="hsl(25 95% 53%)"
+          stroke="hsl(var(--chart-2))"
           strokeWidth={2.5}
           dot={{ r: 3 }}
           connectNulls

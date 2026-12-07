@@ -9,7 +9,6 @@ import { formatDate } from "@/utils/format";
 import {
   type Lactation,
   getLactationStatusLabel,
-  getLactationStatusColor,
 } from "@/services/lactations";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -44,14 +43,14 @@ export default function LactationCard({ lactation }: LactationCardProps) {
   const [showCurve, setShowCurve] = useState(isOpen && hasProductions);
 
   return (
-    <Card className="hover:shadow-md transition-shadow">
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <CardTitle className="text-xl">
+    <Card>
+      <CardHeader>
+        <div className="flex items-start justify-between gap-2">
+          <CardTitle>
             {t('animals.lactation')} #{lactation.number}
           </CardTitle>
-          <Badge className={getLactationStatusColor(lactation.status)} variant="secondary">
-            {isOpen ? '🟢' : '⚪'} {t(getLactationStatusLabel(lactation.status))}
+          <Badge variant={isOpen ? "success" : "muted"}>
+            {t(getLactationStatusLabel(lactation.status))}
           </Badge>
         </div>
       </CardHeader>
@@ -139,13 +138,13 @@ export default function LactationCard({ lactation }: LactationCardProps) {
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 -ml-2 gap-1.5"
+              className="-ml-2"
               aria-expanded={showCurve}
               onClick={() => setShowCurve((v) => !v)}
             >
-              <LineChart className="h-4 w-4" />
+              <LineChart />
               {showCurve ? t('animals.curve.hide') : t('animals.curve.show')}
-              <ChevronDown className={`h-4 w-4 transition-transform ${showCurve ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`transition-transform ${showCurve ? 'rotate-180' : ''}`} />
             </Button>
             {showCurve && <LactationCurveChart lactationId={lactation.id} />}
           </div>

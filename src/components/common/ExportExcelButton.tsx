@@ -51,10 +51,9 @@ export default function ExportExcelButton({
       disabled={busy || disabled}
       aria-label={text}
       title={text}
-      {...rest}
-    >
+      {...rest}>
       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />}
-      <span className={compact ? "sr-only sm:not-sr-only" : undefined}>{text}</span>
+      <span className={compact ? "sr-only sm:not-sr-only sm:whitespace-nowrap" : undefined}>{text}</span>
     </Button>
   );
 }

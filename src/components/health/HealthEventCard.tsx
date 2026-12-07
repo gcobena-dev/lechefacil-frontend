@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown, ChevronUp, Edit } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronUp, Edit } from "lucide-react";
 import type { HealthRecordResponse } from "@/services/healthRecords";
 import { useTranslation } from "@/hooks/useTranslation";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -51,7 +51,7 @@ export default function HealthEventCard({
 
   return (
     <Card>
-      <CardContent className="p-4">
+      <CardContent className="pt-[var(--card-p)]">
         {/* Resumen compacto */}
         <div className="flex justify-between items-start">
           <div className="flex-1">
@@ -61,8 +61,9 @@ export default function HealthEventCard({
                 {formatDate(event.occurred_at)}
               </span>
               {event.withdrawal_days && (
-                <Badge variant="destructive" className="ml-2">
-                  ⚠️ {t("health.withdrawal")}: {event.withdrawal_days} {t("health.days")}
+                <Badge variant="warning">
+                  <AlertTriangle />
+                  {t("health.withdrawal")}: {event.withdrawal_days} {t("health.days")}
                 </Badge>
               )}
             </div>
@@ -76,9 +77,9 @@ export default function HealthEventCard({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 ml-4">
+          <div className="ml-4 flex items-center gap-1">
             {canEdit && (
-              <Button variant="ghost" size="sm" asChild>
+              <Button variant="ghost" size="icon-sm"  asChild>
                 <Link
                   to={`/animals/${animalId}/health/${event.id}/edit`}
                   aria-label={t("health.editRecordAria")}
@@ -89,9 +90,11 @@ export default function HealthEventCard({
             )}
             <Button
               variant="ghost"
-              size="sm"
-              onClick={onExpandToggle}
-            >
+              size="icon-sm"
+              
+              aria-expanded={expanded}
+              aria-label={t(expanded ? "health.hideDetails" : "health.showDetails")}
+              onClick={onExpandToggle}>
               {expanded ? (
                 <ChevronUp className="h-4 w-4" />
               ) : (
@@ -136,10 +139,10 @@ export default function HealthEventCard({
                 )}
                 {event.withdrawal_until && (
                   <div>
-                    <p className="text-sm font-medium text-warning">
+                    <p className="text-sm font-medium text-warning-strong">
                       {t("health.withdrawalPeriodLabel")}
                     </p>
-                    <p className="text-sm text-warning">
+                    <p className="text-sm text-warning-strong">
                       {t("health.doNotMilkUntilLabel")}: {formatDate(event.withdrawal_until)}
                     </p>
                   </div>

@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ClipboardList, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { AlertTriangle, ClipboardList, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import ProtocolFormDialog from "@/components/health/ProtocolFormDialog";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -69,7 +70,7 @@ export default function HealthProtocolsPanel() {
         </div>
         {perms.writeHealth && (
           <Button size="sm" onClick={() => setEditing(null)}>
-            <Plus className="mr-1.5 h-4 w-4" />
+            <Plus />
             {t("protocols.newProtocol")}
           </Button>
         )}
@@ -81,24 +82,24 @@ export default function HealthProtocolsPanel() {
           <Skeleton className="h-24 w-full" />
         </div>
       ) : error ? (
-        <div className="space-y-2 py-6 text-center">
-          <p className="text-sm text-destructive">{getApiErrorMessage(error, t("protocols.loadError"))}</p>
-          <Button variant="outline" size="sm" onClick={() => refetch()}>
-            <RefreshCw className="mr-2 h-4 w-4" />
-            {t("common.retry")}
-          </Button>
-        </div>
+        <EmptyState
+          size="sm"
+          icon={AlertTriangle}
+          title={getApiErrorMessage(error, t("protocols.loadError"))}
+          action={
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              <RefreshCw />
+              {t("common.retry")}
+            </Button>
+          }
+        />
       ) : data.length === 0 ? (
-        <div className="py-10 text-center">
-          <ClipboardList className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-          <p className="font-medium">{t("protocols.empty")}</p>
-          <p className="text-sm text-muted-foreground">{t("protocols.emptyHint")}</p>
-        </div>
+        <EmptyState size="sm" icon={ClipboardList} title={t("protocols.empty")} description={t("protocols.emptyHint")} />
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {data.map((p) => (
             <Card key={p.id} className={p.active ? "" : "opacity-60"}>
-              <CardContent className="space-y-2 p-4">
+              <CardContent className="space-y-2 pt-[var(--card-p)]">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-semibold leading-tight">{p.name}</p>
@@ -106,28 +107,28 @@ export default function HealthProtocolsPanel() {
                   </div>
                   <div className="flex shrink-0 items-center gap-0.5">
                     {perms.writeHealth && (
-                      <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={t("protocols.editAria")} onClick={() => setEditing(p)}>
-                        <Pencil className="h-4 w-4" />
+                      <Button variant="ghost" size="icon-sm"  aria-label={t("protocols.editAria")} onClick={() => setEditing(p)}>
+                        <Pencil />
                       </Button>
                     )}
                     {perms.deleteHealth && (
-                      <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={t("protocols.deleteAria")} onClick={() => setDeleting(p)}>
-                        <Trash2 className="h-4 w-4" />
+                      <Button variant="ghost" size="icon-sm"  aria-label={t("protocols.deleteAria")} onClick={() => setDeleting(p)}>
+                        <Trash2 />
                       </Button>
                     )}
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge variant="outline" className={HEALTH_TYPE_BADGE[p.event_type]}>
+                  <Badge variant={HEALTH_TYPE_BADGE[p.event_type]}>
                     {t(HEALTH_TYPE_KEYS[p.event_type])}
                   </Badge>
-                  <Badge variant="secondary">{t("protocols.everyDays", { count: p.interval_days })}</Badge>
+                  <Badge variant="outline">{t("protocols.everyDays", { count: p.interval_days })}</Badge>
                   {p.withdrawal_days ? (
-                    <Badge variant="outline" className="border-warning/30 bg-warning/15 text-warning">
+                    <Badge variant="warning">
                       {t("health.withdrawal")}: {p.withdrawal_days} {t("health.days")}
                     </Badge>
                   ) : null}
-                  {!p.active && <Badge variant="outline">{t("protocols.inactive")}</Badge>}
+                  {!p.active && <Badge variant="muted">{t("protocols.inactive")}</Badge>}
                 </div>
                 <p className="text-xs text-muted-foreground">{scopeText(p)}</p>
               </CardContent>

@@ -1,11 +1,14 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DateInput } from "@/components/ui/date-input";
+import { Field, FieldGrid } from "@/components/ui/field";
+import { Page, PageHeader } from "@/components/ui/page";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
@@ -162,23 +165,18 @@ export default function BulkHealthEventForm() {
   const invalidIds = Object.keys(invalid);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 sm:space-y-6">
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label={t("health.back")}>
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold sm:text-2xl">{t("health.bulk.title")}</h1>
-          {protocol && (
-            <p className="text-sm text-muted-foreground">{t("health.bulk.fromProtocol", { name: protocol.name })}</p>
-          )}
-        </div>
-      </div>
+    <Page width="narrow">
+      <PageHeader
+        back
+        backLabel={t("health.back")}
+        title={t("health.bulk.title")}
+        description={protocol ? t("health.bulk.fromProtocol", { name: protocol.name }) : undefined}
+      />
 
       <form onSubmit={submit} className="space-y-4 sm:space-y-6">
         <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">{t("health.bulk.stepTarget")}</CardTitle>
+          <CardHeader>
+            <CardTitle>{t("health.bulk.stepTarget")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <RadioGroup value={target} onValueChange={(v) => setTarget(v as Target)} className="grid grid-cols-2 gap-2">
@@ -186,7 +184,7 @@ export default function BulkHealthEventForm() {
                 <Label
                   key={v}
                   htmlFor={`target-${v}`}
-                  className="flex cursor-pointer items-center gap-2 rounded-md border p-3 font-normal has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-control border p-3 font-normal has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
                 >
                   <RadioGroupItem id={`target-${v}`} value={v} />
                   {v === "lot" ? t("health.bulk.byLot") : t("health.bulk.byAnimals")}
@@ -195,10 +193,13 @@ export default function BulkHealthEventForm() {
             </RadioGroup>
 
             {target === "lot" ? (
-              <div className="space-y-1.5">
-                <Label>{t("health.bulk.lot")}</Label>
+              <Field
+                label={t("health.bulk.lot")}
+                htmlFor="bulk-lot"
+                hint={lotId ? t("health.bulk.lotCount", { count: lotCount }) : undefined}
+              >
                 <Select value={lotId} onValueChange={setLotId}>
-                  <SelectTrigger aria-label={t("health.bulk.lot")} aria-invalid={!!targetError}>
+                  <SelectTrigger id="bulk-lot" aria-invalid={!!targetError}>
                     <SelectValue placeholder={t("health.bulk.selectLot")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -209,13 +210,12 @@ export default function BulkHealthEventForm() {
                     ))}
                   </SelectContent>
                 </Select>
-                {lotId && <p className="text-xs text-muted-foreground">{t("health.bulk.lotCount", { count: lotCount })}</p>}
-              </div>
+              </Field>
             ) : (
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
@@ -224,7 +224,7 @@ export default function BulkHealthEventForm() {
                       aria-label={t("health.bulk.searchAnimals")}
                     />
                   </div>
-                  <Button type="button" variant="outline" size="sm" className="h-10 shrink-0" onClick={toggleAllFiltered}>
+                  <Button type="button" variant="outline" className="shrink-0" onClick={toggleAllFiltered}>
                     {allFilteredSelected ? t("health.bulk.unselectAll") : t("health.bulk.selectAll")}
                   </Button>
                 </div>
@@ -233,21 +233,24 @@ export default function BulkHealthEventForm() {
                     {selected.map((id) => {
                       const a = byId.get(id);
                       return (
-                        <Badge
-                          key={id}
-                          variant="outline"
-                          className={invalid[id] ? "gap-1 border-destructive/40 bg-destructive/10 text-destructive" : "gap-1"}
-                        >
+                        <Badge key={id} variant={invalid[id] ? "destructive" : "outline"} className="pr-1">
                           {a ? a.tag : id.slice(0, 6)}
-                          <button type="button" aria-label={t("common.remove")} onClick={() => toggle(id)}>
-                            <X className="h-3 w-3" />
-                          </button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-5 w-5 rounded-full p-0 hover:bg-foreground/10 [&_svg]:size-3"
+                            aria-label={t("common.remove")}
+                            onClick={() => toggle(id)}
+                          >
+                            <X />
+                          </Button>
                         </Badge>
                       );
                     })}
                   </div>
                 )}
-                <div className="max-h-72 overflow-y-auto rounded-md border">
+                <div className="max-h-72 overflow-y-auto rounded-control border">
                   {loadingAnimals ? (
                     <div className="space-y-2 p-3">
                       <Skeleton className="h-8 w-full" />
@@ -257,7 +260,7 @@ export default function BulkHealthEventForm() {
                     filtered.map((a) => (
                       <label
                         key={a.id}
-                        className="flex cursor-pointer items-center gap-3 border-b px-3 py-2 text-sm last:border-b-0 hover:bg-muted/50"
+                        className="flex min-h-11 cursor-pointer items-center gap-3 border-b px-3 py-2 text-sm last:border-b-0 hover:bg-muted/50"
                       >
                         <Checkbox checked={selected.includes(a.id)} onCheckedChange={() => toggle(a.id)} />
                         <span className="font-medium">{a.tag}</span>
@@ -269,9 +272,9 @@ export default function BulkHealthEventForm() {
                 </div>
               </div>
             )}
-            {targetError && <p className="text-sm text-destructive">{targetError}</p>}
+            {targetError && <p className="text-sm font-medium text-destructive">{targetError}</p>}
             {invalidIds.length > 0 && (
-              <p className="text-sm text-destructive">
+              <p className="text-sm font-medium text-destructive">
                 {t("health.bulk.invalidAnimals", {
                   list: invalidIds.map((id) => `${byId.get(id)?.tag ?? id.slice(0, 6)} (${t(`health.bulk.invalid.${invalid[id]}`, { defaultValue: invalid[id] })})`).join(", "),
                 })}
@@ -281,15 +284,14 @@ export default function BulkHealthEventForm() {
         </Card>
 
         <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">{t("health.bulk.stepEvent")}</CardTitle>
+          <CardHeader>
+            <CardTitle>{t("health.bulk.stepEvent")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label>{t("health.eventType")}</Label>
+            <FieldGrid>
+              <Field label={t("health.eventType")} htmlFor="bulk-type">
                 <Select value={eventType} onValueChange={(v) => setEventType(v as HealthEventType)}>
-                  <SelectTrigger aria-label={t("health.eventType")}>
+                  <SelectTrigger id="bulk-type">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -300,18 +302,19 @@ export default function BulkHealthEventForm() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="bulk-date">{t("health.dateAndTime")}</Label>
+              </Field>
+              <Field label={t("health.dateAndTime")} htmlFor="bulk-date">
                 <Input id="bulk-date" type="datetime-local" value={occurredAt} onChange={(e) => setOccurredAt(e.target.value)} required />
-              </div>
-            </div>
+              </Field>
+            </FieldGrid>
 
             {needsProduct && (
-              <div className="space-y-1.5">
-                <Label htmlFor="bulk-product">
-                  {eventType === "VACCINATION" ? t("health.vaccineName") : t("health.medicationRequired")} *
-                </Label>
+              <Field
+                label={eventType === "VACCINATION" ? t("health.vaccineName") : t("health.medicationRequired")}
+                htmlFor="bulk-product"
+                required
+                error={productError}
+              >
                 <Input
                   id="bulk-product"
                   value={product}
@@ -319,44 +322,37 @@ export default function BulkHealthEventForm() {
                   placeholder={eventType === "VACCINATION" ? t("health.vaccineNamePlaceholder") : t("health.medicationPlaceholder")}
                   aria-invalid={!!productError}
                 />
-                {productError && <p className="text-xs text-destructive">{productError}</p>}
-              </div>
+              </Field>
             )}
 
-            <div className="grid gap-4 grid-cols-2">
+            <div className="grid grid-cols-2 gap-4">
               {eventType === "TREATMENT" && (
-                <div className="space-y-1.5">
-                  <Label htmlFor="bulk-duration">{t("health.bulk.durationDays")}</Label>
+                <Field label={t("health.bulk.durationDays")} htmlFor="bulk-duration">
                   <Input id="bulk-duration" inputMode="numeric" value={durationDays} onChange={(e) => setDurationDays(e.target.value.replace(/\D/g, ""))} />
-                </div>
+                </Field>
               )}
               {eventType === "VACCINATION" && (
-                <div className="space-y-1.5">
-                  <Label htmlFor="bulk-next">{t("health.nextDoseDate")}</Label>
-                  <Input id="bulk-next" type="date" value={nextDose} onChange={(e) => setNextDose(e.target.value)} />
-                </div>
+                <Field label={t("health.nextDoseDate")} htmlFor="bulk-next">
+                  <DateInput id="bulk-next" value={nextDose} onChange={(e) => setNextDose(e.target.value)} />
+                </Field>
               )}
-              <div className="space-y-1.5">
-                <Label htmlFor="bulk-withdrawal">{t("health.bulk.withdrawalDays")}</Label>
+              <Field label={t("health.bulk.withdrawalDays")} htmlFor="bulk-withdrawal">
                 <Input id="bulk-withdrawal" inputMode="numeric" value={withdrawalDays} onChange={(e) => setWithdrawalDays(e.target.value.replace(/\D/g, ""))} placeholder="0" />
-              </div>
+              </Field>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="bulk-vet">{t("health.veterinarian")}</Label>
+            <FieldGrid>
+              <Field label={t("health.veterinarian")} htmlFor="bulk-vet">
                 <Input id="bulk-vet" value={veterinarian} onChange={(e) => setVeterinarian(e.target.value)} placeholder={t("health.veterinarianPlaceholder")} />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="bulk-cost">{t("health.bulk.costEach")}</Label>
+              </Field>
+              <Field label={t("health.bulk.costEach")} htmlFor="bulk-cost">
                 <Input id="bulk-cost" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} placeholder="0,00" />
-              </div>
-            </div>
+              </Field>
+            </FieldGrid>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="bulk-notes">{t("health.notes")}</Label>
+            <Field label={t("health.notes")} htmlFor="bulk-notes">
               <Textarea id="bulk-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("health.notesPlaceholder")} />
-            </div>
+            </Field>
           </CardContent>
         </Card>
 
@@ -369,6 +365,6 @@ export default function BulkHealthEventForm() {
           </Button>
         </div>
       </form>
-    </div>
+    </Page>
   );
 }

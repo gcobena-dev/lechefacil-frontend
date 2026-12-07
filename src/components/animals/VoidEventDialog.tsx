@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useVoidAnimalEvent } from "@/hooks/useAnimalEvents";
@@ -80,8 +80,7 @@ export default function VoidEventDialog({ animalId, event, onOpenChange }: VoidE
               })}
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-2">
-          <Label htmlFor="void-reason">{t("animals.voidEvent.reason")} *</Label>
+        <Field label={t("animals.voidEvent.reason")} htmlFor="void-reason" required error={error}>
           <Textarea
             id="void-reason"
             value={reason}
@@ -94,9 +93,8 @@ export default function VoidEventDialog({ animalId, event, onOpenChange }: VoidE
             aria-invalid={!!error}
             rows={3}
           />
-          {error && <p className="text-sm text-destructive">{error}</p>}
-        </div>
-        <DialogFooter className="gap-2">
+        </Field>
+        <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
             {t("common.cancel")}
           </Button>

@@ -1,6 +1,8 @@
 import { formatDateLong } from "@/utils/format";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useTranslation } from "@/hooks/useTranslation";
 
 interface HealthSummaryCardsProps {
@@ -17,15 +19,17 @@ export default function HealthSummaryCards({
   const getHealthStatus = () => {
     if (inWithdrawal) {
       return {
-        icon: "🟡",
+        icon: AlertTriangle,
         label: t("health.inWithdrawal"),
-        color: "bg-warning/15 text-warning border-warning/25",
+        variant: "warning" as const,
+        iconClass: "bg-warning/15 text-warning-strong",
       };
     }
     return {
-      icon: "🟢",
+      icon: ShieldCheck,
       label: t("health.healthy"),
-      color: "bg-success/10 text-success border-success/20",
+      variant: "success" as const,
+      iconClass: "bg-success/12 text-success-strong",
     };
   };
 
@@ -36,24 +40,26 @@ export default function HealthSummaryCards({
   return (
     <div className="grid gap-4 md:grid-cols-2 mb-4">
       <Card>
-        <CardContent className="p-4">
+        <CardContent className="pt-[var(--card-p)]">
           <div className="flex items-center gap-3">
-            <span className="text-3xl">{status.icon}</span>
-            <div>
+            <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full", status.iconClass)}>
+              <status.icon className="h-5 w-5" />
+            </span>
+            <div className="space-y-1">
               <p className="text-sm text-muted-foreground">{t("health.healthStatus")}</p>
-              <Badge className={status.color}>{status.label}</Badge>
+              <Badge variant={status.variant}>{status.label}</Badge>
             </div>
           </div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardContent className="p-4">
+        <CardContent className="pt-[var(--card-p)]">
           <div>
             <p className="text-sm text-muted-foreground">{t("health.withdrawalPeriod")}</p>
             {inWithdrawal && withdrawalUntil ? (
               <div className="mt-1">
-                <p className="font-medium text-warning">
+                <p className="font-medium text-warning-strong">
                   {t("health.until")}: {formatDate(withdrawalUntil)}
                 </p>
               </div>

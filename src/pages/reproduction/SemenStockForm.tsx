@@ -13,10 +13,11 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { DateInput } from "@/components/ui/date-input";
+import { Field, FieldGrid } from "@/components/ui/field";
+import { Page, PageHeader } from "@/components/ui/page";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { SireSelector } from "@/components/reproduction/SireSelector";
 import { Autocomplete } from "@/components/ui/autocomplete";
 
@@ -122,24 +123,16 @@ export default function SemenStockForm() {
     : !sireId || !initialQuantity || mutation.isPending;
 
   return (
-    <div className="space-y-4 p-4 md:p-6 max-w-2xl mx-auto">
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" aria-label={t("common.back")} onClick={() => navigate(-1)}>
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <h1 className="text-xl font-bold">{title}</h1>
-      </div>
+    <Page width="narrow">
+      <PageHeader title={title} back backLabel={t("common.back")} />
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{title}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 pt-[var(--card-p)]">
           {/* Sire */}
-          <div className="space-y-2">
-            <Label>{t("reproduction.selectSire")} *</Label>
+          <Field label={t("reproduction.selectSire")} htmlFor={isEdit ? "stock-sire" : undefined} required>
             {isEdit ? (
               <Input
+                id="stock-sire"
                 value={
                   editingSire
                     ? editingSire.short_code
@@ -153,156 +146,144 @@ export default function SemenStockForm() {
             ) : (
               <SireSelector value={sireId} onValueChange={setSireId} />
             )}
-          </div>
+          </Field>
 
-          {/* Quantity */}
-          {isEdit ? (
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>{t("reproduction.initialQuantity")}</Label>
+          <FieldGrid>
+            {/* Quantity */}
+            {isEdit ? (
+              <>
+                <Field label={t("reproduction.initialQuantity")} htmlFor="stock-initial">
+                  <Input
+                    id="stock-initial"
+                    type="number"
+                    value={initialQuantity}
+                    disabled
+                    readOnly
+                  />
+                </Field>
+                <Field label={t("reproduction.currentQuantity")} htmlFor="stock-current">
+                  <Input
+                    id="stock-current"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    value={currentQuantity}
+                    onChange={(e) => setCurrentQuantity(e.target.value)}
+                  />
+                </Field>
+              </>
+            ) : (
+              <Field label={t("reproduction.initialQuantity")} htmlFor="stock-initial" required>
                 <Input
-                  type="number"
-                  value={initialQuantity}
-                  disabled
-                  readOnly
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>{t("reproduction.currentQuantity")}</Label>
-                <Input
+                  id="stock-initial"
                   type="number"
                   inputMode="numeric"
-                  min={0}
-                  value={currentQuantity}
-                  onChange={(e) => setCurrentQuantity(e.target.value)}
+                  min={1}
+                  value={initialQuantity}
+                  onChange={(e) => setInitialQuantity(e.target.value)}
                 />
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <Label>{t("reproduction.initialQuantity")} *</Label>
-              <Input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                value={initialQuantity}
-                onChange={(e) => setInitialQuantity(e.target.value)}
+              </Field>
+            )}
+
+            {/* Batch Code */}
+            <Field label={t("reproduction.batchCode")} className={isEdit ? "sm:col-span-2" : undefined}>
+              <Autocomplete
+                value={batchCode}
+                onChange={setBatchCode}
+                suggestions={autocomplete?.batch_codes ?? []}
+                placeholder={t("reproduction.batchCodePlaceholder")}
               />
-            </div>
-          )}
+            </Field>
 
-          {/* Batch Code */}
-          <div className="space-y-2">
-            <Label>{t("reproduction.batchCode")}</Label>
-            <Autocomplete
-              value={batchCode}
-              onChange={setBatchCode}
-              suggestions={autocomplete?.batch_codes ?? []}
-              placeholder={t("reproduction.batchCodePlaceholder")}
-            />
-          </div>
-
-          {/* Tank & Position */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>{t("reproduction.tankId")}</Label>
+            {/* Tank & Position */}
+            <Field label={t("reproduction.tankId")}>
               <Autocomplete
                 value={tankId}
                 onChange={setTankId}
                 suggestions={autocomplete?.tank_ids ?? []}
                 placeholder={t("reproduction.tankIdPlaceholder")}
               />
-            </div>
-            <div className="space-y-2">
-              <Label>{t("reproduction.canisterPosition")}</Label>
+            </Field>
+            <Field label={t("reproduction.canisterPosition")}>
               <Autocomplete
                 value={canisterPosition}
                 onChange={setCanisterPosition}
                 suggestions={autocomplete?.canister_positions ?? []}
                 placeholder={t("reproduction.canisterPositionPlaceholder")}
               />
-            </div>
-          </div>
+            </Field>
+          </FieldGrid>
 
           {/* Supplier */}
-          <div className="space-y-2">
-            <Label>{t("reproduction.supplier")}</Label>
+          <Field label={t("reproduction.supplier")}>
             <Autocomplete
               value={supplier}
               onChange={setSupplier}
               suggestions={autocomplete?.suppliers ?? []}
               placeholder={t("reproduction.supplierPlaceholder")}
             />
-          </div>
+          </Field>
 
-          {/* Cost */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>{t("reproduction.costPerStraw")}</Label>
+          <FieldGrid>
+            {/* Cost */}
+            <Field label={t("reproduction.costPerStraw")} htmlFor="stock-cost">
               <Input
+                id="stock-cost"
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"
                 value={costPerStraw}
                 onChange={(e) => setCostPerStraw(normalizeDecimalInput(e.target.value))}
               />
-            </div>
-            <div className="space-y-2">
-              <Label>{t("reproduction.currency")}</Label>
+            </Field>
+            <Field label={t("reproduction.currency")} htmlFor="stock-currency">
               <Input
+                id="stock-currency"
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
                 maxLength={3}
               />
-            </div>
-          </div>
+            </Field>
 
-          {/* Dates */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>{t("reproduction.purchaseDate")}</Label>
-              <Input
-                type="date"
+            {/* Dates */}
+            <Field label={t("reproduction.purchaseDate")} htmlFor="stock-purchase-date">
+              <DateInput
+                id="stock-purchase-date"
                 value={purchaseDate}
                 onChange={(e) => setPurchaseDate(e.target.value)}
               />
-            </div>
-            <div className="space-y-2">
-              <Label>{t("reproduction.expiryDate")}</Label>
-              <Input
-                type="date"
+            </Field>
+            <Field label={t("reproduction.expiryDate")} htmlFor="stock-expiry-date">
+              <DateInput
+                id="stock-expiry-date"
                 value={expiryDate}
                 onChange={(e) => setExpiryDate(e.target.value)}
               />
-            </div>
-          </div>
+            </Field>
+          </FieldGrid>
 
           {/* Notes */}
-          <div className="space-y-2">
-            <Label>{t("reproduction.notes")}</Label>
+          <Field label={t("reproduction.notes")} htmlFor="stock-notes">
             <Textarea
+              id="stock-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={t("reproduction.notesPlaceholder")}
               rows={3}
             />
-          </div>
+          </Field>
 
           {/* Actions */}
-          <div className="flex gap-2 pt-4">
-            <Button variant="outline" onClick={() => navigate(-1)} className="flex-1">
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+            <Button variant="outline" onClick={() => navigate(-1)}>
               {t("reproduction.cancel")}
             </Button>
-            <Button
-              onClick={handleSubmit}
-              disabled={submitDisabled}
-              className="flex-1"
-            >
+            <Button onClick={handleSubmit} disabled={submitDisabled}>
               {mutation.isPending ? t("reproduction.saving") : t("reproduction.save")}
             </Button>
           </div>
         </CardContent>
       </Card>
-    </div>
+    </Page>
   );
 }

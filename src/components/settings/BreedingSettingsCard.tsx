@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getBreedingSettings, updateBreedingSettings, type BreedingSettings } from "@/services/weights";
@@ -23,7 +23,7 @@ export default function BreedingSettingsCard() {
   return (
     <Card data-testid="breeding-settings">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
+        <CardTitle className="flex items-center gap-2">
           <Baby className="h-5 w-5" />
           {t("animals.breedingSettings.title")}
         </CardTitle>
@@ -66,8 +66,7 @@ function BreedingForm({ data }: { data: BreedingSettings }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-        <div className="space-y-1.5">
-          <Label htmlFor="breeding-months">{t("animals.breedingSettings.minAge")}</Label>
+        <Field label={t("animals.breedingSettings.minAge")} htmlFor="breeding-months">
           <Input
             id="breeding-months"
             inputMode="numeric"
@@ -75,9 +74,8 @@ function BreedingForm({ data }: { data: BreedingSettings }) {
             aria-invalid={monthsInvalid}
             onChange={(e) => setMonths(e.target.value.replace(/\D/g, ""))}
           />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="breeding-kg">{t("animals.breedingSettings.minWeight")}</Label>
+        </Field>
+        <Field label={t("animals.breedingSettings.minWeight")} htmlFor="breeding-kg">
           <Input
             id="breeding-kg"
             inputMode="decimal"
@@ -85,7 +83,7 @@ function BreedingForm({ data }: { data: BreedingSettings }) {
             aria-invalid={kgInvalid}
             onChange={(e) => setKg(normalizeDecimalInput(e.target.value))}
           />
-        </div>
+        </Field>
       </div>
       <p className="text-xs text-muted-foreground">{t("animals.breedingSettings.hint")}</p>
       <Button onClick={() => mutation.mutate()} disabled={!dirty || monthsInvalid || kgInvalid || mutation.isPending}>

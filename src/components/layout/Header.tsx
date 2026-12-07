@@ -55,8 +55,11 @@ export function Header() {
             {hasMultiple ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-1 group">
-                    <h1 className="text-base md:text-lg font-semibold text-foreground truncate max-w-[160px] md:max-w-none">{farmName}</h1>
+                  <button
+                    type="button"
+                    className="group flex items-center gap-1 rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="text-base md:text-lg font-semibold text-foreground truncate max-w-[160px] md:max-w-none">{farmName}</span>
                     <ChevronDown className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition" />
                   </button>
                 </DropdownMenuTrigger>
@@ -88,7 +91,7 @@ export function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <h1 className="text-base md:text-lg font-semibold text-foreground truncate max-w-[160px] md:max-w-none">{farmName}</h1>
+              <p className="text-base md:text-lg font-semibold text-foreground truncate max-w-[160px] md:max-w-none">{farmName}</p>
             )}
             <p className="hidden md:block text-sm text-muted-foreground">
               {t("common.milkManagementSystem")}
@@ -107,8 +110,7 @@ export function Header() {
             variant="ghost"
             size="icon"
             className="relative"
-            asChild
-          >
+            asChild>
             <Link
               to="/milk/pending"
               aria-label={t("offline.pendingAria", { count: unsent })}

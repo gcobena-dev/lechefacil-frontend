@@ -77,25 +77,25 @@ const SelectFarm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-background to-muted/20 flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold mb-2">
+    <div className="flex min-h-dvh items-center justify-center bg-linear-to-br from-primary-light via-background to-secondary p-4">
+      <div className="w-full max-w-4xl space-y-6">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             {t('auth.selectFarmTitle')}
           </h1>
-          <p className="text-muted-foreground text-lg">
+          <p className="mt-1 text-sm text-muted-foreground sm:text-base">
             {t('auth.selectFarmSubtitle')}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
           {userFarms.map((farm) => (
             <Card
               key={farm.id}
-              className={`cursor-pointer transition-all duration-200 hover:shadow-lg border-2 ${
+              className={`cursor-pointer transition-[border-color,box-shadow] hover:shadow-medium ${
                 selectedFarm === farm.id
-                  ? "border-primary shadow-lg"
-                  : "border-border hover:border-primary/50"
+                  ? "border-primary ring-2 ring-primary/30"
+                  : "hover:border-primary/50"
               } ${!farm.isActive ? "opacity-60" : ""}`}
               onClick={() => farm.isActive && handleSelectFarm(farm.id)}
             >
@@ -103,7 +103,7 @@ const SelectFarm = () => {
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2">
                     <Building className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">{farm.name}</CardTitle>
+                    <CardTitle>{farm.name}</CardTitle>
                   </div>
                   {selectedFarm === farm.id && (
                     <CheckCircle className="h-5 w-5 text-primary" />
@@ -121,7 +121,7 @@ const SelectFarm = () => {
                     {getRoleDisplayName(farm.role)}
                   </Badge>
                   {!farm.isActive && (
-                    <Badge variant="destructive">{t('auth.inactive')}</Badge>
+                    <Badge variant="muted">{t('auth.inactive')}</Badge>
                   )}
                 </div>
 
@@ -168,7 +168,7 @@ const SelectFarm = () => {
           ))}
         </div>
 
-        <div className="mt-8 text-center">
+        <div className="text-center">
           <Button variant="ghost" onClick={async () => { await performLogout(); navigate("/login", { replace: true }); }}>
             {t('auth.logout')}
           </Button>

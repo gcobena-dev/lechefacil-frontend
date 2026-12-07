@@ -5,6 +5,8 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import { BarChart3 } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { ServicesDistribution } from "@/services/reproductionDashboard";
 
@@ -13,9 +15,9 @@ interface Props {
 }
 
 const COLORS = [
-  "hsl(220 70% 50%)",
-  "hsl(160 60% 45%)",
-  "hsl(30 80% 55%)",
+  "hsl(var(--chart-1))",
+  "hsl(var(--chart-3))",
+  "hsl(var(--chart-2))",
 ];
 
 export default function ServicesPerCowChart({ data }: Props) {
@@ -35,9 +37,7 @@ export default function ServicesPerCowChart({ data }: Props) {
 
   if (total === 0) {
     return (
-      <div className="flex items-center justify-center h-[200px] sm:h-[250px] text-muted-foreground text-sm">
-        {t("reproduction.noData")}
-      </div>
+      <EmptyState size="sm" icon={BarChart3} title={t("reproduction.noData")} className="h-[200px] sm:h-[250px]" />
     );
   }
 

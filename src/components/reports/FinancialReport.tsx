@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, DollarSign, Milk, RefreshCw, Scale, Users } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { StatCard } from "@/components/ui/stat-card";
+import { SectionHeader } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -52,18 +54,18 @@ export default function FinancialReport() {
       </div>
 
       {error ? (
-        <div className="rounded-md border border-destructive/30 bg-destructive/5 p-4 text-sm flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm sm:flex-row sm:items-center">
           <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
           <span className="flex-1">{getApiErrorMessage(error, t("reports.financialReportError"))}</span>
           <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? "animate-spin" : ""}`} />
+            <RefreshCw className={isFetching ? "animate-spin" : undefined} />
             {t("common.retry")}
           </Button>
         </div>
       ) : isLoading || !s ? (
         <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-24" />
+            <Skeleton key={i} className="h-24 rounded-xl" />
           ))}
         </div>
       ) : (
@@ -84,15 +86,12 @@ export default function FinancialReport() {
             />
           </div>
 
-          <div className="space-y-2">
-            <h3 className="font-semibold flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              {t("reports.byBuyer")}
-            </h3>
+          <div className="space-y-3">
+            <SectionHeader title={t("reports.byBuyer")} />
             {buyers.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("reports.noDeliveriesInRange")}</p>
+              <EmptyState size="sm" icon={Users} title={t("reports.noDeliveriesInRange")} className="rounded-lg border border-dashed" />
             ) : (
-              <div className="rounded-md border divide-y">
+              <div className="divide-y rounded-lg border">
                 {buyers.map((b) => (
                   <div key={b.buyer_name} className="p-3 space-y-1.5">
                     <div className="flex items-baseline justify-between gap-2">
@@ -119,7 +118,7 @@ export default function FinancialReport() {
 }
 
 function Kpi({
-  icon: Icon,
+  icon,
   label,
   value,
   hint,
@@ -129,16 +128,5 @@ function Kpi({
   value: string;
   hint?: string;
 }) {
-  return (
-    <Card>
-      <CardContent className="p-4 space-y-1">
-        <div className="flex items-center gap-2 text-muted-foreground text-xs">
-          <Icon className="h-4 w-4 shrink-0" />
-          <span className="line-clamp-2">{label}</span>
-        </div>
-        <p className="text-xl sm:text-2xl font-bold tabular-nums">{value}</p>
-        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-      </CardContent>
-    </Card>
-  );
+  return <StatCard icon={icon} label={label} value={value} hint={hint} />;
 }

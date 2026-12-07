@@ -4,6 +4,8 @@ import { useHerdBullCandidates, useImportSiresFromHerd } from "@/hooks/useReprod
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Heart } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -59,7 +61,7 @@ export default function ImportHerdSiresDialog({ open, onOpenChange }: ImportHerd
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-lg flex flex-col">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("reproduction.importFromHerd")}</DialogTitle>
           <DialogDescription>{t("reproduction.importFromHerdDesc")}</DialogDescription>
@@ -68,9 +70,9 @@ export default function ImportHerdSiresDialog({ open, onOpenChange }: ImportHerd
         {isLoading ? (
           <p className="py-6 text-center text-sm text-muted-foreground">{t("reproduction.loading")}</p>
         ) : candidates.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">{t("reproduction.noHerdCandidates")}</p>
+          <EmptyState size="sm" icon={Heart} title={t("reproduction.noHerdCandidates")} />
         ) : (
-          <div className="flex min-h-0 flex-col gap-2">
+          <div className="flex flex-col gap-2">
             <label className="flex items-center gap-3 border-b px-1 pb-2 text-sm font-medium">
               <Checkbox
                 checked={allSelected}
@@ -78,7 +80,7 @@ export default function ImportHerdSiresDialog({ open, onOpenChange }: ImportHerd
               />
               {t("reproduction.selectAll")} ({candidates.length})
             </label>
-            <div className="min-h-0 space-y-1 overflow-y-auto">
+            <div className="space-y-1">
               {candidates.map((animal) => (
                 <label
                   key={animal.id}

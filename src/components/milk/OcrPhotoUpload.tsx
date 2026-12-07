@@ -129,13 +129,13 @@ export default function OcrPhotoUpload({ onResultsProcessed, disabled, resetKey 
   }, [resetKey]);
 
   return (
-    <Card className="border-dashed border-2">
-      <CardContent className="p-6">
+    <Card className="border-2 border-dashed shadow-none">
+      <CardContent className="pt-[var(--card-p)]">
         <div className="space-y-4">
           {/* Header */}
           <div className="flex items-center gap-2">
             <Camera className="h-5 w-5 text-primary" />
-            <h3 className="font-semibold">{t('milk.ocrUploadTitle')}</h3>
+            <h3 className="text-base font-semibold">{t('milk.ocrUploadTitle')}</h3>
           </div>
 
           {/* File input */}
@@ -179,8 +179,7 @@ export default function OcrPhotoUpload({ onResultsProcessed, disabled, resetKey 
                   className="absolute top-2 right-2"
                   onClick={handleClear}
                 aria-label={t("common.clear")}
-                  disabled={isProcessing}
-                >
+                  disabled={isProcessing}>
                   <X className="h-4 w-4" />
                 </Button>
               </div>
@@ -189,16 +188,15 @@ export default function OcrPhotoUpload({ onResultsProcessed, disabled, resetKey 
                 <Button
                   onClick={handleProcess}
                   disabled={isProcessing || disabled}
-                  className="w-full"
-                >
+                  className="w-full">
                   {isProcessing ? (
                     <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      <Loader2 className="animate-spin" />
                       {t('milk.ocrProcessing')}
                     </>
                   ) : (
                     <>
-                      <CheckCircle className="h-4 w-4 mr-2" />
+                      <CheckCircle />
                       {t('milk.ocrProcessWithAI')}
                     </>
                   )}
@@ -207,16 +205,16 @@ export default function OcrPhotoUpload({ onResultsProcessed, disabled, resetKey 
                 <div className="space-y-2">
                   {processedCount > 0 && (
                     <Alert className="border-success/20 bg-success/10 text-foreground">
-                      <CheckCircle className="h-4 w-4 text-success" />
-                      <AlertDescription className="text-success">
+                      <CheckCircle className="h-4 w-4 text-success-strong" />
+                      <AlertDescription className="text-success-strong">
                         ✓ {t('milk.ocrRecordsLoaded').replace('{count}', processedCount.toString())}
                       </AlertDescription>
                     </Alert>
                   )}
                   {unmatchedCount > 0 && (
-                    <Alert className="border-warning/25 bg-warning/10 text-foreground">
-                      <AlertTriangle className="h-4 w-4 text-warning" />
-                      <AlertDescription className="text-warning">
+                    <Alert className="border-warning/30 bg-warning/15 text-foreground">
+                      <AlertTriangle className="h-4 w-4 text-warning-strong" />
+                      <AlertDescription className="text-warning-strong">
                         <p className="font-medium">⚠️ {t('milk.ocrUnmatchedSummary').replace('{count}', unmatchedCount.toString())}</p>
                         {/* Intentionally not listing all names to keep card compact */}
                       </AlertDescription>

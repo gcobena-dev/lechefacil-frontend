@@ -31,8 +31,8 @@ export default function ExtendedReproKpis({ dateFrom, dateTo }: Props) {
 
   return (
     <Card data-testid="repro-extended-kpis">
-      <CardHeader className="p-4 sm:p-6 pb-2 sm:pb-3">
-        <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
           <Target className="h-5 w-5 shrink-0" />
           {t("reproduction.ext.title")}
         </CardTitle>
@@ -40,7 +40,7 @@ export default function ExtendedReproKpis({ dateFrom, dateTo }: Props) {
           {t("reproduction.ext.subtitle", { from: formatDateOnly(dateFrom), to: formatDateOnly(dateTo) })}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-5 p-4 pt-0 sm:p-6 sm:pt-0">
+      <CardContent className="space-y-5">
         {error ? (
           <p className="text-sm text-destructive">{getApiErrorMessage(error, t("reproduction.ext.loadError"))}</p>
         ) : isLoading || !data ? (
@@ -160,7 +160,7 @@ function GroupTable({
         <p className="text-sm text-muted-foreground">{t("reproduction.ext.noServices")}</p>
       ) : (
         // A list, not a table: four columns did not fit at 390 px
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y rounded-lg border">
           {rows.map((r) => (
             <li key={r.key ?? "none"} className="flex items-center gap-3 px-3 py-2">
               <div className="min-w-0 flex-1">

@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Field, FieldGrid } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
@@ -112,7 +113,7 @@ export default function Profile() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-3">
         {/* Personal Information */}
         <Card className="xl:col-span-2">
           <CardHeader>
@@ -123,85 +124,80 @@ export default function Profile() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="firstName">{t("auth.firstName")}</Label>
+              <FieldGrid>
+                <Field label={t("auth.firstName")} htmlFor="firstName">
                   <Input
                     id="firstName"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder={t("auth.firstNamePlaceholder")}
                   />
-                </div>
+                </Field>
 
-                <div className="space-y-2">
-                  <Label htmlFor="lastName">{t("auth.lastName")}</Label>
+                <Field label={t("auth.lastName")} htmlFor="lastName">
                   <Input
                     id="lastName"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     placeholder={t("auth.lastNamePlaceholder")}
                   />
-                </div>
-              </div>
+                </Field>
+              </FieldGrid>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">{t("common.email")}</Label>
+              <FieldGrid>
+                <Field label={t("common.email")} htmlFor="email">
                   <Input
                     id="email"
                     type="email"
                     value={emailValue}
                     disabled
                   />
-                </div>
+                </Field>
 
-                <div className="space-y-2">
-                  <Label htmlFor="role">{t("common.role")}</Label>
+                <Field label={t("common.role")} htmlFor="role">
                   <Input id="role" value={roleLabel} disabled />
-                </div>
-              </div>
+                </Field>
+              </FieldGrid>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="phone">{t("common.phone")}</Label>
+              <FieldGrid>
+                <Field label={t("common.phone")} htmlFor="phone">
                   <Input
                     id="phone"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                   />
-                </div>
+                </Field>
 
-                <div className="space-y-2">
-                  <Label htmlFor="farmName">{t("common.farmName")}</Label>
+                <Field label={t("common.farmName")} htmlFor="farmName">
                   <Input
                     id="farmName"
                     value={farmName}
                     onChange={(e) => setFarmName(e.target.value)}
                     disabled={!canEditFarm}
                   />
-                </div>
-              </div>
+                </Field>
+              </FieldGrid>
 
-              <div className="space-y-2">
-                <Label htmlFor="address">{t("common.address")}</Label>
+              <Field label={t("common.address")} htmlFor="address">
                 <Textarea
                   id="address"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   rows={3}
                 />
-              </div>
+              </Field>
 
-              <Button type="submit" className="w-full" disabled={isPending}>
-                {isPending ? t("common.loading") : t("common.saveChanges")}
-              </Button>
+              <div className="flex justify-end pt-2">
+                <Button type="submit" className="w-full sm:w-auto" disabled={isPending}>
+                  {isPending ? t("common.loading") : t("common.saveChanges")}
+                </Button>
+              </div>
             </form>
           </CardContent>
         </Card>
 
         {/* Notifications */}
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

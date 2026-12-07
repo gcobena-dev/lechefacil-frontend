@@ -66,7 +66,7 @@ export function AppLayout() {
           <OfflineBanner />
           {/* Bottom padding on mobile: BottomNav (h-16) plus the floating button
               above it, so the last row of any list can still be tapped */}
-          <main className="flex-1 px-2 py-3 sm:p-4 md:p-6 overflow-auto pb-40 md:pb-6 min-w-0">
+          <main className="flex-1 overflow-auto px-4 pt-4 pb-40 md:p-6 min-w-0">
             <Outlet />
           </main>
         </div>
@@ -87,7 +87,7 @@ export function AppLayout() {
 
       {/* Profile completion prompt */}
       <Dialog open={showProfilePrompt} onOpenChange={(open) => { if (!open) dismissPrompt(); }}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <div className="flex justify-center mb-2">
               <UserCircle className="h-12 w-12 text-primary" />
@@ -99,11 +99,11 @@ export function AppLayout() {
               {t("common.completeProfileMessage")}
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="flex flex-col sm:flex-row gap-2">
-            <Button variant="outline" onClick={dismissPrompt} className="w-full sm:w-auto">
+          <DialogFooter>
+            <Button variant="outline" onClick={dismissPrompt}>
               {t("common.later")}
             </Button>
-            <Button onClick={goToProfile} className="w-full sm:w-auto">
+            <Button onClick={goToProfile}>
               {t("common.goToProfile")}
             </Button>
           </DialogFooter>

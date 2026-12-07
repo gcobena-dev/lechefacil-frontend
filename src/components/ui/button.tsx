@@ -23,6 +23,8 @@ const buttonVariants = cva(
         sm: "h-9 px-3",
         lg: "h-12 px-8 text-base",
         icon: "h-11 w-11",
+        /** Acciones dentro de tablas y barras (36 px, igual que size="sm") */
+        "icon-sm": "h-9 w-9",
       },
     },
     defaultVariants: {
@@ -41,7 +43,7 @@ export interface ButtonProps
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
-    return <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />;
+    return <Comp data-size={size ?? "default"} className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />;
   },
 );
 Button.displayName = "Button";

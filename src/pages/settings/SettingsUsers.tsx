@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
-import { Search, Trash2, Plus, Pencil } from "lucide-react";
+import { Search, Trash2, Plus, Pencil, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
+import { FilterBar } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -208,10 +211,9 @@ export default function SettingsUsers() {
 
   const getRoleBadgeVariant = (role: string) => {
     switch (role.toUpperCase()) {
-      case 'ADMIN': return 'destructive';
+      case 'ADMIN': return 'default';
       case 'MANAGER': return 'secondary';
-      case 'VETERINARIAN': return 'outline';
-      default: return 'default';
+      default: return 'outline';
     }
   };
 
@@ -226,7 +228,7 @@ export default function SettingsUsers() {
   }, [searchTerm]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Add User Form */}
       <Card>
         <CardHeader>
@@ -237,8 +239,7 @@ export default function SettingsUsers() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 sm:items-end">
-            <div className="flex-1 space-y-2">
-              <Label htmlFor="email" className="text-sm font-medium">{t("common.email")}</Label>
+            <Field label={t("common.email")} htmlFor="email" className="flex-1">
               <Input
                 id="email"
                 type="email"
@@ -246,14 +247,12 @@ export default function SettingsUsers() {
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 required
-                className="h-10"
               />
-            </div>
+            </Field>
 
-            <div className="w-full sm:w-48 space-y-2">
-              <Label htmlFor="role" className="text-sm font-medium">{t("common.role")}</Label>
+            <Field label={t("common.role")} htmlFor="role" className="w-full sm:w-48">
               <Select value={formData.role} onValueChange={(value) => setFormData({ ...formData, role: value })}>
-                <SelectTrigger className="h-10">
+                <SelectTrigger id="role">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -262,10 +261,10 @@ export default function SettingsUsers() {
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
 
-            <Button type="submit" disabled={isPending} className="w-full sm:w-auto h-10">
-              <Plus className="h-4 w-4 mr-2" />
+            <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+              <Plus />
               {isPending ? t("common.loading") : t("common.addUser")}
             </Button>
           </form>
@@ -275,38 +274,44 @@ export default function SettingsUsers() {
       {/* Users Management - Admin Only */}
       <AdminOnly hideOnForbidden>
         <Card>
-          <CardHeader className="space-y-4 px-3 sm:px-6">
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2">
-                <Search className="h-5 w-5" />
-                {t("common.usersList")}
-              </CardTitle>
-            </div>
-            <div className="flex items-center space-x-2">
-              <div className="relative flex-1 max-w-md">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+          <CardHeader className="gap-4">
+            <CardTitle className="flex items-center gap-2">
+              <Users className="h-5 w-5" />
+              {t("common.usersList")}
+            </CardTitle>
+            <FilterBar>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
+                  size="sm"
                   placeholder={t("common.searchUsers")}
+                  aria-label={t("common.searchUsers")}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
+                  className="pl-8"
                 />
               </div>
-            </div>
+            </FilterBar>
           </CardHeader>
-          <CardContent className="px-2 sm:px-6">
+          <CardContent>
 
             {loadingUsers ? (
-              <div className="text-center py-4">{t("common.loading")}</div>
-            ) : !usersData?.users?.length ? (
-              <div className="text-center py-8 text-muted-foreground">
-                {searchTerm ? t("common.noResults") : t("common.noUsersFound")}
+              <div className="space-y-2">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <Skeleton key={i} className="h-12 w-full" />
+                ))}
               </div>
+            ) : !usersData?.users?.length ? (
+              <EmptyState
+                size="sm"
+                icon={searchTerm ? Search : Users}
+                title={searchTerm ? t("common.noResults") : t("common.noUsersFound")}
+              />
             ) : (
               <div className="space-y-4">
                 {/* Desktop Table */}
                 <div className="hidden lg:block">
-                  <div className="rounded-md border overflow-x-auto">
+                  <div className="overflow-x-auto rounded-lg border">
                     <Table>
                       <TableHeader>
                         <TableRow>
@@ -341,26 +346,22 @@ export default function SettingsUsers() {
                                   size="sm"
                                   onClick={() => openEditRoleDialog(user)}
                                   disabled={user.id === currentUserId}
-                                  className={user.id === currentUserId
-                                    ? "text-muted-foreground cursor-not-allowed"
-                                    : ""
-                                  }
+                                  className="w-9 px-0"
                                   title={user.id === currentUserId ? t("common.cannotEditOwnRole") : t("common.editRole")}
+                                  aria-label={t("common.editRole")}
                                 >
-                                  <Pencil className="h-4 w-4" />
+                                  <Pencil />
                                 </Button>
                                 <Button
                                   variant="outline"
                                   size="sm"
                                   onClick={() => openDeleteDialog(user)}
                                   disabled={user.id === currentUserId}
-                                  className={user.id === currentUserId
-                                    ? "text-muted-foreground cursor-not-allowed"
-                                    : "text-destructive hover:text-destructive"
-                                  }
+                                  className="w-9 px-0 text-destructive hover:text-destructive"
                                   title={user.id === currentUserId ? t("common.cannotDeleteSelf") : t("common.removeUser")}
+                                  aria-label={t("common.removeUser")}
                                 >
-                                  <Trash2 className="h-4 w-4" />
+                                  <Trash2 />
                                 </Button>
                               </div>
                             </TableCell>
@@ -374,7 +375,7 @@ export default function SettingsUsers() {
                 {/* Mobile/Tablet Cards */}
                 <div className="lg:hidden space-y-3">
                   {usersData.users.map((user) => (
-                    <div key={user.id} className="border border-border rounded-lg bg-card overflow-hidden">
+                    <div key={user.id} className="overflow-hidden rounded-lg border bg-card">
                       {/* Name + email – full width */}
                       <div className="px-3 pt-3 pb-2 overflow-hidden">
                         <p className="font-medium text-sm truncate">
@@ -405,23 +406,25 @@ export default function SettingsUsers() {
                         <div className="flex gap-1">
                           <Button
                             variant="outline"
-                            size="sm"
-                            className={`h-8 w-8 p-0 ${user.id === currentUserId ? "text-muted-foreground cursor-not-allowed" : ""}`}
+                            size="icon-sm"
+                            
                             onClick={() => openEditRoleDialog(user)}
                             disabled={user.id === currentUserId}
                             title={user.id === currentUserId ? t("common.cannotEditOwnRole") : t("common.editRole")}
+                            aria-label={t("common.editRole")}
                           >
-                            <Pencil className="h-4 w-4" />
+                            <Pencil />
                           </Button>
                           <Button
                             variant="outline"
-                            size="sm"
-                            className={`h-8 w-8 p-0 ${user.id === currentUserId ? "text-muted-foreground cursor-not-allowed" : "text-destructive hover:text-destructive"}`}
+                            size="icon-sm"
+                            className="text-destructive hover:text-destructive"
                             onClick={() => openDeleteDialog(user)}
                             disabled={user.id === currentUserId}
                             title={user.id === currentUserId ? t("common.cannotDeleteSelf") : t("common.removeUser")}
+                            aria-label={t("common.removeUser")}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 />
                           </Button>
                         </div>
                       </div>
@@ -436,7 +439,7 @@ export default function SettingsUsers() {
                       {t("common.page")} {usersData.pagination.page} {t("common.of")} {usersData.pagination.pages}
                       {" • "}{usersData.pagination.total} {t("common.itemsPerPage")}
                     </p>
-                    <div className="flex space-x-2">
+                    <div className="flex gap-2">
                       <Button
                         variant="outline"
                         size="sm"
@@ -473,8 +476,8 @@ export default function SettingsUsers() {
           </DialogHeader>
 
           {selectedUser && (
-            <div className="py-4">
-              <div className="mb-4 p-3 bg-muted rounded-lg">
+            <div className="space-y-4">
+              <div className="rounded-lg bg-muted p-3">
                 <p className="font-medium">{selectedUser.first_name || selectedUser.last_name ? `${selectedUser.first_name || ''} ${selectedUser.last_name || ''}`.trim() : selectedUser.email.split("@")[0]}</p>
                 <p className="text-sm text-muted-foreground">{selectedUser.email}</p>
                 <Badge variant={getRoleBadgeVariant(selectedUser.role)} className="mt-2">
@@ -482,8 +485,7 @@ export default function SettingsUsers() {
                 </Badge>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="delete-reason">{t("common.reason")}</Label>
+              <Field label={t("common.reason")} htmlFor="delete-reason">
                 <Textarea
                   id="delete-reason"
                   placeholder={t("common.deleteUserReasonPlaceholder")}
@@ -491,7 +493,7 @@ export default function SettingsUsers() {
                   onChange={(e) => setDeleteReason(e.target.value)}
                   rows={3}
                 />
-              </div>
+              </Field>
             </div>
           )}
 
@@ -502,9 +504,8 @@ export default function SettingsUsers() {
             <Button
               variant="destructive"
               onClick={handleDeleteUser}
-              disabled={removingUser}
-            >
-              <Trash2 className="h-4 w-4 mr-2" />
+              disabled={removingUser}>
+              <Trash2 />
               {removingUser ? t("common.loading") : t("common.removeUser")}
             </Button>
           </DialogFooter>
@@ -522,8 +523,8 @@ export default function SettingsUsers() {
           </DialogHeader>
 
           {editingUser && (
-            <div className="py-4">
-              <div className="mb-4 p-3 bg-muted rounded-lg">
+            <div className="space-y-4">
+              <div className="rounded-lg bg-muted p-3">
                 <p className="font-medium">{editingUser.first_name || editingUser.last_name ? `${editingUser.first_name || ''} ${editingUser.last_name || ''}`.trim() : editingUser.email.split("@")[0]}</p>
                 <p className="text-sm text-muted-foreground">{editingUser.email}</p>
                 <Badge variant={getRoleBadgeVariant(editingUser.role)} className="mt-2">
@@ -531,8 +532,7 @@ export default function SettingsUsers() {
                 </Badge>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="new-role">{t("common.role")}</Label>
+              <Field label={t("common.role")} htmlFor="new-role">
                 <Select value={newRole} onValueChange={setNewRole}>
                   <SelectTrigger id="new-role">
                     <SelectValue />
@@ -543,7 +543,7 @@ export default function SettingsUsers() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
             </div>
           )}
 
@@ -553,8 +553,7 @@ export default function SettingsUsers() {
             </Button>
             <Button
               onClick={handleUpdateRole}
-              disabled={updatingRole || newRole === editingUser?.role.toUpperCase()}
-            >
+              disabled={updatingRole || newRole === editingUser?.role.toUpperCase()}>
               {updatingRole ? t("common.loading") : t("common.saveChanges")}
             </Button>
           </DialogFooter>

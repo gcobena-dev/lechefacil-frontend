@@ -1,6 +1,8 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { SortDirection } from "./useSortableTable";
+import { TableHead } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 
 interface Props {
   /** Visible column label. */
@@ -17,7 +19,7 @@ interface Props {
 }
 
 /**
- * A `<th>` whose label is a button that toggles sorting for its column.
+ * A table header cell whose label is a button that toggles sorting for its column.
  * Shows a neutral icon when inactive and an up/down arrow when it is the
  * active sort column.
  */
@@ -53,21 +55,21 @@ export default function SortableHeader({
     : "";
 
   return (
-    <th className={`border border-border p-2 ${alignClass} ${className}`}>
+    <TableHead className={cn(alignClass, className)} aria-sort={isActive ? (direction === "asc" ? "ascending" : "descending") : undefined}>
       <button
         type="button"
         onClick={() => onSort(sortKey)}
         title={`${t("reports.sortByColumn")}${dirLabel ? ` · ${dirLabel}` : ""}`}
         aria-label={`${label} — ${t("reports.sortByColumn")}`}
-        className={`inline-flex w-full items-center gap-1 ${justifyClass} font-semibold transition-colors hover:text-primary ${
-          isActive ? "text-primary" : ""
-        }`}
+        className={cn(
+          "inline-flex w-full items-center gap-1 uppercase transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:text-primary",
+          justifyClass,
+          isActive && "text-primary",
+        )}
       >
         <span>{label}</span>
-        <Icon
-          className={`h-3.5 w-3.5 shrink-0 ${isActive ? "" : "opacity-40"}`}
-        />
+        <Icon className={cn("h-3.5 w-3.5 shrink-0", !isActive && "opacity-40")} />
       </button>
-    </th>
+    </TableHead>
   );
 }

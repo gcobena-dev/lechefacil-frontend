@@ -6,7 +6,11 @@ import { useIsAdmin } from "@/hooks/useAuth";
 import { useInseminations, useSires, useDeleteInsemination } from "@/hooks/useReproduction";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/ui/date-input";
+import { Page, PageHeader, FilterBar } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
+import TablePagination from "@/components/ui/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -27,15 +31,15 @@ import {
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { getApiErrorMessage } from "@/utils/errors";
 import { formatDateOnly } from "@/utils/format";
-import { ArrowLeft, ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowUpDown, ChevronDown, ChevronUp, Pencil, Plus, Syringe, Trash2 } from "lucide-react";
 import { PregnancyCheckDialog } from "@/components/reproduction/PregnancyCheckDialog";
 import EditInseminationDialog from "@/components/reproduction/EditInseminationDialog";
 import type { InseminationResponse } from "@/services/inseminations";
 
-const STATUS_VARIANTS: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
-  PENDING: "secondary",
-  CONFIRMED: "default",
-  OPEN: "outline",
+const STATUS_VARIANTS: Record<string, "info" | "success" | "warning" | "destructive" | "muted"> = {
+  PENDING: "info",
+  CONFIRMED: "success",
+  OPEN: "warning",
   LOST: "destructive",
 };
 
@@ -119,24 +123,23 @@ export default function InseminationsList() {
   };
 
   return (
-    <div className="space-y-3 p-2 md:p-6 overflow-hidden">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" aria-label={t("common.back")} onClick={() => navigate("/reproduction")}>
-            <ArrowLeft className="h-5 w-5" />
+    <Page>
+      <PageHeader
+        title={t("reproduction.inseminations")}
+        back="/reproduction"
+        actions={
+          <Button onClick={() => navigate("/reproduction/inseminations/new")}>
+            <Plus />
+            {t("reproduction.newInsemination")}
           </Button>
-          <h1 className="text-xl font-bold">{t("reproduction.inseminations")}</h1>
-        </div>
-        <Button className="w-full md:w-auto" onClick={() => navigate("/reproduction/inseminations/new")}>
-          <Plus className="mr-2 h-4 w-4" />
-          {t("reproduction.newInsemination")}
-        </Button>
-      </div>
+        }
+      />
 
       {/* Filters */}
-      <div className="grid grid-cols-2 md:flex gap-2 *:min-w-0">
+      {/* Sin búsqueda: ningún filtro debe estirarse como el primer hijo de FilterBar */}
+      <FilterBar className="sm:[&>*:first-child]:min-w-0 sm:[&>*:first-child]:flex-none">
         <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(0); }}>
-          <SelectTrigger>
+          <SelectTrigger size="sm" className="sm:w-44" aria-label={t("reproduction.pregnancyStatus")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -148,7 +151,7 @@ export default function InseminationsList() {
           </SelectContent>
         </Select>
         <Select value={sireFilter} onValueChange={(v) => { setSireFilter(v); setPage(0); }}>
-          <SelectTrigger>
+          <SelectTrigger size="sm" className="sm:w-52" aria-label={t("reproduction.sire")}>
             <SelectValue placeholder={t("reproduction.selectSire")} />
           </SelectTrigger>
           <SelectContent>
@@ -158,60 +161,48 @@ export default function InseminationsList() {
             ))}
           </SelectContent>
         </Select>
-        <Input
-          type="date"
+        <DateInput
+          size="sm"
+          className="sm:w-40"
           value={dateFrom}
           onChange={(e) => { setDateFrom(e.target.value); setPage(0); }}
-          placeholder={t("reproduction.serviceDate")}
+          aria-label={t("reproduction.serviceDate")}
         />
-        <Input
-          type="date"
+        <DateInput
+          size="sm"
+          className="sm:w-40"
           value={dateTo}
           onChange={(e) => { setDateTo(e.target.value); setPage(0); }}
+          aria-label={t("reproduction.serviceDate")}
         />
-      </div>
+      </FilterBar>
 
       {isLoading ? (
-        <div className="text-center py-8 text-muted-foreground">{t("reproduction.loading")}</div>
+        <Card>
+          <div className="space-y-2 p-[var(--card-p)]">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-12 w-full" />
+            ))}
+          </div>
+        </Card>
       ) : items.length === 0 ? (
-        <div className="text-center py-8 text-muted-foreground">
-          {t("reproduction.noInseminations")}
-        </div>
+        <Card>
+          <EmptyState
+            size="sm"
+            icon={Syringe}
+            title={t("reproduction.noInseminations")}
+            action={
+              <Button size="sm" onClick={() => navigate("/reproduction/inseminations/new")}>
+                <Plus />
+                {t("reproduction.newInsemination")}
+              </Button>
+            }
+          />
+        </Card>
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block">
-            {/* Pagination Controls - Desktop */}
-            <div className="flex items-center justify-between border-b pb-4 mb-4">
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">{t("common.showingRange", { from: items.length === 0 ? 0 : (page * pageSize) + 1, to: Math.min((page + 1) * pageSize, total), total })}</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground">{t("common.perPage")}</span>
-                  <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(parseInt(v, 10)); setPage(0); }}>
-                    <SelectTrigger className="w-[100px]">
-                      <SelectValue placeholder="20" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="10">10</SelectItem>
-                      <SelectItem value="20">20</SelectItem>
-                      <SelectItem value="30">30</SelectItem>
-                      <SelectItem value="50">50</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
-                    <ChevronLeft className="h-4 w-4" />
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => setPage((p) => ((p + 1) * pageSize < total ? p + 1 : p))} disabled={(page + 1) * pageSize >= total}>
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-
+          <Card className="hidden md:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -221,7 +212,7 @@ export default function InseminationsList() {
                   <TableHead>{renderHeader(t("reproduction.method"), "method")}</TableHead>
                   <TableHead>{renderHeader(t("reproduction.technician"), "technician")}</TableHead>
                   <TableHead className="text-center">{renderHeader(t("reproduction.pregnancyStatus"), "pregnancy_status")}</TableHead>
-                  <TableHead className="text-center">{renderHeader(t("reproduction.daysSinceService"), "service_date")}</TableHead>
+                  <TableHead className="text-right">{renderHeader(t("reproduction.daysSinceService"), "service_date")}</TableHead>
                   <TableHead className="text-center">{renderHeader(t("reproduction.expectedCalvingDate"), "expected_calving_date")}</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
@@ -247,11 +238,11 @@ export default function InseminationsList() {
                       <TableCell>{t(`reproduction.method${ins.method}`)}</TableCell>
                       <TableCell>{ins.technician || "-"}</TableCell>
                       <TableCell className="text-center">
-                        <Badge variant={STATUS_VARIANTS[ins.pregnancy_status] || "secondary"}>
+                        <Badge variant={STATUS_VARIANTS[ins.pregnancy_status] || "muted"}>
                           {t(`reproduction.${ins.pregnancy_status.toLowerCase()}`)}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-center">{daysSince}d</TableCell>
+                      <TableCell className="text-right tabular-nums">{daysSince}d</TableCell>
                       <TableCell className="text-center">
                         {ins.expected_calving_date
                           ? formatDateOnly(ins.expected_calving_date)
@@ -277,27 +268,27 @@ export default function InseminationsList() {
                             <>
                               <Button
                                 variant="ghost"
-                                size="icon"
-                                className="h-8 w-8"
+                                size="icon-sm"
+                                
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setEditingInsemination(ins);
                                 }}
                                 aria-label={t("common.edit")}
                               >
-                                <Pencil className="h-4 w-4" />
+                                <Pencil />
                               </Button>
                               <Button
                                 variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 text-destructive"
+                                size="icon-sm"
+                                className="text-destructive hover:text-destructive"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setDeletingId(ins.id);
                                 }}
                                 aria-label={t("common.delete")}
                               >
-                                <Trash2 className="h-4 w-4" />
+                                <Trash2 />
                               </Button>
                             </>
                           )}
@@ -308,45 +299,17 @@ export default function InseminationsList() {
                 })}
               </TableBody>
             </Table>
-          </div>
+            <TablePagination
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => { setPageSize(size); setPage(0); }}
+            />
+          </Card>
 
           {/* Mobile Cards */}
-          <div className="md:hidden space-y-3">
-            {/* Pagination Controls - Mobile */}
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">{t("common.showingRange", { from: items.length === 0 ? 0 : (page * pageSize) + 1, to: Math.min((page + 1) * pageSize, total), total })}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-muted-foreground">{t("common.perPage")}</span>
-                      <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(parseInt(v, 10)); setPage(0); }}>
-                        <SelectTrigger className="w-[100px]">
-                          <SelectValue placeholder="20" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="10">10</SelectItem>
-                          <SelectItem value="20">20</SelectItem>
-                          <SelectItem value="30">30</SelectItem>
-                          <SelectItem value="50">50</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
-                        <ChevronLeft className="h-4 w-4" />
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => setPage((p) => ((p + 1) * pageSize < total ? p + 1 : p))} disabled={(page + 1) * pageSize >= total}>
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
+          <div className="space-y-3 md:hidden">
             {items.map((ins) => {
               const daysSince = Math.floor(
                 (Date.now() - new Date(ins.service_date).getTime()) / (1000 * 60 * 60 * 24)
@@ -357,9 +320,9 @@ export default function InseminationsList() {
                   className={isAdmin ? "cursor-pointer active:bg-muted/50" : undefined}
                   onClick={isAdmin ? () => setEditingInsemination(ins) : undefined}
                 >
-                  <CardContent className="p-4">
-                    <div className="flex items-start justify-between">
-                      <div className="space-y-1">
+                  <CardContent className="pt-[var(--card-p)]">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 space-y-1">
                         <p className="text-sm font-medium">
                           {ins.animal_tag || "-"}{ins.animal_name ? ` - ${ins.animal_name}` : ""}
                         </p>
@@ -375,19 +338,18 @@ export default function InseminationsList() {
                         {ins.technician && (
                           <p className="text-xs text-muted-foreground">{ins.technician}</p>
                         )}
-                        <p className="text-xs text-muted-foreground">{daysSince}d</p>
+                        <p className="text-xs text-muted-foreground tabular-nums">{daysSince}d</p>
                       </div>
-                      <Badge variant={STATUS_VARIANTS[ins.pregnancy_status] || "secondary"}>
+                      <Badge variant={STATUS_VARIANTS[ins.pregnancy_status] || "muted"}>
                         {t(`reproduction.${ins.pregnancy_status.toLowerCase()}`)}
                       </Badge>
                     </div>
                     {(ins.pregnancy_status === "PENDING" || isAdmin) && (
-                      <div className="flex flex-wrap items-center gap-1 mt-3 pt-3 border-t">
+                      <div className="mt-3 flex flex-wrap items-center gap-1 border-t pt-3">
                         {ins.pregnancy_status === "PENDING" && (
                           <Button
                             variant="outline"
                             size="sm"
-                            className="text-xs"
                             onClick={(e) => {
                               e.stopPropagation();
                               setCheckDialogId(ins.id);
@@ -401,26 +363,25 @@ export default function InseminationsList() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setEditingInsemination(ins);
                               }}
                               aria-label={t("common.edit")}
-                              >
-                              <Pencil className="h-4 w-4" />
+                            >
+                              <Pencil />
                             </Button>
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 text-destructive"
+                              className="text-destructive hover:text-destructive"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setDeletingId(ins.id);
                               }}
                               aria-label={t("common.delete")}
-                              >
-                              <Trash2 className="h-4 w-4" />
+                            >
+                              <Trash2 />
                             </Button>
                           </div>
                         )}
@@ -430,6 +391,15 @@ export default function InseminationsList() {
                 </Card>
               );
             })}
+            <Card>
+              <TablePagination
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => { setPageSize(size); setPage(0); }}
+            />
+            </Card>
           </div>
         </>
       )}
@@ -467,6 +437,6 @@ export default function InseminationsList() {
           }
         }}
       />
-    </div>
+    </Page>
   );
 }

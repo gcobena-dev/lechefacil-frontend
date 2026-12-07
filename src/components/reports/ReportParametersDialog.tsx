@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DateInput } from "@/components/ui/date-input";
+import { Field } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -217,7 +219,7 @@ export default function ReportParametersDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("reports.parametersTitle")}</DialogTitle>
           <DialogDescription>
@@ -225,10 +227,9 @@ export default function ReportParametersDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-4">
+        <div className="space-y-4">
           {/* Quick date range buttons */}
-          <div className="space-y-2">
-            <Label>{t("reports.selectPeriod")}</Label>
+          <Field label={t("reports.selectPeriod")}>
             <div className="grid grid-cols-2 gap-2">
               <Button
                 variant="outline"
@@ -263,7 +264,7 @@ export default function ReportParametersDialog({
                 {t("reports.thisYear")}
               </Button>
             </div>
-          </div>
+          </Field>
 
           {/* Dynamic parameters */}
           {reportDefinition.parameters.map(param => {
@@ -271,24 +272,23 @@ export default function ReportParametersDialog({
             if (param.name === 'format') return null;
 
             return (
-              <div key={param.name} className="space-y-2">
-                {!isBooleanParameter(param.name) && (
-                  <Label htmlFor={param.name}>
-                    {getParameterLabel(param.name, t)}
-                    {param.required && " *"}
-                  </Label>
-                )}
+              <Field
+                key={param.name}
+                label={!isBooleanParameter(param.name) ? getParameterLabel(param.name, t) : undefined}
+                htmlFor={param.name}
+                required={param.required && !isBooleanParameter(param.name)}
+                error={errors[param.name]}
+              >
 
               {param.type === 'date' && (
-                <Input
+                <DateInput
                   id={param.name}
-                  type="date"
                   value={formData[param.name] || ''}
                   onChange={(e) => setFormData(prev => ({
                     ...prev,
                     [param.name]: e.target.value
                   }))}
-                  className={errors[param.name] ? "border-destructive" : ""}
+                  aria-invalid={!!errors[param.name]}
                 />
               )}
 
@@ -300,7 +300,7 @@ export default function ReportParametersDialog({
                     [param.name]: value
                   }))}
                 >
-                  <SelectTrigger className={errors[param.name] ? "border-destructive" : ""}>
+                  <SelectTrigger id={param.name} aria-invalid={!!errors[param.name]}>
                     <SelectValue placeholder={t("reports.selectOption")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -315,7 +315,7 @@ export default function ReportParametersDialog({
 
               {/* Checkbox for boolean parameters */}
               {isBooleanParameter(param.name) && (
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center gap-2">
                   <Checkbox
                     id={param.name}
                     checked={formData[param.name] === 'true'}
@@ -344,7 +344,7 @@ export default function ReportParametersDialog({
                     [param.name]: e.target.value
                   }))}
                   placeholder={getParameterPlaceholder(param.name)}
-                  className={errors[param.name] ? "border-destructive" : ""}
+                  aria-invalid={!!errors[param.name]}
                 />
               )}
 
@@ -359,19 +359,16 @@ export default function ReportParametersDialog({
                     [param.name]: normalizeDecimalInput(e.target.value)
                   }))}
                   placeholder={getParameterPlaceholder(param.name)}
-                  className={errors[param.name] ? "border-destructive" : ""}
+                  aria-invalid={!!errors[param.name]}
                 />
               )}
 
-              {errors[param.name] && (
-                <p className="text-sm text-destructive">{errors[param.name]}</p>
-              )}
-              </div>
+              </Field>
             );
           }).filter(Boolean)}
 
           {errors.date_range && (
-            <p className="text-sm text-destructive">{errors.date_range}</p>
+            <p className="text-sm font-medium text-destructive">{errors.date_range}</p>
           )}
         </div>
 

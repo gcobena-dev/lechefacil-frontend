@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, DollarSign, RefreshCw, ShieldAlert, Stethoscope, Users } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { StatCard } from "@/components/ui/stat-card";
+import { SectionHeader } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -80,18 +82,18 @@ export default function HealthReport() {
       </div>
 
       {error ? (
-        <div className="rounded-md border border-destructive/30 bg-destructive/5 p-4 text-sm flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm sm:flex-row sm:items-center">
           <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
           <span className="flex-1">{getApiErrorMessage(error, t("reports.healthReportError"))}</span>
           <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? "animate-spin" : ""}`} />
+            <RefreshCw className={isFetching ? "animate-spin" : undefined} />
             {t("common.retry")}
           </Button>
         </div>
       ) : isLoading ? (
         <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-24" />
+            <Skeleton key={i} className="h-24 rounded-xl" />
           ))}
         </div>
       ) : (
@@ -104,9 +106,9 @@ export default function HealthReport() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <section className="space-y-2">
-              <h3 className="font-semibold">{t("reports.eventsByType")}</h3>
-              <div className="rounded-md border divide-y">
+            <section className="space-y-3">
+              <SectionHeader title={t("reports.eventsByType")} />
+              <div className="divide-y rounded-lg border">
                 {TYPES.map(({ type, key }) => (
                   <div key={type} className="flex items-center justify-between p-3 text-sm">
                     <span>{t(key)}</span>
@@ -116,12 +118,12 @@ export default function HealthReport() {
               </div>
             </section>
 
-            <section className="space-y-2">
-              <h3 className="font-semibold">{t("reports.withdrawalsNow")}</h3>
+            <section className="space-y-3">
+              <SectionHeader title={t("reports.withdrawalsNow")} />
               {stats.withdrawals.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("reports.noWithdrawals")}</p>
+                <EmptyState size="sm" icon={ShieldAlert} title={t("reports.noWithdrawals")} className="rounded-lg border border-dashed" />
               ) : (
-                <div className="rounded-md border divide-y">
+                <div className="divide-y rounded-lg border">
                   {stats.withdrawals.map((r) => (
                     <Link
                       key={r.animal_id}
@@ -129,7 +131,7 @@ export default function HealthReport() {
                       className="flex items-center justify-between gap-2 p-3 text-sm hover:bg-muted/50"
                     >
                       <span className="truncate">{label(r)}</span>
-                      <span className="text-warning shrink-0">
+                      <span className="shrink-0 text-warning-strong">
                         {t("reports.until", { date: formatDateOnly(r.withdrawal_until) })}
                       </span>
                     </Link>
@@ -139,12 +141,12 @@ export default function HealthReport() {
             </section>
           </div>
 
-          <section className="space-y-2">
-            <h3 className="font-semibold">{t("reports.latestEvents")}</h3>
+          <section className="space-y-3">
+            <SectionHeader title={t("reports.latestEvents")} />
             {stats.recent.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("reports.noHealthEventsInRange")}</p>
+              <EmptyState size="sm" icon={Stethoscope} title={t("reports.noHealthEventsInRange")} className="rounded-lg border border-dashed" />
             ) : (
-              <div className="rounded-md border divide-y">
+              <div className="divide-y rounded-lg border">
                 {stats.recent.map((r) => (
                   <Link
                     key={r.id}
@@ -171,16 +173,6 @@ export default function HealthReport() {
   );
 }
 
-function Kpi({ icon: Icon, label, value }: { icon: typeof Stethoscope; label: string; value: string }) {
-  return (
-    <Card>
-      <CardContent className="p-4 space-y-1">
-        <div className="flex items-center gap-2 text-muted-foreground text-xs">
-          <Icon className="h-4 w-4 shrink-0" />
-          <span className="line-clamp-2">{label}</span>
-        </div>
-        <p className="text-xl sm:text-2xl font-bold tabular-nums">{value}</p>
-      </CardContent>
-    </Card>
-  );
+function Kpi({ icon, label, value }: { icon: typeof Stethoscope; label: string; value: string }) {
+  return <StatCard icon={icon} label={label} value={value} />;
 }

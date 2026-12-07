@@ -8,7 +8,6 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { getLactationCurve } from "@/services/analysis";
 import { formatDateOnly, formatNumber } from "@/utils/format";
 import { getApiErrorMessage } from "@/utils/errors";
-import { cn } from "@/lib/utils";
 
 interface Row {
   dim: number;
@@ -57,8 +56,8 @@ export default function LactationCurveChart({ lactationId }: { lactationId: stri
     fitted: { label: t("animals.curve.fitted"), color: "hsl(var(--chart-5))" },
   };
   const proj = data.projection_305;
-  const confidenceTone =
-    proj.confidence === "high" ? "border-success/40 text-success" : proj.confidence === "low" ? "border-warning/40 text-warning" : "";
+  const confidenceVariant =
+    proj.confidence === "high" ? "success" : proj.confidence === "low" ? "warning" : "outline";
 
   const stats = [
     { key: "total", label: t("animals.curve.totalToDate"), value: `${formatNumber(data.total_liters, 0)} L`,
@@ -142,7 +141,7 @@ export default function LactationCurveChart({ lactationId }: { lactationId: stri
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium">{t("animals.curve.projectionTitle")}</span>
           {proj.confidence && (
-            <Badge variant="outline" className={cn("text-xs", confidenceTone)}>
+            <Badge variant={confidenceVariant}>
               {t(`animals.curve.confidence.${proj.confidence}`)}
             </Badge>
           )}

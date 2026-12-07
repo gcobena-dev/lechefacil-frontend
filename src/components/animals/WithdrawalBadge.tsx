@@ -16,11 +16,11 @@ export default function WithdrawalBadge({ inWithdrawal, until, className }: With
   if (!inWithdrawal) return null;
   return (
     <Badge
-      variant="outline"
-      className={cn("shrink-0 gap-1 border-warning/30 bg-warning/15 text-warning", className)}
+      variant="warning"
+      className={cn("shrink-0", className)}
       title={t("health.inWithdrawal")}
     >
-      <AlertTriangle className="h-3 w-3" />
+      <AlertTriangle />
       {until
         ? t("health.withdrawalUntilShort", { date: formatDateOnly(until.slice(0, 10)) })
         : t("health.inWithdrawal")}

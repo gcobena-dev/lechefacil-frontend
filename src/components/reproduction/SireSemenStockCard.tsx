@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Package, Plus } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 
 interface Props {
   sireId: string;
@@ -22,15 +23,14 @@ export function SireSemenStockCard({ sireId }: Props) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-        <CardTitle className="text-base">{t("reproduction.semenStock")}</CardTitle>
+      <CardHeader className="flex-row items-center justify-between">
+        <CardTitle>{t("reproduction.semenStock")}</CardTitle>
         <Button
           variant="ghost"
           size="sm"
-          className="h-8"
           onClick={() => navigate("/reproduction/semen/new")}
         >
-          <Plus className="mr-1 h-4 w-4" />
+          <Plus />
           {t("reproduction.addStock")}
         </Button>
       </CardHeader>
@@ -38,14 +38,11 @@ export function SireSemenStockCard({ sireId }: Props) {
         {isLoading ? (
           <p className="py-2 text-sm text-muted-foreground">{t("reproduction.loading")}</p>
         ) : batches.length === 0 ? (
-          <div className="py-4 text-center text-sm text-muted-foreground">
-            <Package className="mx-auto mb-2 h-8 w-8 opacity-20" />
-            <p>{t("reproduction.noStock")}</p>
-          </div>
+          <EmptyState size="sm" icon={Package} title={t("reproduction.noStock")} />
         ) : (
           <div className="space-y-3">
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold">{available}</span>
+              <span className="text-2xl font-bold tabular-nums">{available}</span>
               <span className="text-sm text-muted-foreground">
                 {t("reproduction.strawsAvailable")}
               </span>
@@ -56,7 +53,7 @@ export function SireSemenStockCard({ sireId }: Props) {
                 key={batch.id}
                 type="button"
                 onClick={() => navigate(`/reproduction/semen/${batch.id}/edit`)}
-                className="flex w-full items-center justify-between gap-3 border-b py-2 text-left last:border-0 hover:bg-muted/40"
+                className="flex w-full items-center justify-between gap-3 rounded-md border-b px-1 py-2 text-left transition-colors last:border-0 hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">
@@ -74,8 +71,8 @@ export function SireSemenStockCard({ sireId }: Props) {
                   </p>
                 </div>
                 <Badge
-                  variant={batch.current_quantity > 0 ? "default" : "secondary"}
-                  className="shrink-0"
+                  variant={batch.current_quantity > 0 ? "success" : "muted"}
+                  className="shrink-0 tabular-nums"
                 >
                   {batch.current_quantity} / {batch.initial_quantity}
                 </Badge>

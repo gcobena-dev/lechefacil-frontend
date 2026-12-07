@@ -7,6 +7,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Field, FieldGrid } from "@/components/ui/field";
+import { Page, PageHeader } from "@/components/ui/page";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,7 +19,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft } from "lucide-react";
 import { SireSelector } from "@/components/reproduction/SireSelector";
 import { TechnicianAutocomplete } from "@/components/reproduction/TechnicianAutocomplete";
 import SearchableAnimalSelect from "@/components/milk/SearchableAnimalSelect";
@@ -85,155 +86,151 @@ export default function InseminationForm() {
   };
 
   return (
-    <div className="space-y-4 p-4 md:p-6 max-w-2xl mx-auto">
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" aria-label={t("common.back")} onClick={() => navigate(-1)}>
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <h1 className="text-xl font-bold">{t("reproduction.recordInsemination")}</h1>
-      </div>
+    <Page width="narrow">
+      <PageHeader title={t("reproduction.recordInsemination")} back backLabel={t("common.back")} />
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("reproduction.newInsemination")}</CardTitle>
+          <CardTitle>{t("reproduction.newInsemination")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Animal */}
-          <div className="space-y-2">
-            <Label>{t("reproduction.selectAnimal")} *</Label>
+          <Field label={t("reproduction.selectAnimal")} required>
             <SearchableAnimalSelect
               value={animalId}
               onValueChange={setAnimalId}
               placeholder={t("reproduction.selectAnimal")}
               statusCodes="LACTATING,HEIFER,DRY"
             />
-          </div>
+          </Field>
 
-          {/* Service Date */}
-          <div className="space-y-2">
-            <Label>{t("reproduction.serviceDate")} *</Label>
-            <Input
-              type="datetime-local"
-              value={serviceDate}
-              onChange={(e) => setServiceDate(e.target.value)}
-            />
-          </div>
+          <FieldGrid>
+            {/* Service Date */}
+            <Field label={t("reproduction.serviceDate")} htmlFor="ins-service-date" required>
+              <Input
+                id="ins-service-date"
+                type="datetime-local"
+                value={serviceDate}
+                onChange={(e) => setServiceDate(e.target.value)}
+              />
+            </Field>
 
-          {/* Method */}
-          <div className="space-y-2">
-            <Label>{t("reproduction.method")} *</Label>
-            <Select value={method} onValueChange={setMethod}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {METHODS.map((m) => (
-                  <SelectItem key={m.value} value={m.value}>
-                    {t(m.labelKey)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+            {/* Method */}
+            <Field label={t("reproduction.method")} htmlFor="ins-method" required>
+              <Select value={method} onValueChange={setMethod}>
+                <SelectTrigger id="ins-method">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {METHODS.map((m) => (
+                    <SelectItem key={m.value} value={m.value}>
+                      {t(m.labelKey)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          </FieldGrid>
 
           {/* Sire */}
-          <div className="space-y-2">
-            <Label>{t("reproduction.selectSire")}</Label>
+          <Field label={t("reproduction.selectSire")}>
             <SireSelector value={sireId} onValueChange={setSireId} />
-          </div>
+          </Field>
 
-          {/* Semen lot (only for AI/IATF) */}
-          {isAI && sireId && (
-            <div className="space-y-2">
-              <Label>{t("reproduction.selectSemenLot")}</Label>
-              {semenItems.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  {t("reproduction.noSemenAvailable")}
-                </p>
-              ) : (
-                <Select value={semenInventoryId} onValueChange={setSemenInventoryId}>
-                  <SelectTrigger>
-                    <SelectValue placeholder={t("reproduction.selectSemenLot")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {semenItems.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>
-                        {s.batch_code || "Sin lote"} - {s.current_quantity}{" "}
-                        {t("reproduction.strawsAvailable")}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+          {isAI ? (
+            <FieldGrid>
+              {/* Semen lot (only for AI/IATF) */}
+              {isAI && sireId && (
+                <Field
+                  label={t("reproduction.selectSemenLot")}
+                  htmlFor="ins-semen-lot"
+                  hint={semenItems.length === 0 ? t("reproduction.noSemenAvailable") : undefined}
+                >
+                  {semenItems.length > 0 && (
+                    <Select value={semenInventoryId} onValueChange={setSemenInventoryId}>
+                      <SelectTrigger id="ins-semen-lot">
+                        <SelectValue placeholder={t("reproduction.selectSemenLot")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {semenItems.map((s) => (
+                          <SelectItem key={s.id} value={s.id}>
+                            {s.batch_code || "Sin lote"} - {s.current_quantity}{" "}
+                            {t("reproduction.strawsAvailable")}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </Field>
               )}
-            </div>
-          )}
 
-          {/* Straw count */}
-          {isAI && (
-            <div className="space-y-2">
-              <Label>{t("reproduction.strawCount")}</Label>
-              <Input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                value={strawCount}
-                onChange={(e) => setStrawCount(parseInt(e.target.value) || 1)}
+              {/* Straw count */}
+              {isAI && (
+                <Field label={t("reproduction.strawCount")} htmlFor="ins-straw-count">
+                  <Input
+                    id="ins-straw-count"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    value={strawCount}
+                    onChange={(e) => setStrawCount(parseInt(e.target.value) || 1)}
+                  />
+                </Field>
+              )}
+            </FieldGrid>
+          ) : null}
+
+          <FieldGrid>
+            {/* Technician */}
+            <Field label={t("reproduction.technician")}>
+              <TechnicianAutocomplete
+                value={technician}
+                onChange={setTechnician}
+                placeholder={t("reproduction.technicianPlaceholder")}
               />
-            </div>
-          )}
+            </Field>
 
-          {/* Technician */}
-          <div className="space-y-2">
-            <Label>{t("reproduction.technician")}</Label>
-            <TechnicianAutocomplete
-              value={technician}
-              onChange={setTechnician}
-              placeholder={t("reproduction.technicianPlaceholder")}
-            />
-          </div>
+            {/* Protocol */}
+            <Field label={t("reproduction.protocol")} htmlFor="ins-protocol">
+              <Input
+                id="ins-protocol"
+                value={protocol}
+                onChange={(e) => setProtocol(e.target.value)}
+                placeholder={t("reproduction.protocolPlaceholder")}
+              />
+            </Field>
+          </FieldGrid>
 
           {/* Heat detected */}
-          <div className="flex items-center justify-between">
-            <Label>{t("reproduction.heatDetected")}</Label>
-            <Switch checked={heatDetected} onCheckedChange={setHeatDetected} />
-          </div>
-
-          {/* Protocol */}
-          <div className="space-y-2">
-            <Label>{t("reproduction.protocol")}</Label>
-            <Input
-              value={protocol}
-              onChange={(e) => setProtocol(e.target.value)}
-              placeholder={t("reproduction.protocolPlaceholder")}
-            />
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="ins-heat">{t("reproduction.heatDetected")}</Label>
+            <Switch id="ins-heat" checked={heatDetected} onCheckedChange={setHeatDetected} />
           </div>
 
           {/* Notes */}
-          <div className="space-y-2">
-            <Label>{t("reproduction.notes")}</Label>
+          <Field label={t("reproduction.notes")} htmlFor="ins-notes">
             <Textarea
+              id="ins-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={t("reproduction.notesPlaceholder")}
               rows={3}
             />
-          </div>
+          </Field>
 
           {/* Actions */}
-          <div className="flex gap-2 pt-4">
-            <Button variant="outline" onClick={() => navigate(-1)} className="flex-1">
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+            <Button variant="outline" onClick={() => navigate(-1)}>
               {t("reproduction.cancel")}
             </Button>
             <Button
               onClick={handleSubmit}
-              disabled={!animalId || !method || mutation.isPending}
-              className="flex-1"
-            >
+              disabled={!animalId || !method || mutation.isPending}>
               {mutation.isPending ? t("reproduction.saving") : t("reproduction.save")}
             </Button>
           </div>
         </CardContent>
       </Card>
-    </div>
+    </Page>
   );
 }

@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { useTechnicians } from "@/hooks/useReproduction";
 import { Input } from "@/components/ui/input";
+import { floatingItem, floatingSurface } from "@/components/ui/control";
+import { cn } from "@/lib/utils";
 
 interface TechnicianAutocompleteProps {
   value: string;
@@ -49,11 +51,11 @@ export function TechnicianAutocomplete({
         autoComplete="off"
       />
       {open && filtered.length > 0 && (
-        <div className="absolute z-50 mt-1 w-full rounded-md border bg-popover shadow-md">
+        <div className={cn(floatingSurface, "absolute mt-1 w-full p-1")}>
           {filtered.map((t) => (
             <div
               key={t}
-              className="cursor-pointer px-3 py-2 text-sm hover:bg-accent"
+              className={cn(floatingItem, "cursor-pointer hover:bg-accent")}
               onMouseDown={() => {
                 onChange(t);
                 setOpen(false);

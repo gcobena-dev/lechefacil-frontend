@@ -2,15 +2,15 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { performLogout, getProfile } from "@/services/auth";
 import { submitAccessRequest } from "@/services/accessRequests";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthLayout } from "@/components/auth/AuthLayout";
+import { Field, FieldGrid } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Mail, Send, User, Building, MapPin } from "lucide-react";
+import { Send } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 
 const RequestAccess = () => {
@@ -92,74 +92,52 @@ const RequestAccess = () => {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-background to-muted/20 flex items-center justify-center p-4">
-      <div className="w-full max-w-2xl">
-        <Card className="border-border/50 shadow-xl">
-          <CardHeader className="text-center space-y-4 pb-8">
-            <div className="mx-auto flex items-center justify-center">
-              <img src="/logo.png" alt="LecheFácil" className="h-24 w-auto" />
-            </div>
-            <div>
-              <CardTitle className="text-2xl md:text-3xl font-bold">
-                {t('auth.requestAccessTitle')}
-              </CardTitle>
-              <CardDescription className="text-base mt-2">
-                {t('auth.requestAccessDescription')}
-              </CardDescription>
-            </div>
-          </CardHeader>
-
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="fullName" className="flex items-center gap-2">
-                    <User className="h-4 w-4" />
-                    {t('auth.fullName')}
-                  </Label>
+    <AuthLayout
+      width="lg"
+      title={t('auth.requestAccessTitle')}
+      description={t('auth.requestAccessDescription')}
+      media={<img src="/logo.png" alt="" className="h-24 w-auto" />}
+    >
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <FieldGrid>
+                <Field label={t('auth.fullName')} htmlFor="fullName" required>
                   <Input
                     id="fullName"
                     type="text"
+                    autoComplete="name"
                     value={formData.fullName}
                     onChange={(e) => handleInputChange("fullName", e.target.value)}
                     placeholder={t('auth.fullNamePlaceholder')}
                     required
                   />
-                </div>
+                </Field>
 
-                <div className="space-y-2">
-                  <Label htmlFor="email" className="flex items-center gap-2">
-                    <Mail className="h-4 w-4" />
-                    {t('auth.emailLabel')}
-                  </Label>
+                <Field label={t('auth.emailLabel')} htmlFor="email" required>
                   <Input
                     id="email"
                     type="email"
+                    autoComplete="email"
                     value={formData.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}
                     placeholder={t('auth.emailPlaceholder')}
                     required
                   />
-                </div>
-              </div>
+                </Field>
+              </FieldGrid>
 
-              <div className="space-y-2">
-                <Label htmlFor="phoneNumber">{t('auth.phoneNumber')}</Label>
+              <Field label={t('auth.phoneNumber')} htmlFor="phoneNumber">
                 <Input
                   id="phoneNumber"
                   type="tel"
+                  autoComplete="tel"
                   value={formData.phoneNumber}
                   onChange={(e) => handleInputChange("phoneNumber", e.target.value)}
                   placeholder={t('auth.phoneNumberPlaceholder')}
                 />
-              </div>
+              </Field>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="farmName" className="flex items-center gap-2">
-                    <Building className="h-4 w-4" />
-                    {t('auth.farmName')}
-                  </Label>
+              <FieldGrid>
+                <Field label={t('auth.farmName')} htmlFor="farmName" required>
                   <Input
                     id="farmName"
                     type="text"
@@ -168,13 +146,9 @@ const RequestAccess = () => {
                     placeholder={t('auth.farmNamePlaceholder')}
                     required
                   />
-                </div>
+                </Field>
 
-                <div className="space-y-2">
-                  <Label htmlFor="farmLocation" className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4" />
-                    {t('auth.farmLocation')}
-                  </Label>
+                <Field label={t('auth.farmLocation')} htmlFor="farmLocation" required>
                   <Input
                     id="farmLocation"
                     type="text"
@@ -183,17 +157,16 @@ const RequestAccess = () => {
                     placeholder={t('auth.farmLocationRequestPlaceholder')}
                     required
                   />
-                </div>
-              </div>
+                </Field>
+              </FieldGrid>
 
-              <div className="space-y-2">
-                <Label htmlFor="requestedRole">{t('auth.requestedRole')}</Label>
+              <Field label={t('auth.requestedRole')} htmlFor="requestedRole" required>
                 <Select
                   value={formData.requestedRole}
                   onValueChange={(value) => handleInputChange("requestedRole", value)}
                   required
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="requestedRole">
                     <SelectValue placeholder={t('auth.requestedRolePlaceholder')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -202,10 +175,9 @@ const RequestAccess = () => {
                     <SelectItem value="admin">{t('auth.admin')}</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <Label htmlFor="message">{t('auth.additionalMessage')}</Label>
+              <Field label={t('auth.additionalMessage')} htmlFor="message">
                 <Textarea
                   id="message"
                   value={formData.message}
@@ -213,43 +185,37 @@ const RequestAccess = () => {
                   placeholder={t('auth.additionalMessagePlaceholder')}
                   rows={4}
                 />
-              </div>
+              </Field>
 
               <Button
                 type="submit"
                 className="w-full"
-                disabled={isSubmitting || isPending}
-              >
+                disabled={isSubmitting || isPending}>
                 {isSubmitting || isPending ? (
                   t('auth.sending')
                 ) : (
                   <>
-                    <Send className="h-4 w-4 mr-2" />
+                    <Send />
                     {t('auth.sendRequest')}
                   </>
                 )}
               </Button>
             </form>
 
-            <div className="mt-8 pt-6 border-t border-border/50">
-              <div className="text-center text-sm text-muted-foreground">
-                <p>{t('auth.alreadyHaveAccount')}</p>
-                <Button
-                  variant="link"
-                  className="p-0 h-auto font-normal"
-                  onClick={async () => {
-                    await performLogout();
-                    navigate("/login");
-                  }}
-                >
-                  {t('auth.signIn')}
-                </Button>
-              </div>
+            <div className="mt-6 flex flex-col items-center gap-1 border-t pt-4 text-center text-sm text-muted-foreground">
+              <p>{t('auth.alreadyHaveAccount')}</p>
+              <Button
+                variant="link"
+                size="sm"
+                onClick={async () => {
+                  await performLogout();
+                  navigate("/login");
+                }}
+              >
+                {t('auth.signIn')}
+              </Button>
             </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+    </AuthLayout>
   );
 };
 

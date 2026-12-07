@@ -3,13 +3,19 @@ import { APP_LOCALE } from "@/utils/format";
 import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/ui/date-input";
+import { Field, FieldGrid } from "@/components/ui/field";
+import { Checkbox } from "@/components/ui/checkbox";
+import { StatCard } from "@/components/ui/stat-card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Table, TableBody, TableCell, TableFooter, TableHeader, TableRow } from "@/components/ui/table";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Download, BarChart3, Filter, TrendingUp, DollarSign, CalendarIcon, ChevronDown, ChevronUp, X } from "lucide-react";
+import { Calendar, Download, BarChart3, Filter, TrendingUp, DollarSign, ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
+import FilterChip from "./FilterChip";
 import ExportExcelButton from "@/components/common/ExportExcelButton";
 import { generateProductionReport, downloadPDFReport, downloadReportXlsx, type ReportRequest, type ProductionReportData } from "@/services/reports";
 import { useTenantSettings } from "@/hooks/useTenantSettings";
@@ -364,7 +370,7 @@ export default function ProductionReport() {
   }, [filters, loadReportData]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Filters Section */}
       <Card>
         <CardHeader>
@@ -375,9 +381,8 @@ export default function ProductionReport() {
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Quick date range buttons */}
-          <div className="space-y-2">
-            <Label>{t("reports.selectPeriod")}</Label>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+          <Field label={t("reports.selectPeriod")}>
+            <div className="flex flex-wrap gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -419,42 +424,31 @@ export default function ProductionReport() {
                 {t("reports.thisYear")}
               </Button>
             </div>
-          </div>
+          </Field>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="space-y-2">
-              <Label>{t("reports.dateFrom")}</Label>
-              <div className="relative">
-                <Input
-                  type="date"
-                  value={filters.date_from}
-                  onChange={(e) => setFilters(prev => ({ ...prev, date_from: e.target.value }))}
-                  className="cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 pr-10"
-                />
-                <CalendarIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground dark:text-muted-foreground pointer-events-none" />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label>{t("reports.dateTo")}</Label>
-              <div className="relative">
-                <Input
-                  type="date"
-                  value={filters.date_to}
-                  onChange={(e) => setFilters(prev => ({ ...prev, date_to: e.target.value }))}
-                  className="cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 pr-10"
-                />
-                <CalendarIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground dark:text-muted-foreground pointer-events-none" />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label>{t("reports.period")}</Label>
+          <FieldGrid cols={3}>
+            <Field label={t("reports.dateFrom")} htmlFor="production-from">
+              <DateInput
+                id="production-from"
+                value={filters.date_from}
+                onChange={(e) => setFilters(prev => ({ ...prev, date_from: e.target.value }))}
+              />
+            </Field>
+            <Field label={t("reports.dateTo")} htmlFor="production-to">
+              <DateInput
+                id="production-to"
+                value={filters.date_to}
+                onChange={(e) => setFilters(prev => ({ ...prev, date_to: e.target.value }))}
+              />
+            </Field>
+            <Field label={t("reports.period")} htmlFor="production-period">
               <Select
                 value={filters.period}
                 onValueChange={(value: 'daily' | 'weekly' | 'monthly') =>
                   setFilters(prev => ({ ...prev, period: value }))
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger id="production-period">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -463,8 +457,8 @@ export default function ProductionReport() {
                   <SelectItem value="monthly">{t("reports.monthly")}</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-          </div>
+            </Field>
+          </FieldGrid>
 
           {/* Advanced Filters Toggle */}
           <div className="border-t pt-4">
@@ -473,25 +467,24 @@ export default function ProductionReport() {
               variant="ghost"
               size="sm"
               onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-              className="flex items-center gap-2 w-full justify-between"
+              className="w-full justify-between"
             >
               <span className="flex items-center gap-2">
-                <Filter className="h-4 w-4" />
-                Filtros Avanzados
+                <Filter />
+                {t("reports.advancedFilters")}
                 {(filters.animal_ids.length > 0 || filters.labels.length > 0 || filters.breed_ids.length > 0 || filters.lot_ids.length > 0 || filters.status_ids.length > 0) && (
-                  <Badge variant="secondary" className="ml-2">
+                  <Badge variant="secondary">
                     {filters.animal_ids.length + filters.labels.length + filters.breed_ids.length + filters.lot_ids.length + filters.status_ids.length}
                   </Badge>
                 )}
               </span>
-              {showAdvancedFilters ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              {showAdvancedFilters ? <ChevronUp /> : <ChevronDown />}
             </Button>
 
             {showAdvancedFilters && (
-              <div className="mt-4 space-y-4 border rounded-lg p-4 bg-muted/30">
+              <div className="mt-4 space-y-4 rounded-lg border bg-muted/30 p-4">
                 {/* Animals Multi-Select */}
-                <div className="space-y-2">
-                  <Label>{t("reports.selectAnimals")}</Label>
+                <Field label={t("reports.selectAnimals")}>
                   <Select
                     value=""
                     onValueChange={(value) => {
@@ -516,19 +509,15 @@ export default function ProductionReport() {
                       {filters.animal_ids.map((id) => {
                         const a = animals.find((x: any) => x.id === id);
                         return (
-                          <Badge key={id} variant="outline" className="text-xs gap-1">
-                            {a ? (a.name ? `${a.name} (${a.tag})` : a.tag) : id}
-                            <X className="h-2 w-2 cursor-pointer" onClick={() => setFilters(prev => ({ ...prev, animal_ids: prev.animal_ids.filter(aid => aid !== id) }))} />
-                          </Badge>
+                          <FilterChip key={id} label={String(a ? (a.name ? `${a.name} (${a.tag})` : a.tag) : id)} onRemove={() => setFilters(prev => ({ ...prev, animal_ids: prev.animal_ids.filter(aid => aid !== id) }))} />
                         );
                       })}
                     </div>
                   )}
-                </div>
+                </Field>
 
                 {/* Labels Multi-Select */}
-                <div className="space-y-2">
-                  <Label>{t("reports.filterLabels")}</Label>
+                <Field label={t("reports.filterLabels")}>
                   <Select
                     value=""
                     onValueChange={(value) => {
@@ -551,25 +540,16 @@ export default function ProductionReport() {
                   {filters.labels.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2">
                       {filters.labels.map((label) => (
-                        <Badge key={label} variant="secondary" className="gap-1">
-                          {label}
-                          <button
-                            onClick={() => setFilters(prev => ({ ...prev, labels: prev.labels.filter(l => l !== label) }))}
-                            className="ml-1 hover:bg-destructive/20 rounded-full"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </Badge>
+                        <FilterChip key={label} label={label} onRemove={() => setFilters(prev => ({ ...prev, labels: prev.labels.filter(l => l !== label) }))} />
                       ))}
                     </div>
                   )}
-                </div>
+                </Field>
 
                 {/* Breeds, Lots, Status in a grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FieldGrid cols={3}>
                   {/* Breeds */}
-                  <div className="space-y-2">
-                    <Label>{t("reports.filterBreeds")}</Label>
+                  <Field label={t("reports.filterBreeds")}>
                     <Select
                       value=""
                       onValueChange={(value) => {
@@ -594,19 +574,15 @@ export default function ProductionReport() {
                         {filters.breed_ids.map((id) => {
                           const breed = breeds.find((b: any) => b.id === id);
                           return (
-                            <Badge key={id} variant="outline" className="text-xs gap-1">
-                              {breed?.name || id}
-                              <X className="h-2 w-2 cursor-pointer" onClick={() => setFilters(prev => ({ ...prev, breed_ids: prev.breed_ids.filter(bid => bid !== id) }))} />
-                            </Badge>
+                            <FilterChip key={id} label={String(breed?.name || id)} onRemove={() => setFilters(prev => ({ ...prev, breed_ids: prev.breed_ids.filter(bid => bid !== id) }))} />
                           );
                         })}
                       </div>
                     )}
-                  </div>
+                  </Field>
 
                   {/* Lots */}
-                  <div className="space-y-2">
-                    <Label>{t("reports.filterLots")}</Label>
+                  <Field label={t("reports.filterLots")}>
                     <Select
                       value=""
                       onValueChange={(value) => {
@@ -631,19 +607,15 @@ export default function ProductionReport() {
                         {filters.lot_ids.map((id) => {
                           const lot = lots.find((l: any) => l.id === id);
                           return (
-                            <Badge key={id} variant="outline" className="text-xs gap-1">
-                              {lot?.name || id}
-                              <X className="h-2 w-2 cursor-pointer" onClick={() => setFilters(prev => ({ ...prev, lot_ids: prev.lot_ids.filter(lid => lid !== id) }))} />
-                            </Badge>
+                            <FilterChip key={id} label={String(lot?.name || id)} onRemove={() => setFilters(prev => ({ ...prev, lot_ids: prev.lot_ids.filter(lid => lid !== id) }))} />
                           );
                         })}
                       </div>
                     )}
-                  </div>
+                  </Field>
 
                   {/* Status */}
-                  <div className="space-y-2">
-                    <Label>{t("reports.filterStatuses")}</Label>
+                  <Field label={t("reports.filterStatuses")}>
                     <Select
                       value=""
                       onValueChange={(value) => {
@@ -668,28 +640,23 @@ export default function ProductionReport() {
                         {filters.status_ids.map((id) => {
                           const status = statuses.find((s: any) => s.id === id);
                           return (
-                            <Badge key={id} variant="outline" className="text-xs gap-1">
-                              {status?.name || id}
-                              <X className="h-2 w-2 cursor-pointer" onClick={() => setFilters(prev => ({ ...prev, status_ids: prev.status_ids.filter(sid => sid !== id) }))} />
-                            </Badge>
+                            <FilterChip key={id} label={String(status?.name || id)} onRemove={() => setFilters(prev => ({ ...prev, status_ids: prev.status_ids.filter(sid => sid !== id) }))} />
                           );
                         })}
                       </div>
                     )}
-                  </div>
-                </div>
+                  </Field>
+                </FieldGrid>
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
+              <Checkbox
                 id="include_inactive"
                 checked={filters.include_inactive}
-                onChange={(e) => setFilters(prev => ({ ...prev, include_inactive: e.target.checked }))}
-                className="rounded border-input"
+                onCheckedChange={(checked) => setFilters(prev => ({ ...prev, include_inactive: checked === true }))}
               />
               <Label htmlFor="include_inactive">{t("reports.includeInactiveAnimals")}</Label>
             </div>
@@ -699,8 +666,8 @@ export default function ProductionReport() {
                 size="default"
                 onExport={() => downloadReportXlsx("production", reportParams("xlsx"))}
               />
-              <Button onClick={downloadPDF} variant="outline" className="flex items-center gap-2">
-                <Download className="h-4 w-4" />
+              <Button onClick={downloadPDF} variant="outline">
+                <Download />
                 {t("reports.downloadPDF")}
               </Button>
             </div>
@@ -725,86 +692,41 @@ export default function ProductionReport() {
         <TabsContent value="summary" className="space-y-4">
           {reportData?.summary && (
             <>
-              {/* First row - Production vs Delivery */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="flex items-center gap-2">
-                      <BarChart3 className="h-5 w-5 text-info" />
-                      <div>
-                        <p className="text-sm text-muted-foreground">{t("reports.litersProduced")}</p>
-                        <p className="text-2xl font-bold">{reportData.summary.total_liters_produced.toLocaleString(APP_LOCALE)}L</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="flex items-center gap-2">
-                      <TrendingUp className="h-5 w-5 text-success" />
-                      <div>
-                        <p className="text-sm text-muted-foreground">{t("reports.litersDelivered")}</p>
-                        <p className="text-2xl font-bold">{reportData.summary.total_liters_delivered.toLocaleString(APP_LOCALE)}L</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="flex items-center gap-2">
-                      <DollarSign className="h-5 w-5 text-success" />
-                      <div>
-                        <p className="text-sm text-muted-foreground">{t("reports.totalRevenue")}</p>
-                        <p className="text-2xl font-bold text-success">
-                          {formatCurrency(calculateRevenue(reportData.summary.total_liters_delivered))}
-                        </p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Second row - Additional metrics */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-5 w-5 text-chart-7" />
-                      <div>
-                        <p className="text-sm text-muted-foreground">{t("reports.totalRecords")}</p>
-                        <p className="text-2xl font-bold">{reportData.summary.total_records}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="flex items-center gap-2">
-                      <BarChart3 className="h-5 w-5 text-warning" />
-                      <div>
-                        <p className="text-sm text-muted-foreground">{t("reports.difference")}</p>
-                        <p className={`text-2xl font-bold ${reportData.summary.retention_difference >= 0 ? 'text-success' : 'text-destructive'}`}>
-                          {reportData.summary.retention_difference >= 0 ? '+' : ''}{reportData.summary.retention_difference.toFixed(1)}L
-                        </p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="flex items-center gap-2">
-                      <TrendingUp className="h-5 w-5 text-muted-foreground" />
-                      <div>
-                        <p className="text-sm text-muted-foreground">{t("reports.avgPerRecord")}</p>
-                        <p className="text-2xl font-bold">{reportData.summary.avg_per_record.toFixed(1)}L</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+                <StatCard
+                  icon={BarChart3}
+                  label={t("reports.litersProduced")}
+                  value={reportData.summary.total_liters_produced.toLocaleString(APP_LOCALE)}
+                  unit="L"
+                />
+                <StatCard
+                  icon={TrendingUp}
+                  label={t("reports.litersDelivered")}
+                  value={reportData.summary.total_liters_delivered.toLocaleString(APP_LOCALE)}
+                  unit="L"
+                />
+                <StatCard
+                  icon={DollarSign}
+                  label={t("reports.totalRevenue")}
+                  value={formatCurrency(calculateRevenue(reportData.summary.total_liters_delivered))}
+                />
+                <StatCard icon={Calendar} label={t("reports.totalRecords")} value={reportData.summary.total_records} />
+                <StatCard
+                  icon={BarChart3}
+                  label={t("reports.difference")}
+                  value={
+                    <span className={reportData.summary.retention_difference >= 0 ? "text-success-strong" : "text-destructive"}>
+                      {reportData.summary.retention_difference >= 0 ? '+' : ''}{reportData.summary.retention_difference.toFixed(1)}
+                    </span>
+                  }
+                  unit="L"
+                />
+                <StatCard
+                  icon={TrendingUp}
+                  label={t("reports.avgPerRecord")}
+                  value={reportData.summary.avg_per_record.toFixed(1)}
+                  unit="L"
+                />
               </div>
             </>
           )}
@@ -815,18 +737,18 @@ export default function ProductionReport() {
                 <CardTitle>{t("reports.topProducers")}</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-2">
+                <div className="divide-y rounded-lg border">
                   {reportData.top_producers.slice(0, 5).map((animal, index) => (
-                    <div key={animal.animal_tag} className="flex items-center justify-between p-2 border rounded">
+                    <div key={animal.animal_tag} className="flex items-center justify-between gap-3 p-3">
                       <div className="flex items-center gap-3">
-                        <span className="font-semibold text-lg">#{index + 1}</span>
+                        <span className="w-8 shrink-0 text-lg font-semibold tabular-nums text-muted-foreground">#{index + 1}</span>
                         <div>
                           <p className="font-medium">{animal.animal_name}</p>
                           <p className="text-sm text-muted-foreground">{animal.animal_tag}</p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold">{animal.total_liters.toLocaleString(APP_LOCALE)}L</p>
+                        <p className="font-semibold tabular-nums">{animal.total_liters.toLocaleString(APP_LOCALE)}L</p>
                         <p className="text-sm text-muted-foreground">{animal.avg_per_day.toFixed(1)}L/{t('reports.dayOfWeek').toLowerCase()}</p>
                       </div>
                     </div>
@@ -839,9 +761,7 @@ export default function ProductionReport() {
 
         <TabsContent value="charts" className="space-y-4">
           {!reportData && (
-            <div className="text-center py-8">
-              <p className="text-muted-foreground">{isLoading ? t("common.loading") : t("reports.noDataAvailable")}</p>
-            </div>
+            <EmptyState size="sm" icon={BarChart3} title={isLoading ? t("common.loading") : t("reports.noDataAvailable")} />
           )}
 
           {reportData && (() => {
@@ -851,13 +771,13 @@ export default function ProductionReport() {
             <div className="space-y-4">
               {/* Production Chart */}
               <Card>
-                <CardHeader className="px-3 py-3 sm:px-6 sm:py-4">
-                  <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
                     <BarChart3 className="h-5 w-5" />
                     {t("reports.dailyProduction")}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="px-1 pb-3 sm:px-6 sm:pb-6">
+                <CardContent>
                   <div className="w-full h-[280px] sm:h-[400px]">
                     <ResponsiveContainer width="100%" height="100%">
                       {useLineChart ? (
@@ -913,7 +833,7 @@ export default function ProductionReport() {
                             yAxisId="litros"
                             type="monotone"
                             dataKey="producidos"
-                            stroke="#3B82F6"
+                            stroke="hsl(var(--chart-1))"
                             strokeWidth={2}
                             dot={{ r: 3 }}
                             activeDot={{ r: 5 }}
@@ -923,7 +843,7 @@ export default function ProductionReport() {
                             yAxisId="litros"
                             type="monotone"
                             dataKey="entregados"
-                            stroke="#22C55E"
+                            stroke="hsl(var(--chart-6))"
                             strokeWidth={2}
                             dot={{ r: 3 }}
                             activeDot={{ r: 5 }}
@@ -933,7 +853,7 @@ export default function ProductionReport() {
                             yAxisId="ingresos"
                             type="monotone"
                             dataKey="ingresos"
-                            stroke="#10B981"
+                            stroke="hsl(var(--chart-3))"
                             strokeWidth={2}
                             dot={{ r: 3 }}
                             activeDot={{ r: 5 }}
@@ -991,21 +911,21 @@ export default function ProductionReport() {
                           <Bar
                             yAxisId="litros"
                             dataKey="producidos"
-                            fill="#3B82F6"
+                            fill="hsl(var(--chart-1))"
                             name={t("reports.litersProduced")}
                             radius={[4, 4, 0, 0]}
                           />
                           <Bar
                             yAxisId="litros"
                             dataKey="entregados"
-                            fill="#22C55E"
+                            fill="hsl(var(--chart-6))"
                             name={t("reports.litersDelivered")}
                             radius={[4, 4, 0, 0]}
                           />
                           <Bar
                             yAxisId="ingresos"
                             dataKey="ingresos"
-                            fill="#10B981"
+                            fill="hsl(var(--chart-3))"
                             name={t("reports.totalRevenue")}
                             radius={[4, 4, 0, 0]}
                           />
@@ -1029,11 +949,10 @@ export default function ProductionReport() {
               </CardHeader>
               <CardContent>
                 {/* Desktop Table */}
-                <div className="hidden md:block">
-                  <div className="overflow-x-auto">
-                    <table className="w-full border-collapse border border-border">
-                      <thead>
-                        <tr className="bg-muted/50">
+                <div className="hidden overflow-hidden rounded-lg border md:block">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
                           <SortableHeader
                             label={t("reports.dateLabel")}
                             sortKey="date"
@@ -1082,56 +1001,55 @@ export default function ProductionReport() {
                             onSort={handleProdSort}
                             align="right"
                           />
-                        </tr>
-                      </thead>
-                      <tbody>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {sortedProdRows.map((row) => (
-                            <tr key={row.originalDate} className="hover:bg-muted/30">
-                              <td className="border border-border p-2">{row.date}</td>
-                              <td className="border border-border p-2 text-muted-foreground capitalize">{row.dayName}</td>
-                              <td className="border border-border p-2 text-right font-medium text-info">
-                                {row.producidos > 0 ? `${row.producidos.toLocaleString(APP_LOCALE)}L` : '-'}
-                              </td>
-                              <td className="border border-border p-2 text-right font-medium text-success">
-                                {row.entregados > 0 ? `${row.entregados.toLocaleString(APP_LOCALE)}L` : '-'}
-                              </td>
-                              <td className="border border-border p-2 text-right font-medium text-info">
-                                {row.producidos > 0 ? formatCurrency((row as any).ingresos_producidos) : '-'}
-                              </td>
-                              <td className="border border-border p-2 text-right font-medium text-success">
-                                {row.entregados > 0 ? formatCurrency(row.ingresos) : '-'}
-                              </td>
-                          </tr>
+                          <TableRow key={row.originalDate}>
+                            <TableCell>{row.date}</TableCell>
+                            <TableCell className="text-muted-foreground capitalize">{row.dayName}</TableCell>
+                            <TableCell className="text-right font-medium tabular-nums text-info-strong">
+                              {row.producidos > 0 ? `${row.producidos.toLocaleString(APP_LOCALE)}L` : '-'}
+                            </TableCell>
+                            <TableCell className="text-right font-medium tabular-nums text-success-strong">
+                              {row.entregados > 0 ? `${row.entregados.toLocaleString(APP_LOCALE)}L` : '-'}
+                            </TableCell>
+                            <TableCell className="text-right font-medium tabular-nums text-info-strong">
+                              {row.producidos > 0 ? formatCurrency((row as any).ingresos_producidos) : '-'}
+                            </TableCell>
+                            <TableCell className="text-right font-medium tabular-nums text-success-strong">
+                              {row.entregados > 0 ? formatCurrency(row.ingresos) : '-'}
+                            </TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                      <tfoot>
-                        <tr className="bg-muted/70 border-t-2 border-primary font-semibold">
-                          <td className="border border-border p-2 font-bold">{t("reports.total")}</td>
-                          <td className="border border-border p-2 text-muted-foreground">
+                      </TableBody>
+                      <TableFooter>
+                        <TableRow className="font-semibold">
+                          <TableCell className="font-bold">{t("reports.total")}</TableCell>
+                          <TableCell className="text-muted-foreground">
                             {calculateTableTotals().recordCount} {t("reports.records")}
-                          </td>
-                          <td className="border border-border p-2 text-right font-bold text-info">
+                          </TableCell>
+                          <TableCell className="text-right font-bold tabular-nums text-info-strong">
                             {calculateTableTotals().totalProduced > 0 ? `${calculateTableTotals().totalProduced.toLocaleString(APP_LOCALE)}L` : '-'}
-                          </td>
-                          <td className="border border-border p-2 text-right font-bold text-success">
+                          </TableCell>
+                          <TableCell className="text-right font-bold tabular-nums text-success-strong">
                             {calculateTableTotals().totalDelivered > 0 ? `${calculateTableTotals().totalDelivered.toLocaleString(APP_LOCALE)}L` : '-'}
-                          </td>
-                          <td className="border border-border p-2 text-right font-bold text-info">
+                          </TableCell>
+                          <TableCell className="text-right font-bold tabular-nums text-info-strong">
                             {calculateTableTotals().totalRevenueProduced > 0 ? formatCurrency(calculateTableTotals().totalRevenueProduced) : '-'}
-                          </td>
-                          <td className="border border-border p-2 text-right font-bold text-success">
+                          </TableCell>
+                          <TableCell className="text-right font-bold tabular-nums text-success-strong">
                             {calculateTableTotals().totalRevenue > 0 ? formatCurrency(calculateTableTotals().totalRevenue) : '-'}
-                          </td>
-                        </tr>
-                      </tfoot>
-                    </table>
-                  </div>
+                          </TableCell>
+                        </TableRow>
+                      </TableFooter>
+                    </Table>
                 </div>
 
                 {/* Mobile Cards */}
                 <div className="md:hidden space-y-3">
                   {/* Mobile Totals Card (moved to top on mobile) */}
-                  <div className="border-2 border-primary rounded-lg p-4 bg-muted/50">
+                  <div className="rounded-lg border border-primary/40 bg-muted/50 p-4">
                     <div className="flex justify-between items-center mb-3">
                       <div className="font-bold text-lg">{t("reports.total")}</div>
                       <div className="text-sm text-muted-foreground">
@@ -1142,7 +1060,7 @@ export default function ProductionReport() {
                       <div className="space-y-2">
                         <div>
                           <span className="text-muted-foreground text-xs">{t("reports.produced")}: </span>
-                          <span className="font-bold text-info">
+                          <span className="font-bold text-info-strong">
                             {calculateTableTotals().totalProduced > 0
                               ? `(${calculateTableTotals().totalProduced.toLocaleString(APP_LOCALE)}L) ${formatCurrency(calculateTableTotals().totalRevenueProduced)}`
                               : '-'}
@@ -1150,7 +1068,7 @@ export default function ProductionReport() {
                         </div>
                         <div>
                           <span className="text-muted-foreground text-xs">{t("reports.delivered")}: </span>
-                          <span className="font-bold text-success">
+                          <span className="font-bold text-success-strong">
                             {calculateTableTotals().totalDelivered > 0
                               ? `(${calculateTableTotals().totalDelivered.toLocaleString(APP_LOCALE)}L) ${formatCurrency(calculateTableTotals().totalRevenue)}`
                               : '-'}
@@ -1161,7 +1079,7 @@ export default function ProductionReport() {
                   </div>
 
                   {sortedProdRows.map((row) => (
-                      <div key={row.originalDate} className="border border-border rounded-lg p-3 bg-card">
+                      <div key={row.originalDate} className="rounded-lg border bg-card p-3">
                         <div className="flex justify-between items-start mb-3">
                           <div>
                             <div className="font-medium">{row.date}</div>
@@ -1172,13 +1090,13 @@ export default function ProductionReport() {
                           <div className="space-y-2">
                             <div>
                               <span className="text-muted-foreground text-xs">{t("reports.produced")}: </span>
-                              <span className="font-medium text-info">
+                              <span className="font-medium text-info-strong">
                                 {row.producidos > 0 ? `(${row.producidos.toLocaleString(APP_LOCALE)}L) ${formatCurrency((row as any).ingresos_producidos)}` : '-'}
                               </span>
                             </div>
                             <div>
                               <span className="text-muted-foreground text-xs">{t("reports.delivered")}: </span>
-                              <span className="font-medium text-success">
+                              <span className="font-medium text-success-strong">
                                 {row.entregados > 0 ? `(${row.entregados.toLocaleString(APP_LOCALE)}L) ${formatCurrency(row.ingresos)}` : '-'}
                               </span>
                             </div>

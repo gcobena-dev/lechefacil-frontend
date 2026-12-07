@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import { floatingItem } from "@/components/ui/control";
 import {
   Popover,
   PopoverContent,
@@ -191,19 +193,16 @@ export default function ReproductiveAnimalsFilters({
           <Button
             variant="outline"
             size="sm"
-            className={`h-8 gap-1.5 ${
+            className={`gap-1.5 ${
               selected.length
                 ? "border-primary/60 text-foreground"
                 : "text-muted-foreground"
-            }`}
-          >
+            }`}>
             <span>{labelFor(key)}</span>
             {selected.length > 0 && (
-              <span className="rounded bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
-                {selected.length}
-              </span>
+              <Badge className="px-1.5 py-0 tabular-nums">{selected.length}</Badge>
             )}
-            <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+            <ChevronDown className="opacity-60" />
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-56 p-2">
@@ -216,7 +215,7 @@ export default function ReproductiveAnimalsFilters({
               {options.map((opt) => (
                 <label
                   key={opt.value}
-                  className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted"
+                  className={`${floatingItem} cursor-pointer hover:bg-accent`}
                 >
                   <Checkbox
                     checked={selected.includes(opt.value)}
@@ -228,13 +227,15 @@ export default function ReproductiveAnimalsFilters({
             </div>
           )}
           {selected.length > 0 && (
-            <button
+            <Button
               type="button"
-              className="mt-1 w-full rounded px-2 py-1.5 text-left text-xs text-muted-foreground hover:bg-muted"
+              variant="ghost"
+              size="sm"
+              className="mt-1 w-full justify-start text-muted-foreground"
               onClick={() => setKey(key, [])}
             >
               {t("reproduction.filterClearOne")}
-            </button>
+            </Button>
           )}
         </PopoverContent>
       </Popover>
@@ -254,7 +255,7 @@ export default function ReproductiveAnimalsFilters({
         <Button
           variant="ghost"
           size="sm"
-          className="h-8 px-2 text-xs text-muted-foreground"
+          className="text-muted-foreground"
           onClick={() => setShowMore((v) => !v)}
         >
           {expanded
@@ -267,10 +268,10 @@ export default function ReproductiveAnimalsFilters({
         <Button
           variant="ghost"
           size="sm"
-          className="h-8 px-2 text-xs text-muted-foreground"
+          className="text-muted-foreground"
           onClick={() => onChange(EMPTY_REPRO_FILTERS)}
         >
-          <X className="mr-1 h-3.5 w-3.5" />
+          <X />
           {t("reproduction.filtersClear")} ({activeCount})
         </Button>
       )}

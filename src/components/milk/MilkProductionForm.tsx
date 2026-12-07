@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/ui/date-input";
+import { Field, FieldGrid } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -149,13 +151,11 @@ export default function MilkProductionForm({
       <CardHeader>
         <CardTitle>{t("milk.milkingData")}</CardTitle>
       </CardHeader>
-      {/* Tighter gutters on phones: 24px of padding each side is a lot of
-          screen when the row has to fit a name, an input and a unit. */}
-      <CardContent className="px-3 sm:px-6">
+      <CardContent>
         <div className="space-y-6">
           {/* Mode Toggle */}
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3 md:p-4 bg-muted rounded-lg">
-            <Label htmlFor="bulkMode" className="text-sm md:text-base">{t("milk.registrationMode")}</Label>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted p-3 md:p-4">
+            <Label htmlFor="bulkMode">{t("milk.registrationMode")}</Label>
             <div className="flex items-center gap-2">
               <span className={!isBulkMode ? "font-medium" : ""}>{t("milk.individual")}</span>
               <Switch id="bulkMode" checked={isBulkMode} onCheckedChange={onBulkModeChange} />
@@ -164,24 +164,21 @@ export default function MilkProductionForm({
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="date">{t("common.date")}</Label>
-                <Input
+            <FieldGrid>
+              <Field label={t("common.date")} htmlFor="date">
+                <DateInput
                   id="date"
-                  type="date"
                   value={formData.date}
                   onChange={(e) => onFormDataChange({ date: e.target.value })}
                   onClick={(e) => e.currentTarget.showPicker?.()}
                   max={todayStr}
                   required
                 />
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <Label htmlFor="shift">{t("milk.shift")}</Label>
+              <Field label={t("milk.shift")} htmlFor="shift">
                 <Select value={formData.shift} onValueChange={(value) => onFormDataChange({ shift: value })}>
-                  <SelectTrigger>
+                  <SelectTrigger id="shift">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -189,22 +186,20 @@ export default function MilkProductionForm({
                     <SelectItem value="PM">{t("milk.evening")}</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-            </div>
+              </Field>
+            </FieldGrid>
 
             {!isBulkMode ? (
               /* Individual Mode */
-              <div className="space-y-2">
-                <Label htmlFor="animal">{t("milk.animal")}</Label>
+              <Field label={t("milk.animal")} htmlFor="animal" error={animalError}>
                 <SearchableAnimalSelect
                   value={formData.animalId}
                   onValueChange={(value) => onFormDataChange({ animalId: value })}
                   placeholder={t("common.selectAnimal")}
                 />
-                {animalError && <p className="text-xs text-destructive">{animalError}</p>}
                 {singleAnimal?.in_milk_withdrawal && (
-                  <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-sm">
-                    <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-warning" />
+                  <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/15 p-3 text-sm">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-strong" />
                     <span>
                       {singleAnimal.withdrawal_until
                         ? t("milk.inWithdrawalUntil", { date: formatDateOnly(singleAnimal.withdrawal_until) })
@@ -213,11 +208,11 @@ export default function MilkProductionForm({
                   </div>
                 )}
                 {formData.animalId && recordedQuantities?.[formData.animalId] && (
-                  <p className="text-xs text-warning">
+                  <p className="text-xs text-warning-strong">
                     {t("milk.alreadyRecorded", recordedQuantities[formData.animalId])}
                   </p>
                 )}
-              </div>
+              </Field>
             ) : (
               /* Bulk Mode */
               <div className="space-y-4">
@@ -236,8 +231,8 @@ export default function MilkProductionForm({
                 />
 
                 {withdrawalCount > 0 && (
-                  <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-sm">
-                    <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-warning" />
+                  <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/15 p-3 text-sm">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-strong" />
                     <span>{t("milk.withdrawalWarning", { count: withdrawalCount })}</span>
                   </div>
                 )}
@@ -259,8 +254,7 @@ export default function MilkProductionForm({
 
             <div className="grid gap-4 md:grid-cols-3">
               {!isBulkMode && (
-                <div className="space-y-2">
-                  <Label htmlFor="inputValue">{t("common.quantity")}</Label>
+                <Field label={t("common.quantity")} htmlFor="inputValue" error={quantityError}>
                   <Input
                     id="inputValue"
                     type="text"
@@ -271,18 +265,15 @@ export default function MilkProductionForm({
                       onFormDataChange({ inputValue: sanitizeDecimalInput(e.target.value).replace(",", ".") })
                     }
                     aria-invalid={!!quantityError}
-                    aria-describedby={quantityError ? "inputValue-error" : undefined}
                   />
-                  {quantityError && <p id="inputValue-error" className="text-xs text-destructive">{quantityError}</p>}
-                </div>
+                </Field>
               )}
 
               {/* Desktop (md+) secondary info always visible */}
               <div className="hidden md:block md:col-span-2">
                 <div className="grid gap-4 md:grid-cols-3">
-                  <div className="space-y-2">
-                    <Label>{t("milk.priceLabel")}</Label>
-                    <div className="p-3 bg-muted rounded-md">
+                  <Field label={t("milk.priceLabel")}>
+                    <div className="rounded-control bg-muted p-3">
                       <p className="text-sm font-medium">{priceText}</p>
                       {pricePerUnit !== undefined && (
                         <p className="text-xs text-muted-foreground">
@@ -290,43 +281,40 @@ export default function MilkProductionForm({
                         </p>
                       )}
                     </div>
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2">
-                    <Label>{t("milk.unit")}</Label>
-                    <div className="p-3 bg-muted rounded-md">
+                  <Field label={t("milk.unit")}>
+                    <div className="rounded-control bg-muted p-3">
                       <p className="text-sm font-medium">
                         {formData.inputUnit === 'L' ? t('milk.litersL') : formData.inputUnit === 'KG' ? t('milk.kilogramsKG') : t('milk.poundsLB')}
                       </p>
                     </div>
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2">
-                    <Label>{t("milk.density")}</Label>
-                    <div className="p-3 bg-muted rounded-md">
+                  <Field label={t("milk.density")}>
+                    <div className="rounded-control bg-muted p-3">
                       <p className="text-sm font-medium">{formData.density} (kg/m³)</p>
                     </div>
-                  </div>
+                  </Field>
                 </div>
               </div>
               {/* Desktop (md+) buyer in remaining column when bulk mode (fills the empty spot) */}
               {isBulkMode && (
                 <div className="hidden md:block">
-                  <div className="space-y-2">
-                    <Label>{t("milk.buyerText")}</Label>
-                    <div className="p-3 bg-muted rounded-md">
+                  <Field label={t("milk.buyerText")}>
+                    <div className="rounded-control bg-muted p-3">
                       <p className="text-sm font-medium">
                         {formData.buyerId ? buyers.find(b => b.id === formData.buyerId)?.name || t('milk.notFound') : t('milk.notConfigured')}
                       </p>
                     </div>
-                  </div>
+                  </Field>
                 </div>
               )}
             </div>
 
             {((!isBulkMode && formData.inputValue) || (isBulkMode && bulkCalculatedTotal > 0)) && (
-              <Card className="bg-accent/20">
-                <CardContent className="p-4">
+              <Card className="bg-accent/20 shadow-none">
+                <CardContent className="pt-[var(--card-p)]">
                   <div className="flex items-center gap-3">
                     <Calculator className="h-5 w-5 text-primary" />
                     <div>
@@ -369,9 +357,8 @@ export default function MilkProductionForm({
                 </CollapsibleTrigger>
                 <CollapsibleContent className="space-y-4 pt-4">
                   <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
-                    <div className="space-y-2">
-                      <Label>{t("milk.priceLabel")}</Label>
-                      <div className="p-3 bg-muted rounded-md">
+                    <Field label={t("milk.priceLabel")}>
+                      <div className="rounded-control bg-muted p-3">
                         <p className="text-sm font-medium">{priceText}</p>
                         {pricePerUnit !== undefined && (
                           <p className="text-xs text-muted-foreground">
@@ -379,36 +366,32 @@ export default function MilkProductionForm({
                           </p>
                         )}
                       </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>{t("milk.unit")}</Label>
-                      <div className="p-3 bg-muted rounded-md">
+                    </Field>
+                    <Field label={t("milk.unit")}>
+                      <div className="rounded-control bg-muted p-3">
                         <p className="text-sm font-medium">
                           {formData.inputUnit === 'L' ? t('milk.litersL') : formData.inputUnit === 'KG' ? t('milk.kilogramsKG') : t('milk.poundsLB')}
                         </p>
                       </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>{t("milk.density")}</Label>
-                      <div className="p-3 bg-muted rounded-md">
+                    </Field>
+                    <Field label={t("milk.density")}>
+                      <div className="rounded-control bg-muted p-3">
                         <p className="text-sm font-medium">{formData.density} (kg/m³)</p>
                       </div>
-                    </div>
+                    </Field>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label>{t("milk.buyerText")}</Label>
-                    <div className="p-3 bg-muted rounded-md">
+                  <Field label={t("milk.buyerText")}>
+                    <div className="rounded-control bg-muted p-3">
                       <p className="text-sm font-medium">
                         {formData.buyerId ? buyers.find(b => b.id === formData.buyerId)?.name || t('milk.notFound') : t('milk.notConfigured')}
                       </p>
                     </div>
-                  </div>
+                  </Field>
 
                   <ConfigurationInfo />
 
-                  <div className="space-y-2">
-                    <Label htmlFor="notes">{t("milk.optionalNotes")}</Label>
+                  <Field label={t("milk.optionalNotes")} htmlFor="notes">
                     <Textarea
                       id="notes"
                       value={formData.notes}
@@ -416,7 +399,7 @@ export default function MilkProductionForm({
                       placeholder={t("common.milkingNotes")}
                       rows={2}
                     />
-                  </div>
+                  </Field>
                 </CollapsibleContent>
               </Collapsible>
             </div>
@@ -424,20 +407,18 @@ export default function MilkProductionForm({
             {/* Desktop (md+) buyer, config info and notes */}
             <div className="hidden md:block space-y-4">
               {!isBulkMode && (
-                <div className="space-y-2">
-                  <Label>{t("milk.buyerText")}</Label>
-                  <div className="p-3 bg-muted rounded-md">
+                <Field label={t("milk.buyerText")}>
+                  <div className="rounded-control bg-muted p-3">
                     <p className="text-sm font-medium">
                       {formData.buyerId ? buyers.find(b => b.id === formData.buyerId)?.name || t('milk.notFound') : t('milk.notConfigured')}
                     </p>
                   </div>
-                </div>
+                </Field>
               )}
 
               <ConfigurationInfo />
 
-              <div className="space-y-2">
-                <Label htmlFor="notes">{t("milk.optionalNotes")}</Label>
+              <Field label={t("milk.optionalNotes")} htmlFor="notes">
                 <Textarea
                   id="notes"
                   value={formData.notes}
@@ -445,11 +426,11 @@ export default function MilkProductionForm({
                   placeholder={t("common.milkingNotes")}
                   rows={2}
                 />
-              </div>
+              </Field>
             </div>
 
-            <Button type="submit" className="w-full px-4" size="lg" disabled={creating || creatingBulk}>
-              <CheckCircle className="w-4 h-4 mr-2" />
+            <Button type="submit" className="w-full" size="lg" disabled={creating || creatingBulk}>
+              <CheckCircle />
               {creating || creatingBulk ? t('milk.saving') : t('milk.registerBulkProduction')}
             </Button>
           </form>

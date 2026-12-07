@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/popover";
 import { Check, ChevronsUpDown, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { controlVariants, floatingItem } from "@/components/ui/control";
 import { CreateSireDialog } from "./CreateSireDialog";
 
 interface SireSelectorProps {
@@ -41,23 +42,26 @@ export function SireSelector({
     <>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button
-            variant="outline"
+          <button
+            type="button"
             role="combobox"
             aria-expanded={open}
-            className="w-full justify-between"
+            className={cn(controlVariants(), "justify-between gap-2 text-left")}
           >
-            {selected
-              ? `${selected.name}${selected.short_code ? ` (${selected.short_code})` : ""}`
-              : placeholder || t("reproduction.selectSire")}
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-          </Button>
+            <span className={cn("truncate", !selected && "text-muted-foreground")}>
+              {selected
+                ? `${selected.name}${selected.short_code ? ` (${selected.short_code})` : ""}`
+                : placeholder || t("reproduction.selectSire")}
+            </span>
+            <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+          </button>
         </PopoverTrigger>
-        <PopoverContent className="w-[400px] p-0">
+        <PopoverContent className="w-[min(400px,calc(100vw-2rem))] p-0" align="start">
           <div className="p-2">
             <div className="relative">
-              <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
+                size="sm"
                 placeholder={t("reproduction.search")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -76,7 +80,8 @@ export function SireSelector({
                   <div
                     key={sire.id}
                     className={cn(
-                      "flex items-center space-x-2 rounded-md px-2 py-2 cursor-pointer hover:bg-accent",
+                      floatingItem,
+                      "cursor-pointer hover:bg-accent",
                       value === sire.id && "bg-accent"
                     )}
                     onClick={() => {
@@ -114,7 +119,7 @@ export function SireSelector({
                 setShowCreateDialog(true);
               }}
             >
-              <Plus className="mr-2 h-4 w-4" />
+              <Plus />
               {t("reproduction.createSireInline")}
             </Button>
           </div>

@@ -14,6 +14,7 @@ import { myTenants } from "@/services/auth";
 import { getTenantId } from "@/services/config";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Page, PageHeader } from "@/components/ui/page";
 import {
   Accordion,
   AccordionContent,
@@ -171,42 +172,29 @@ export default function ReproductionDashboard() {
   const prev = kpis?.previous_period ?? null;
 
   return (
-    <div className="space-y-6 min-w-0 max-w-full overflow-x-hidden">
+    <Page>
       {/* 1. Header */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between min-w-0">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl md:text-3xl font-bold">{t("reproduction.title")}</h1>
-          <p className="text-sm text-muted-foreground mt-1 truncate">
-            {t("reproduction.dashboardSubtitle")}
-            {tenantName && ` · ${tenantName}`}
-          </p>
-        </div>
-        <div className="flex flex-col gap-2 w-full md:w-auto md:flex-row md:items-center md:flex-wrap min-w-0">
-          <div className="w-full md:w-auto">
+      <PageHeader
+        title={t("reproduction.title")}
+        description={`${t("reproduction.dashboardSubtitle")}${tenantName ? ` · ${tenantName}` : ""}`}
+        actions={
+          <>
             <CompactPeriodSelector value={period} onChange={setPeriod} />
-          </div>
-          {/* Stacked on phones: side by side both labels were cut at 390 px */}
-          <div className="grid grid-cols-1 gap-2 w-full sm:grid-cols-2 md:flex md:w-auto">
             <Button
               variant="outline"
               size="sm"
-              className="min-w-0"
               onClick={() => navigate("/reproduction/pregnancy-checks")}
             >
-              <ClipboardCheck className="mr-2 h-4 w-4 shrink-0" />
-              <span>{t("reproduction.pregnancyCheck")}</span>
+              <ClipboardCheck />
+              {t("reproduction.pregnancyCheck")}
             </Button>
-            <Button
-              size="sm"
-              className="min-w-0"
-              onClick={() => navigate("/reproduction/inseminations/new")}
-            >
-              <Plus className="mr-2 h-4 w-4 shrink-0" />
-              <span>{t("reproduction.newInsemination")}</span>
+            <Button size="sm" onClick={() => navigate("/reproduction/inseminations/new")}>
+              <Plus />
+              {t("reproduction.newInsemination")}
             </Button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* 2. Critical banner */}
       <CriticalAlertBanner
@@ -343,10 +331,10 @@ export default function ReproductionDashboard() {
       {kpis && (
         <Accordion type="single" collapsible defaultValue="analysis">
           <AccordionItem value="analysis" className="border-none">
-            <AccordionTrigger className="hover:no-underline rounded-md border bg-card px-4 py-3 [&>svg]:hidden">
+            <AccordionTrigger className="rounded-xl border bg-card px-4 py-3 shadow-soft hover:no-underline [&>svg]:hidden">
               <div className="flex items-center gap-2 flex-1">
-                <TrendingUp className="h-4 w-4 text-success" />
-                <span className="text-base font-semibold">
+                <TrendingUp className="h-4 w-4 text-success-strong" />
+                <span className="text-base font-semibold sm:text-lg">
                   {t("reproduction.analysisSection")}
                 </span>
                 <span className="text-xs text-muted-foreground ml-1">
@@ -358,24 +346,24 @@ export default function ReproductionDashboard() {
             <AccordionContent className="pt-3">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <Card>
-                  <CardContent className="pt-6">
-                    <p className="text-xs text-muted-foreground mb-3 uppercase">
+                  <CardContent className="pt-[var(--card-p)]">
+                    <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                       {t("reproduction.kpiReproductiveStatus")}
                     </p>
                     <ReproductiveStatusChart data={kpis.status_breakdown} />
                   </CardContent>
                 </Card>
                 <Card>
-                  <CardContent className="pt-6">
-                    <p className="text-xs text-muted-foreground mb-3 uppercase">
+                  <CardContent className="pt-[var(--card-p)]">
+                    <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                       {t("reproduction.kpiServicesDistribution")}
                     </p>
                     <ServicesPerCowChart data={kpis.services_distribution} />
                   </CardContent>
                 </Card>
                 <Card className="lg:col-span-2">
-                  <CardContent className="pt-6">
-                    <p className="text-xs text-muted-foreground mb-3 uppercase">
+                  <CardContent className="pt-[var(--card-p)]">
+                    <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                       {t("reproduction.kpiInseminationActivity")}
                     </p>
                     <InseminationActivityChart
@@ -385,8 +373,8 @@ export default function ReproductionDashboard() {
                   </CardContent>
                 </Card>
                 <Card className="lg:col-span-2">
-                  <CardContent className="pt-6">
-                    <p className="text-xs text-muted-foreground mb-3 uppercase">
+                  <CardContent className="pt-[var(--card-p)]">
+                    <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                       {t("reproduction.sirePerformanceChartTitle")}
                     </p>
                     <SirePerformanceChart
@@ -402,6 +390,6 @@ export default function ReproductionDashboard() {
           </AccordionItem>
         </Accordion>
       )}
-    </div>
+    </Page>
   );
 }

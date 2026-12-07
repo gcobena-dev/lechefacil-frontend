@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { DateInput } from "@/components/ui/date-input";
+import { Field } from "@/components/ui/field";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getLocalDateString, getTodayLocalDateString } from "@/utils/dateUtils";
 
@@ -47,27 +47,23 @@ export default function ReportDateRange({ value, onChange }: Props) {
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-        <div className="space-y-1.5">
-          <Label htmlFor="report-from">{t("reports.dateFrom")}</Label>
-          <Input
+        <Field label={t("reports.dateFrom")} htmlFor="report-from">
+          <DateInput
             id="report-from"
-            type="date"
             value={value.date_from}
             max={value.date_to || today}
             onChange={(e) => e.target.value && onChange({ ...value, date_from: e.target.value })}
           />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="report-to">{t("reports.dateTo")}</Label>
-          <Input
+        </Field>
+        <Field label={t("reports.dateTo")} htmlFor="report-to">
+          <DateInput
             id="report-to"
-            type="date"
             value={value.date_to}
             min={value.date_from}
             max={today}
             onChange={(e) => e.target.value && onChange({ ...value, date_to: e.target.value })}
           />
-        </div>
+        </Field>
       </div>
       <div className="flex flex-wrap gap-2">
         {QUICK.map((r) => (

@@ -1,5 +1,6 @@
 import { Receipt, TrendingUp } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Page, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import FarmCostsManager from "@/components/costs/FarmCostsManager";
 import MarginReport from "@/components/costs/MarginReport";
@@ -12,37 +13,34 @@ export default function Costs() {
   const [tab, setTab] = useStickyState("prefs:costs:tab", "costs");
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("costs.title")}</h1>
-        <p className="text-sm sm:text-base text-muted-foreground">{t("costs.subtitle")}</p>
-      </div>
+    <Page>
+      <PageHeader title={t("costs.title")} description={t("costs.subtitle")} />
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto">
-          <TabsTrigger value="costs" className="gap-1.5">
-            <Receipt className="h-4 w-4" />
+        <TabsList>
+          <TabsTrigger value="costs">
+            <Receipt />
             {t("costs.tabCosts")}
           </TabsTrigger>
-          <TabsTrigger value="margin" className="gap-1.5">
-            <TrendingUp className="h-4 w-4" />
+          <TabsTrigger value="margin">
+            <TrendingUp />
             {t("costs.tabMargin")}
           </TabsTrigger>
         </TabsList>
         <TabsContent value="costs">
           <Card>
-            <CardContent className="p-4 sm:p-6">
+            <CardContent className="pt-[var(--card-p)]">
               <FarmCostsManager />
             </CardContent>
           </Card>
         </TabsContent>
         <TabsContent value="margin">
           <Card>
-            <CardContent className="p-4 sm:p-6">
+            <CardContent className="pt-[var(--card-p)]">
               <MarginReport />
             </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
-    </div>
+    </Page>
   );
 }

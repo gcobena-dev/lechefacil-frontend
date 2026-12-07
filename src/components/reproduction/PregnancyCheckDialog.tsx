@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { getLocalDateTimeInputValue } from "@/utils/dateUtils";
 import {
   Select,
@@ -71,8 +71,7 @@ export function PregnancyCheckDialog({
           <DialogTitle>{t("reproduction.recordCheck")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          <div className="space-y-2">
-            <Label>{t("reproduction.checkResult")}</Label>
+          <Field label={t("reproduction.checkResult")}>
             <Select value={result} onValueChange={setResult}>
               <SelectTrigger>
                 <SelectValue placeholder={t("reproduction.checkResult")} />
@@ -85,32 +84,29 @@ export function PregnancyCheckDialog({
                 <SelectItem value="LOST">{t("reproduction.lost")}</SelectItem>
               </SelectContent>
             </Select>
-          </div>
-          <div className="space-y-2">
-            <Label>{t("reproduction.checkDate")}</Label>
+          </Field>
+          <Field label={t("reproduction.checkDate")}>
             <Input
               type="datetime-local"
               value={checkDate}
               onChange={(e) => setCheckDate(e.target.value)}
             />
-          </div>
-          <div className="space-y-2">
-            <Label>{t("reproduction.checkedBy")}</Label>
+          </Field>
+          <Field label={t("reproduction.checkedBy")}>
             <Input
               value={checkedBy}
               onChange={(e) => setCheckedBy(e.target.value)}
               placeholder={t("reproduction.checkedByPlaceholder")}
             />
-          </div>
+          </Field>
         </div>
-        <DialogFooter className="gap-2">
+        <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             {t("reproduction.cancel")}
           </Button>
           <Button
             onClick={handleSubmit}
-            disabled={!result || mutation.isPending}
-          >
+            disabled={!result || mutation.isPending}>
             {mutation.isPending
               ? t("reproduction.saving")
               : t("reproduction.save")}

@@ -22,7 +22,7 @@ export default function ExportMilkDialog() {
 
   return (
     <>
-      <Button variant="outline" size="sm" className="gap-2" onClick={() => setOpen(true)}>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         <FileSpreadsheet className="h-4 w-4" />
         {t("common.exportExcel")}
       </Button>
@@ -33,7 +33,7 @@ export default function ExportMilkDialog() {
             <DialogDescription>{t("milk.exportDescription")}</DialogDescription>
           </DialogHeader>
           <ReportDateRange value={range} onChange={setRange} />
-          <DialogFooter className="gap-2">
+          <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
               {t("common.cancel")}
             </Button>

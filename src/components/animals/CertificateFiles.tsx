@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, Loader2, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ImageLightbox } from "@/components/ui/image-lightbox";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -204,9 +206,9 @@ export default function CertificateFiles({
             disabled={uploadMutation.isPending}
           >
             {uploadMutation.isPending ? (
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              <Loader2 className="animate-spin" />
             ) : (
-              <Upload className="h-4 w-4 mr-2" />
+              <Upload />
             )}
             {t("animals.certificateFileAdd")}
           </Button>
@@ -227,8 +229,9 @@ export default function CertificateFiles({
       />
 
       {isLoading ? (
-        <div className="flex justify-center py-8">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+          <Skeleton className="aspect-3/4 w-full rounded-xl" />
+          <Skeleton className="aspect-3/4 w-full rounded-xl" />
         </div>
       ) : files.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
@@ -247,7 +250,7 @@ export default function CertificateFiles({
             setIsDragging(false);
             handleFiles(e.dataTransfer.files);
           }}
-          className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
+          className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${
             isDragging
               ? "border-primary bg-primary/5"
               : "border-border hover:border-primary"
@@ -271,9 +274,7 @@ export default function CertificateFiles({
           </div>
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          {t("animals.certificateNoFiles")}
-        </p>
+        <EmptyState size="sm" icon={FileText} title={t("animals.certificateNoFiles")} />
       )}
 
       <ImageLightbox

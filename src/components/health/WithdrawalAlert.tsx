@@ -26,18 +26,18 @@ export default function WithdrawalAlert({
   const daysRemaining = calculateDaysRemaining(withdrawalUntil);
 
   return (
-    <Alert variant="destructive" className="mb-4 border-2">
-      <AlertCircle className="h-5 w-5" />
-      <AlertTitle className="text-lg font-bold">
-        ⚠️ {t("health.withdrawalAlert")}
+    <Alert variant="destructive" className="mb-4 bg-destructive/5">
+      <AlertCircle className="h-4 w-4" />
+      <AlertTitle className="font-semibold">
+        {t("health.withdrawalAlert")}
       </AlertTitle>
       <AlertDescription className="mt-2 space-y-1">
-        <p className="font-semibold text-base">
+        <p className="font-medium">
           {t("health.doNotMilk")} {animalName || t("health.thisAnimal")} {t("health.until")}:{" "}
           {formatDate(withdrawalUntil)}
         </p>
         <p className="text-sm">
-          ⏳ {t("health.daysRemaining")}:{" "}
+          {t("health.daysRemaining")}:{" "}
           <span className="font-semibold">
             {daysRemaining} {daysRemaining === 1 ? t("health.day") : t("health.days")}
           </span>

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Droplets, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { AlertTriangle, Droplets, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { UdderStatusBadge } from "@/components/animals/ReproStatusBadge";
 import UdderTestForm from "@/components/health/UdderTestForm";
@@ -35,9 +36,9 @@ export function QuarterGrid({ test }: { test: UdderTest }) {
                 ? "text-muted-foreground"
                 : POSITIVE.has(v)
                   ? v === "3"
-                    ? "border-destructive/40 bg-destructive/10 text-destructive"
-                    : "border-warning/40 bg-warning/15 text-warning"
-                  : "border-success/30 bg-success/10 text-success"
+                    ? "border-destructive/40 bg-destructive/10 text-destructive-strong"
+                    : "border-warning/40 bg-warning/15 text-warning-strong"
+                  : "border-success/30 bg-success/12 text-success-strong"
             )}
           >
             <span className="opacity-70">{q}</span>
@@ -83,7 +84,7 @@ export default function UdderTab({ animalId, startWithForm = false }: { animalId
         </div>
         {perms.writeHealth && !showForm && (
           <Button size="sm" onClick={() => setShowForm(true)}>
-            <Plus className="mr-1.5 h-4 w-4" />
+            <Plus />
             {t("udder.newTest")}
           </Button>
         )}
@@ -97,20 +98,20 @@ export default function UdderTab({ animalId, startWithForm = false }: { animalId
           <Skeleton className="h-16 w-full" />
         </div>
       ) : error ? (
-        <div className="space-y-2 py-6 text-center">
-          <p className="text-sm text-destructive">{getApiErrorMessage(error, t("udder.loadError"))}</p>
-          <Button variant="outline" size="sm" onClick={() => refetch()}>
-            <RefreshCw className="mr-2 h-4 w-4" />
-            {t("common.retry")}
-          </Button>
-        </div>
+        <EmptyState
+          size="sm"
+          icon={AlertTriangle}
+          title={getApiErrorMessage(error, t("udder.loadError"))}
+          action={
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              <RefreshCw />
+              {t("common.retry")}
+            </Button>
+          }
+        />
       ) : items.length === 0 ? (
         !showForm && (
-          <div className="py-8 text-center">
-            <Droplets className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-            <p className="font-medium">{t("udder.noTests")}</p>
-            <p className="text-sm text-muted-foreground">{t("udder.noTestsHint")}</p>
-          </div>
+          <EmptyState size="sm" icon={Droplets} title={t("udder.noTests")} description={t("udder.noTestsHint")} />
         )
       ) : (
         <div className="space-y-2">
@@ -124,16 +125,8 @@ export default function UdderTab({ animalId, startWithForm = false }: { animalId
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-medium">{formatDateOnly(test.tested_on)}</span>
-                    <Badge variant="outline" className="text-[11px]">{test.method}</Badge>
-                    <Badge
-                      variant="outline"
-                      className={cn(
-                        "text-[11px]",
-                        test.positive
-                          ? "border-warning/30 bg-warning/15 text-warning"
-                          : "border-success/30 bg-success/10 text-success"
-                      )}
-                    >
+                    <Badge variant="outline">{test.method}</Badge>
+                    <Badge variant={test.positive ? "warning" : "success"}>
                       {test.positive ? t("udder.positive") : t("udder.negative")}
                     </Badge>
                   </div>
@@ -152,12 +145,12 @@ export default function UdderTab({ animalId, startWithForm = false }: { animalId
                 {perms.deleteHealth && (
                   <Button
                     variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 shrink-0"
+                    size="sm"
+                    className="w-9 shrink-0 px-0"
                     aria-label={t("udder.deleteAria")}
                     onClick={() => setDeleting(test)}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 />
                   </Button>
                 )}
               </li>

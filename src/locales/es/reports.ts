@@ -131,6 +131,7 @@ export default {
   viewData: "Ver Datos",
   downloadPDF: "Descargar PDF",
   filters: "Filtros",
+  advancedFilters: "Filtros avanzados",
   showFilters: "Mostrar filtros",
   hideFilters: "Ocultar filtros",
   summary: "Resumen",

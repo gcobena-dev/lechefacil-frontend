@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { SireSelector } from "@/components/reproduction/SireSelector";
@@ -99,40 +100,36 @@ export default function EditInseminationDialog({
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="edit-service-date">{t("reproduction.serviceDate")}</Label>
+          <Field label={t("reproduction.serviceDate")} htmlFor="edit-service-date">
             <Input
               id="edit-service-date"
               type="datetime-local"
               value={serviceDate}
               onChange={(e) => setServiceDate(e.target.value)}
             />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label>{t("reproduction.selectSire")}</Label>
+          <Field label={t("reproduction.selectSire")}>
             <SireSelector value={sireId} onValueChange={setSireId} />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="edit-technician">{t("reproduction.technician")}</Label>
+          <Field label={t("reproduction.technician")} htmlFor="edit-technician">
             <TechnicianAutocomplete
               id="edit-technician"
               value={technician}
               onChange={setTechnician}
               placeholder={t("reproduction.technicianPlaceholder")}
             />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="edit-protocol">{t("reproduction.protocol")}</Label>
+          <Field label={t("reproduction.protocol")} htmlFor="edit-protocol">
             <Input
               id="edit-protocol"
               value={protocol}
               onChange={(e) => setProtocol(e.target.value)}
               placeholder={t("reproduction.protocolPlaceholder")}
             />
-          </div>
+          </Field>
 
           <div className="flex items-center justify-between">
             <Label htmlFor="edit-heat">{t("reproduction.heatDetected")}</Label>
@@ -143,8 +140,7 @@ export default function EditInseminationDialog({
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="edit-notes">{t("reproduction.notes")}</Label>
+          <Field label={t("reproduction.notes")} htmlFor="edit-notes">
             <Textarea
               id="edit-notes"
               value={notes}
@@ -152,7 +148,7 @@ export default function EditInseminationDialog({
               placeholder={t("reproduction.notesPlaceholder")}
               rows={3}
             />
-          </div>
+          </Field>
         </div>
 
         <DialogFooter>

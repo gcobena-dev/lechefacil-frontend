@@ -44,14 +44,14 @@ export function OfflineBanner() {
       className={`px-4 py-2 text-sm border-b ${
         online
           ? "bg-primary/10 border-primary/20"
-          : "bg-amber-500/10 border-amber-500/30"
+          : "bg-warning/15 border-warning/30"
       }`}
       role="status"
     >
       <div className="max-w-7xl mx-auto flex flex-wrap items-center gap-x-3 gap-y-1">
         <CloudOff
           className={`h-4 w-4 shrink-0 ${
-            online ? "text-primary" : "text-amber-600 dark:text-amber-400"
+            online ? "text-primary" : "text-warning-strong"
           }`}
         />
         <span className="font-medium">
@@ -93,8 +93,7 @@ export function OfflineBanner() {
               variant="outline"
               className="h-7"
               onClick={handleSync}
-              disabled={syncing}
-            >
+              disabled={syncing}>
               <RefreshCw
                 className={`h-3.5 w-3.5 mr-1 ${syncing ? "animate-spin" : ""}`}
               />

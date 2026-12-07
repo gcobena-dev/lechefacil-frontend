@@ -5,7 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { DateInput } from "@/components/ui/date-input";
+import { Field } from "@/components/ui/field";
+import { SectionHeader } from "@/components/ui/page";
+import { StatCard } from "@/components/ui/stat-card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   Dialog,
@@ -15,7 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { DollarSign, Pencil, Plus, Trash2, TrendingDown, TrendingUp } from "lucide-react";
+import { DollarSign, Pencil, Plus, Store, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { deleteMilkPrice, listMilkPrices, updateMilkPrice } from "@/services/milkPrices";
 import { listBuyers } from "@/services/buyers";
@@ -120,7 +124,7 @@ export default function MilkPrices() {
   const editInvalid = !editDate || !Number.isFinite(editPriceValue) || editPriceValue <= 0;
 
   const stateBadge = (state: PriceState) => (
-    <Badge variant={state === "current" ? "default" : state === "scheduled" ? "outline" : "secondary"}>
+    <Badge variant={state === "current" ? "success" : state === "scheduled" ? "info" : "muted"}>
       {t(`milk.priceState_${state}`)}
     </Badge>
   );
@@ -128,13 +132,13 @@ export default function MilkPrices() {
   const rowActions = (p: MilkPriceResponse) =>
     perms.manageCatalogs && (
       <div className="flex justify-end gap-1">
-        <Button variant="ghost" size="icon" className="h-9 w-9" aria-label={t("milk.editPrice")} onClick={() => openEdit(p)}>
+        <Button variant="ghost" size="icon-sm"  aria-label={t("milk.editPrice")} onClick={() => openEdit(p)}>
           <Pencil className="h-4 w-4" />
         </Button>
         <Button
           variant="ghost"
-          size="icon"
-          className="h-9 w-9 text-destructive hover:text-destructive"
+          size="icon-sm"
+          className="text-destructive hover:text-destructive"
           aria-label={t("milk.deletePrice")}
           onClick={() => setDeleting(p)}
         >
@@ -145,70 +149,62 @@ export default function MilkPrices() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <div className="text-center sm:text-left">
-          <h2 className="text-xl sm:text-2xl font-bold text-foreground">{t("milk.pricesTitle")}</h2>
-          <p className="text-muted-foreground text-sm">{t("milk.managePricesAndBuyers")}</p>
-        </div>
-        {perms.manageCatalogs && (
-          <div className="flex flex-col sm:flex-row gap-2">
-            <Button asChild className="w-full sm:w-auto">
-              <Link to="/milk/prices/new">
-                <Plus className="mr-2 h-4 w-4" />
-                {t("milk.newPrice")}
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="w-full sm:w-auto">
-              <Link to="/buyers/new">
-                <Plus className="mr-2 h-4 w-4" />
-                {t("milk.newBuyer")}
-              </Link>
-            </Button>
-          </div>
-        )}
-      </div>
+      <SectionHeader
+        title={t("milk.pricesTitle")}
+        description={t("milk.managePricesAndBuyers")}
+        actions={
+          perms.manageCatalogs && (
+            <>
+              <Button asChild variant="outline" className="flex-1 sm:flex-none">
+                <Link to="/buyers/new">
+                  <Plus />
+                  {t("milk.newBuyer")}
+                </Link>
+              </Button>
+              <Button asChild className="flex-1 sm:flex-none">
+                <Link to="/milk/prices/new">
+                  <Plus />
+                  {t("milk.newPrice")}
+                </Link>
+              </Button>
+            </>
+          )
+        }
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t("milk.currentPriceLabel")}</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {currentPrice ? `${formatCurrency(parseFloat(currentPrice.price_per_l))}/L` : "-"}
-            </div>
-            {currentPrice && (
-              <p className="text-xs text-muted-foreground">
-                {buyerName(currentPrice.buyer_id)} · {t("milk.sinceDate", { date: formatDateOnly(currentPrice.date) })}
-              </p>
-            )}
-            {previousPrice && priceChange !== 0 && (
-              <div className={`flex items-center text-xs mt-1 ${priceChange > 0 ? "text-success" : "text-destructive"}`}>
-                {priceChange > 0 ? <TrendingUp className="mr-1 h-3 w-3" /> : <TrendingDown className="mr-1 h-3 w-3" />}
-                {t("milk.vsPreviousPrice", { amount: formatCurrency(Math.abs(priceChange)) })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">{t("milk.activeBuyers")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{buyers.filter((b) => b.is_active !== false).length}</div>
-            <p className="text-xs text-muted-foreground">{t("milk.buyersTotal", { count: buyers.length })}</p>
-          </CardContent>
-        </Card>
+        <StatCard
+          label={t("milk.currentPriceLabel")}
+          value={currentPrice ? formatCurrency(parseFloat(currentPrice.price_per_l)) : "-"}
+          unit={currentPrice ? "/L" : undefined}
+          icon={DollarSign}
+          trend={previousPrice && priceChange !== 0 ? (priceChange > 0 ? "up" : "down") : undefined}
+          trendValue={
+            previousPrice && priceChange !== 0
+              ? `${priceChange > 0 ? "+" : "-"}${formatCurrency(Math.abs(priceChange))}`
+              : undefined
+          }
+          hint={
+            currentPrice
+              ? `${buyerName(currentPrice.buyer_id)} · ${t("milk.sinceDate", { date: formatDateOnly(currentPrice.date) })}`
+              : undefined
+          }
+        />
+        <StatCard
+          label={t("milk.activeBuyers")}
+          value={buyers.filter((b) => b.is_active !== false).length}
+          icon={Store}
+          hint={t("milk.buyersTotal", { count: buyers.length })}
+        />
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">{t("milk.priceHistoryLabel")}</CardTitle>
+          <CardTitle>{t("milk.priceHistoryLabel")}</CardTitle>
         </CardHeader>
         <CardContent>
           {sortedPrices.length === 0 ? (
-            <p className="text-center text-muted-foreground py-6">{t("milk.noPrices")}</p>
+            <EmptyState size="sm" icon={DollarSign} title={t("milk.noPrices")} />
           ) : (
             <>
               <div className="hidden md:block overflow-x-auto">
@@ -217,7 +213,7 @@ export default function MilkPrices() {
                     <TableRow>
                       <TableHead>{t("milk.dateLabel")}</TableHead>
                       <TableHead>{t("milk.buyerLabel")}</TableHead>
-                      <TableHead>{t("milk.pricePerLiterLabel")}</TableHead>
+                      <TableHead className="text-right">{t("milk.pricePerLiterLabel")}</TableHead>
                       <TableHead>{t("milk.statusLabel")}</TableHead>
                       {perms.manageCatalogs && <TableHead className="w-24" />}
                     </TableRow>
@@ -227,7 +223,7 @@ export default function MilkPrices() {
                       <TableRow key={price.id}>
                         <TableCell>{formatDateOnly(price.date)}</TableCell>
                         <TableCell>{buyerName(price.buyer_id)}</TableCell>
-                        <TableCell className="font-medium">{formatCurrency(parseFloat(price.price_per_l))}</TableCell>
+                        <TableCell className="text-right font-medium tabular-nums">{formatCurrency(parseFloat(price.price_per_l))}</TableCell>
                         <TableCell>{stateBadge(stateOf(price))}</TableCell>
                         {perms.manageCatalogs && <TableCell>{rowActions(price)}</TableCell>}
                       </TableRow>
@@ -237,10 +233,10 @@ export default function MilkPrices() {
               </div>
               <div className="md:hidden space-y-3">
                 {sortedPrices.map((price) => (
-                  <div key={price.id} className="border border-border rounded-lg p-3 flex items-center gap-3">
+                  <div key={price.id} className="flex items-center gap-3 rounded-lg border border-border p-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold">{formatCurrency(parseFloat(price.price_per_l))}/L</span>
+                        <span className="font-semibold tabular-nums">{formatCurrency(parseFloat(price.price_per_l))}/L</span>
                         {stateBadge(stateOf(price))}
                       </div>
                       <p className="text-xs text-muted-foreground truncate">
@@ -265,12 +261,14 @@ export default function MilkPrices() {
             <DialogDescription>{editing ? buyerName(editing.buyer_id) : ""}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="edit-price-date">{t("milk.dateLabel")}</Label>
-              <Input id="edit-price-date" type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="edit-price-value">{t("milk.pricePerLiterLabel")}</Label>
+            <Field label={t("milk.dateLabel")} htmlFor="edit-price-date">
+              <DateInput id="edit-price-date" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
+            </Field>
+            <Field
+              label={t("milk.pricePerLiterLabel")}
+              htmlFor="edit-price-value"
+              error={!!editPrice && editInvalid ? t("milk.invalidPrice") : undefined}
+            >
               <Input
                 id="edit-price-value"
                 type="text"
@@ -279,10 +277,9 @@ export default function MilkPrices() {
                 onChange={(e) => setEditPrice(e.target.value)}
                 aria-invalid={!!editPrice && editInvalid}
               />
-              {!!editPrice && editInvalid && <p className="text-xs text-destructive">{t("milk.invalidPrice")}</p>}
-            </div>
+            </Field>
           </div>
-          <DialogFooter className="gap-2">
+          <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>{t("common.cancel")}</Button>
             <Button onClick={() => updateMutation.mutate()} disabled={editInvalid || updateMutation.isPending}>
               {updateMutation.isPending ? t("milk.saving") : t("common.save")}

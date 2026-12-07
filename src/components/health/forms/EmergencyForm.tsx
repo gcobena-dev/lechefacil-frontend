@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createHealthRecord } from "@/services/healthRecords";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -93,8 +93,7 @@ export default function EmergencyForm({ animalId, redirectTo }: EmergencyFormPro
         </Alert>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="occurred_at">{t("health.dateAndTime")} *</Label>
+          <Field label={t("health.dateAndTime")} htmlFor="occurred_at" required>
             <Input
               type="datetime-local"
               id="occurred_at"
@@ -103,10 +102,9 @@ export default function EmergencyForm({ animalId, redirectTo }: EmergencyFormPro
               onChange={handleChange}
               required
             />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="veterinarian">{t("health.veterinarian")}</Label>
+          <Field label={t("health.veterinarian")} htmlFor="veterinarian">
             <Input
               type="text"
               id="veterinarian"
@@ -115,10 +113,9 @@ export default function EmergencyForm({ animalId, redirectTo }: EmergencyFormPro
               value={formData.veterinarian}
               onChange={handleChange}
             />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="notes">{t("health.emergencyDescription")} *</Label>
+          <Field label={t("health.emergencyDescription")} htmlFor="notes" required>
             <Textarea
               id="notes"
               name="notes"
@@ -128,10 +125,9 @@ export default function EmergencyForm({ animalId, redirectTo }: EmergencyFormPro
               rows={6}
               required
             />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="cost">{t("health.cost")}</Label>
+          <Field label={t("health.cost")} htmlFor="cost">
             <Input
               type="text"
               inputMode="decimal"
@@ -141,19 +137,14 @@ export default function EmergencyForm({ animalId, redirectTo }: EmergencyFormPro
               value={formData.cost}
               onChange={handleChange}
             />
-          </div>
+          </Field>
 
-          <div className="flex flex-col sm:flex-row gap-2 pt-4">
-            <Button type="submit" disabled={createMutation.isPending} className="w-full sm:w-auto">
-              {createMutation.isPending ? t("health.saving") : t("health.saveEmergency")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => navigate(backTo)}
-              className="w-full sm:w-auto"
-            >
+          <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
+            <Button type="button" variant="outline" onClick={() => navigate(backTo)}>
               {t("health.cancel")}
+            </Button>
+            <Button type="submit" disabled={createMutation.isPending}>
+              {createMutation.isPending ? t("health.saving") : t("health.saveEmergency")}
             </Button>
           </div>
         </form>

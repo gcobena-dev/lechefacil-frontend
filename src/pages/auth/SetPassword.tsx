@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldGrid } from "@/components/ui/field";
+import { PasswordInput } from "@/components/common/PasswordInput";
+import { AuthLayout } from "@/components/auth/AuthLayout";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useMutation } from "@tanstack/react-query";
 import { setPassword as apiSetPassword } from "@/services/auth";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { CheckCircle2, AlertCircle, Eye, EyeOff } from "lucide-react";
+import { CheckCircle2, AlertCircle } from "lucide-react";
 
 export default function SetPassword() {
   const [token, setToken] = useState("");
@@ -17,8 +18,6 @@ export default function SetPassword() {
   const [lastName, setLastName] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorDialog, setErrorDialog] = useState<{ open: boolean; message: string }>({ open: false, message: "" });
   const { t } = useTranslation();
@@ -88,16 +87,11 @@ export default function SetPassword() {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-primary-light via-background to-secondary p-4">
-        <Card className="w-full max-w-md shadow-strong">
-          <CardHeader className="text-center space-y-2">
-            <div className="flex justify-center">
-              <CheckCircle2 className="h-16 w-16 text-success" />
-            </div>
-            <CardTitle className="text-2xl">{t("auth.passwordSetSuccessTitle")}</CardTitle>
-            <CardDescription>{successMessage}</CardDescription>
-          </CardHeader>
-          <CardContent>
+      <AuthLayout
+        title={t("auth.passwordSetSuccessTitle")}
+        description={successMessage}
+        media={<CheckCircle2 className="h-16 w-16 text-success" />}
+      >
             <Alert className="mb-4">
               <AlertDescription>
                 {t("auth.redirectingToLogin")}
@@ -114,28 +108,15 @@ export default function SetPassword() {
             >
               {t("auth.goToLogin")}
             </Button>
-          </CardContent>
-        </Card>
-      </div>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-primary-light via-background to-secondary p-4">
-      <Card className="w-full max-w-md shadow-strong">
-        <CardHeader className="text-center space-y-2">
-          <CardTitle className="text-2xl">
-            {t("auth.setPasswordTitle")}
-          </CardTitle>
-          <CardDescription>
-            {t("auth.setPasswordDescription")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+    <AuthLayout title={t("auth.setPasswordTitle")} description={t("auth.setPasswordDescription")}>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="firstName">{t("auth.firstName")}</Label>
+            <FieldGrid>
+              <Field label={t("auth.firstName")} htmlFor="firstName">
                 <Input
                   id="firstName"
                   type="text"
@@ -143,9 +124,8 @@ export default function SetPassword() {
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder={t("auth.firstNamePlaceholder")}
                 />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="lastName">{t("auth.lastName")}</Label>
+              </Field>
+              <Field label={t("auth.lastName")} htmlFor="lastName">
                 <Input
                   id="lastName"
                   type="text"
@@ -153,70 +133,30 @@ export default function SetPassword() {
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder={t("auth.lastNamePlaceholder")}
                 />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">{t("auth.newPasswordLabel")}</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={t("auth.passwordPlaceholder")}
-                  required
-                  minLength={8}
-                  className="pr-10"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </Button>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirm">{t("auth.confirmNewPasswordLabel")}</Label>
-              <div className="relative">
-                <Input
-                  id="confirm"
-                  type={showConfirm ? "text" : "password"}
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  placeholder={t("auth.passwordPlaceholder")}
-                  required
-                  minLength={8}
-                  className="pr-10"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                  onClick={() => setShowConfirm(!showConfirm)}
-                >
-                  {showConfirm ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </Button>
-              </div>
-            </div>
-
-            <Alert>
-              <AlertDescription className="text-sm">
-                {t("auth.passwordRequirements")}
-              </AlertDescription>
-            </Alert>
+              </Field>
+            </FieldGrid>
+            <Field label={t("auth.newPasswordLabel")} htmlFor="password">
+              <PasswordInput
+                id="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={t("auth.passwordPlaceholder")}
+                required
+                minLength={8}
+              />
+            </Field>
+            <Field label={t("auth.confirmNewPasswordLabel")} htmlFor="confirm" hint={t("auth.passwordRequirements")}>
+              <PasswordInput
+                id="confirm"
+                autoComplete="new-password"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                placeholder={t("auth.passwordPlaceholder")}
+                required
+                minLength={8}
+              />
+            </Field>
 
             <Button type="submit" className="w-full" disabled={isPending}>
               {isPending ? t("auth.saving") : t("auth.setPasswordButton")}
@@ -235,12 +175,10 @@ export default function SetPassword() {
               {t("auth.backToLogin")}
             </Button>
           </form>
-        </CardContent>
-      </Card>
 
       {/* Error Dialog */}
       <Dialog open={errorDialog.open} onOpenChange={(open) => setErrorDialog({ ...errorDialog, open })}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <div className="flex justify-center mb-4">
               <AlertCircle className="h-12 w-12 text-destructive" />
@@ -251,12 +189,12 @@ export default function SetPassword() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button onClick={() => setErrorDialog({ open: false, message: "" })} variant="outline" className="w-full">
+            <Button onClick={() => setErrorDialog({ open: false, message: "" })} variant="outline">
               {t("common.close")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </AuthLayout>
   );
 }

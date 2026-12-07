@@ -5,6 +5,9 @@ import { RefreshCw, AlertTriangle, BarChart3, Users, DollarSign, Stethoscope, Tr
 import { usePermissions } from "@/hooks/usePermissions";
 import MarginReport from "@/components/costs/MarginReport";
 import { Button } from "@/components/ui/button";
+import { Page, PageHeader } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useReportDefinitions } from "@/hooks/useReports";
 import ProductionReport from "@/components/reports/ProductionReport";
@@ -32,52 +35,53 @@ export default function Reports() {
 
   const { isLoading, error, refetch, isFetching } = useReportDefinitions();
 
+  const header = <PageHeader title={t("reports.title")} description={t("reports.subtitle")} />;
+
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="flex flex-col items-center gap-4">
-          <RefreshCw className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-muted-foreground">{t("reports.loadingDefinitions")}</p>
-        </div>
-      </div>
+      <Page>
+        {header}
+        <Skeleton className="h-11 w-full max-w-lg" />
+        <Skeleton className="h-96 w-full rounded-xl" />
+      </Page>
     );
   }
 
   if (error) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
-          <h2 className="text-lg font-semibold mb-2">{t("reports.errorLoadingDefinitions")}</h2>
-          <Button onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? "animate-spin" : ""}`} />
-            {t("dashboard.retry")}
-          </Button>
-        </div>
-      </div>
+      <Page>
+        {header}
+        <Card>
+          <EmptyState
+            icon={AlertTriangle}
+            title={t("reports.errorLoadingDefinitions")}
+            action={
+              <Button onClick={() => refetch()} disabled={isFetching}>
+                <RefreshCw className={isFetching ? "animate-spin" : undefined} />
+                {t("dashboard.retry")}
+              </Button>
+            }
+          />
+        </Card>
+      </Page>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("reports.title")}</h1>
-          <p className="text-muted-foreground text-sm sm:text-base">{t("reports.subtitle")}</p>
-        </div>
-      </div>
+    <Page>
+      {header}
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="w-full flex-nowrap justify-start sm:justify-center overflow-x-auto h-auto p-1">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4 sm:space-y-6">
+        <TabsList>
           {tabs.map((tab) => (
-            <TabsTrigger key={tab.id} value={tab.id} className="flex shrink-0 items-center gap-1.5 px-3 py-2">
-              <tab.icon className="h-4 w-4" />
+            <TabsTrigger key={tab.id} value={tab.id}>
+              <tab.icon />
               {t(tab.shortKey)}
             </TabsTrigger>
           ))}
         </TabsList>
 
-        <TabsContent value="production" className="space-y-6">
+        <TabsContent value="production" className="space-y-4 sm:space-y-6">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -92,7 +96,7 @@ export default function Reports() {
           <LowProducersCard />
         </TabsContent>
 
-        <TabsContent value="financial" className="space-y-6">
+        <TabsContent value="financial" className="space-y-4 sm:space-y-6">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -106,7 +110,7 @@ export default function Reports() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="health" className="space-y-6">
+        <TabsContent value="health" className="space-y-4 sm:space-y-6">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -121,7 +125,7 @@ export default function Reports() {
         </TabsContent>
 
         {perms.manageCosts && (
-          <TabsContent value="margin" className="space-y-6">
+          <TabsContent value="margin" className="space-y-4 sm:space-y-6">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -136,7 +140,7 @@ export default function Reports() {
           </TabsContent>
         )}
 
-        <TabsContent value="animals" className="space-y-6">
+        <TabsContent value="animals" className="space-y-4 sm:space-y-6">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -150,6 +154,6 @@ export default function Reports() {
           </Card>
         </TabsContent>
       </Tabs>
-    </div>
+    </Page>
   );
 }

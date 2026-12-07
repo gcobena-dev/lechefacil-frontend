@@ -26,9 +26,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatCard } from "@/components/ui/stat-card";
+import { Page, PageHeader } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
 import TodaySectionCard from "@/components/today/TodaySectionCard";
 import ExportExcelButton from "@/components/common/ExportExcelButton";
 import { downloadXlsx } from "@/services/download";
@@ -213,13 +215,13 @@ export default function Today() {
   // ---- Row actions --------------------------------------------------------
   const actionButton = (label: string, longLabel: string, props: { to?: string; onClick?: () => void }) =>
     props.to ? (
-      <Button asChild variant="outline" size="sm" className="h-8 px-2.5" title={longLabel}>
+      <Button asChild variant="outline" size="sm" title={longLabel}>
         <Link to={props.to} aria-label={longLabel}>
           {label}
         </Link>
       </Button>
     ) : (
-      <Button variant="outline" size="sm" className="h-8 px-2.5" title={longLabel} aria-label={longLabel} onClick={props.onClick}>
+      <Button variant="outline" size="sm" title={longLabel} aria-label={longLabel} onClick={props.onClick}>
         {label}
       </Button>
     );
@@ -282,9 +284,9 @@ export default function Today() {
     if (section.key === "milking_pending" && perms.recordMilk) {
       const shifts = Array.from(new Set(section.items.map((i) => i.shift).filter(Boolean))) as Array<"AM" | "PM">;
       return shifts.map((s) => (
-        <Button key={s} asChild size="sm" className="h-8">
+        <Button key={s} asChild size="sm">
           <Link to={`/milk/collect?shift=${s}`} aria-label={t("today.action.milkingLong", { shift: t(`today.shift.${s}`) })}>
-            <Plus className="mr-1 h-3.5 w-3.5" />
+            <Plus />
             {t("today.action.milking", { shift: t(`today.shift.${s}`) })}
           </Link>
         </Button>
@@ -292,7 +294,7 @@ export default function Today() {
     }
     if (section.key === "scale_unsynced") {
       return (
-        <Button asChild size="sm" variant="outline" className="h-8">
+        <Button asChild size="sm" variant="outline">
           <Link to="/settings?tab=dispositivos">{t("today.action.devices")}</Link>
         </Button>
       );
@@ -300,52 +302,54 @@ export default function Today() {
     return null;
   };
 
-  const weekday = new Date().toLocaleDateString(APP_LOCALE, { weekday: "long" });
+  const weekdayRaw = new Date().toLocaleDateString(APP_LOCALE, { weekday: "long" });
+  const weekday = weekdayRaw.charAt(0).toUpperCase() + weekdayRaw.slice(1);
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("today.title")}</h1>
-          <p className="text-sm sm:text-base text-muted-foreground first-letter:uppercase">
+    <Page>
+      <PageHeader
+        title={t("today.title")}
+        description={
+          <>
             {weekday}, {formatDateLong(new Date())}
             {pendingTotal > 0 && <> · {t("today.pendingCount", { count: pendingTotal })}</>}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {perms.seeSettings && (
-            <Button variant="outline" size="sm" className="h-10" onClick={share} disabled={sharing}>
-              <Share2 className="h-4 w-4 sm:mr-2" />
-              <span className="sr-only sm:not-sr-only">{t("today.share")}</span>
-            </Button>
-          )}
-          <ExportExcelButton
-            compact
-            className="h-10"
-            onExport={() =>
-              downloadXlsx("/api/v1/dashboard/today", {
-                query: { date: today, format: "xlsx" },
-                fallbackName: `hoy_${today}.xlsx`,
-              })
-            }
-          />
-          {perms.recordMilk && (
-            <Button asChild className="h-10">
-              <Link to="/milk/collect">
-                <Plus className="mr-1.5 h-4 w-4" />
-                {t("today.registerMilking")}
-              </Link>
-            </Button>
-          )}
-        </div>
-      </div>
+          </>
+        }
+        actions={
+          <>
+            {perms.seeSettings && (
+              <Button variant="outline" onClick={share} disabled={sharing} aria-label={t("today.share")}>
+                <Share2 />
+                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">{t("today.share")}</span>
+              </Button>
+            )}
+            <ExportExcelButton
+              compact
+              size="default"
+              onExport={() =>
+                downloadXlsx("/api/v1/dashboard/today", {
+                  query: { date: today, format: "xlsx" },
+                  fallbackName: `hoy_${today}.xlsx`,
+                })
+              }
+            />
+            {perms.recordMilk && (
+              <Button asChild>
+                <Link to="/milk/collect">
+                  <Plus />
+                  {t("today.registerMilking")}
+                </Link>
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {/* KPIs of the day */}
       <div className={`grid gap-3 sm:gap-4 grid-cols-2 ${perms.seeSettings ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
         {kpisToday.isLoading ? (
           Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="p-4 space-y-3">
+            <Card key={i} className="space-y-3 p-4 sm:p-5">
               <Skeleton className="h-3 w-20" />
               <Skeleton className="h-7 w-16" />
               <Skeleton className="h-3 w-24" />
@@ -401,7 +405,7 @@ export default function Today() {
       {todayQuery.isLoading || !perms.isLoaded ? (
         <div className="grid gap-4 lg:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="p-4 space-y-3">
+            <Card key={i} className="space-y-3 p-4 sm:p-5">
               <Skeleton className="h-5 w-40" />
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
@@ -410,21 +414,21 @@ export default function Today() {
         </div>
       ) : todayQuery.error ? (
         <Card>
-          <CardContent className="py-8 text-center space-y-3">
-            <p className="text-sm text-destructive">{getApiErrorMessage(todayQuery.error, t("today.loadError"))}</p>
-            <Button variant="outline" size="sm" onClick={() => todayQuery.refetch()}>
-              <RefreshCw className="mr-2 h-4 w-4" />
-              {t("today.retry")}
-            </Button>
-          </CardContent>
+          <EmptyState
+            size="sm"
+            icon={AlertTriangle}
+            title={getApiErrorMessage(todayQuery.error, t("today.loadError"))}
+            action={
+              <Button variant="outline" size="sm" onClick={() => todayQuery.refetch()}>
+                <RefreshCw />
+                {t("today.retry")}
+              </Button>
+            }
+          />
         </Card>
       ) : sections.length === 0 ? (
-        <Card className="border-success/30 bg-success/5">
-          <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
-            <CheckCircle2 className="h-12 w-12 text-success" aria-hidden />
-            <h2 className="text-lg font-semibold">{t("today.allClearTitle")}</h2>
-            <p className="text-sm text-muted-foreground">{t("today.allClearText")}</p>
-          </CardContent>
+        <Card>
+          <EmptyState icon={CheckCircle2} title={t("today.allClearTitle")} description={t("today.allClearText")} />
         </Card>
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-2">
@@ -454,6 +458,6 @@ export default function Today() {
           onClose={() => setEventFor(null)}
         />
       )}
-    </div>
+    </Page>
   );
 }

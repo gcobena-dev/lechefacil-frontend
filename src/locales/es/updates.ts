@@ -2,8 +2,12 @@ export default {
   newVersionAvailable: "Nueva versión disponible",
   updateMessage:
     "Versión {{version}} disponible.\n\n{{changelog}}\n\n¿Descargar ahora?",
+  updateAvailableDescription: "Versión {{version}}. {{changelog}}",
+  updateNow: "Descargar ahora",
+  updateLater: "Más tarde",
   downloading: "Descargando actualización...",
   installing: "Instalando actualización...",
+  pleaseWait: "Por favor espera...",
   updateSuccess: "Actualización instalada. La app se reiniciará.",
   updateError: "Error al actualizar. Intenta nuevamente más tarde.",
   checkingUpdates: "Verificando actualizaciones...",

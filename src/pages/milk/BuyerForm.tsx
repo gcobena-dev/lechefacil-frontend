@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field, FieldGrid } from "@/components/ui/field";
+import { Page, PageHeader } from "@/components/ui/page";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createBuyer } from "@/services/buyers";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -48,46 +48,38 @@ export default function BuyerForm() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="sm" onClick={() => navigate("/settings?tab=prices")}>
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <h1 className="text-2xl font-bold">{t('milk.newBuyerLabel')}</h1>
-      </div>
+    <Page width="narrow">
+      <PageHeader title={t('milk.newBuyerLabel')} back="/settings?tab=prices" />
 
-      <Card className="max-w-4xl mx-auto">
+      <Card>
         <CardHeader>
           <CardTitle>{t('milk.buyerInformation')}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">{t('milk.nameRequired')}</Label>
+            <Field label={t('milk.nameRequired')} htmlFor="name">
               <Input id="name" value={formData.name} onChange={(e) => handleInputChange("name", e.target.value)} required />
-            </div>
+            </Field>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="code">{t('milk.code')}</Label>
+            <FieldGrid>
+              <Field label={t('milk.code')} htmlFor="code">
                 <Input id="code" value={formData.code} onChange={(e) => handleInputChange("code", e.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="contact">{t('milk.contactLabel')}</Label>
+              </Field>
+              <Field label={t('milk.contactLabel')} htmlFor="contact">
                 <Input id="contact" value={formData.contact} onChange={(e) => handleInputChange("contact", e.target.value)} />
-              </div>
-            </div>
+              </Field>
+            </FieldGrid>
 
-            <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <Button type="submit" className="flex-1" disabled={isPending}>{t('milk.saveBuyerLabel')}</Button>
-              <Button type="button" variant="outline" className="flex-1 sm:flex-none" onClick={() => navigate("/settings?tab=prices")}>
+            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+              <Button type="button" variant="outline" onClick={() => navigate("/settings?tab=prices")}>
                 {t('milk.cancelLabel')}
               </Button>
+              <Button type="submit" disabled={isPending}>{t('milk.saveBuyerLabel')}</Button>
             </div>
           </form>
         </CardContent>
       </Card>
-    </div>
+    </Page>
   );
 }
 

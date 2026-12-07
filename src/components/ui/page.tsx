@@ -72,7 +72,7 @@ export function PageHeader({ title, description, back, backLabel = "Volver", act
           {description && <p className="mt-1 text-sm text-muted-foreground sm:text-base">{description}</p>}
         </div>
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 [&>*:not([data-size^=icon])]:flex-1 sm:[&>*]:flex-none">{actions}</div>}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -99,7 +100,7 @@ export default function ProtocolFormDialog({ protocol, open, onOpenChange }: Pro
     });
   };
 
-  const err = (k: keyof typeof errors) => tried && errors[k] && <p className="text-xs text-destructive">{errors[k]}</p>;
+  const err = (k: keyof typeof errors) => (tried && errors[k]) || undefined;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -108,16 +109,13 @@ export default function ProtocolFormDialog({ protocol, open, onOpenChange }: Pro
           <DialogTitle>{protocol ? t("protocols.editProtocol") : t("protocols.newProtocol")}</DialogTitle>
         </DialogHeader>
         <form id="protocol-form" onSubmit={submit} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="protocol-name">{t("protocols.name")} *</Label>
-            <Input id="protocol-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("protocols.namePlaceholder")} maxLength={120} />
-            {err("name")}
-          </div>
+          <Field label={t("protocols.name")} htmlFor="protocol-name" required error={err("name")}>
+            <Input id="protocol-name" aria-invalid={!!err("name")} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("protocols.namePlaceholder")} maxLength={120} />
+          </Field>
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label>{t("protocols.eventType")}</Label>
+            <Field label={t("protocols.eventType")} htmlFor="protocol-type">
               <Select value={eventType} onValueChange={(v) => setEventType(v as HealthEventType)}>
-                <SelectTrigger aria-label={t("protocols.eventType")}>
+                <SelectTrigger id="protocol-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -128,22 +126,18 @@ export default function ProtocolFormDialog({ protocol, open, onOpenChange }: Pro
                   ))}
                 </SelectContent>
               </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="protocol-interval">{t("protocols.interval")} *</Label>
-              <Input id="protocol-interval" inputMode="numeric" value={intervalDays} onChange={(e) => setIntervalDays(e.target.value.replace(/\D/g, ""))} placeholder="180" />
-              {err("interval")}
-            </div>
+            </Field>
+            <Field label={t("protocols.interval")} htmlFor="protocol-interval" required error={err("interval")}>
+              <Input id="protocol-interval" aria-invalid={!!err("interval")} inputMode="numeric" value={intervalDays} onChange={(e) => setIntervalDays(e.target.value.replace(/\D/g, ""))} placeholder="180" />
+            </Field>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="protocol-product">{t("protocols.product")}</Label>
+          <Field label={t("protocols.product")} htmlFor="protocol-product">
             <Input id="protocol-product" value={product} onChange={(e) => setProduct(e.target.value)} placeholder={t("protocols.productPlaceholder")} />
-          </div>
+          </Field>
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label>{t("protocols.scope")}</Label>
+            <Field label={t("protocols.scope")} htmlFor="protocol-scope">
               <Select value={scope} onValueChange={(v) => setScope(v as ProtocolScope)}>
-                <SelectTrigger aria-label={t("protocols.scope")}>
+                <SelectTrigger id="protocol-scope">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -152,12 +146,11 @@ export default function ProtocolFormDialog({ protocol, open, onOpenChange }: Pro
                   <SelectItem value="LOT">{t("protocols.scopeLOT")}</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
             {scope === "LOT" && (
-              <div className="space-y-1.5">
-                <Label>{t("protocols.lot")} *</Label>
+              <Field label={t("protocols.lot")} htmlFor="protocol-lot" required error={err("lot")}>
                 <Select value={lotId} onValueChange={setLotId}>
-                  <SelectTrigger aria-label={t("protocols.lot")}>
+                  <SelectTrigger id="protocol-lot" aria-invalid={!!err("lot")}>
                     <SelectValue placeholder={t("protocols.selectLot")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -168,26 +161,21 @@ export default function ProtocolFormDialog({ protocol, open, onOpenChange }: Pro
                     ))}
                   </SelectContent>
                 </Select>
-                {err("lot")}
-              </div>
+              </Field>
             )}
           </div>
-          <div className="space-y-1.5">
-            <Label>{t("protocols.ageRange")}</Label>
+          <Field label={t("protocols.ageRange")} error={err("age")}>
             <div className="grid grid-cols-2 gap-3">
-              <Input inputMode="numeric" aria-label={t("protocols.minAge")} placeholder={t("protocols.minAge")} value={minAge} onChange={(e) => setMinAge(e.target.value.replace(/\D/g, ""))} />
-              <Input inputMode="numeric" aria-label={t("protocols.maxAge")} placeholder={t("protocols.maxAge")} value={maxAge} onChange={(e) => setMaxAge(e.target.value.replace(/\D/g, ""))} />
+              <Input inputMode="numeric" aria-invalid={!!err("age")} aria-label={t("protocols.minAge")} placeholder={t("protocols.minAge")} value={minAge} onChange={(e) => setMinAge(e.target.value.replace(/\D/g, ""))} />
+              <Input inputMode="numeric" aria-invalid={!!err("age")} aria-label={t("protocols.maxAge")} placeholder={t("protocols.maxAge")} value={maxAge} onChange={(e) => setMaxAge(e.target.value.replace(/\D/g, ""))} />
             </div>
-            {err("age")}
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="protocol-withdrawal">{t("protocols.withdrawalDays")}</Label>
+          </Field>
+          <Field label={t("protocols.withdrawalDays")} htmlFor="protocol-withdrawal">
             <Input id="protocol-withdrawal" inputMode="numeric" value={withdrawal} onChange={(e) => setWithdrawal(e.target.value.replace(/\D/g, ""))} placeholder="0" />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="protocol-notes">{t("protocols.notes")}</Label>
+          </Field>
+          <Field label={t("protocols.notes")} htmlFor="protocol-notes">
             <Textarea id="protocol-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
-          </div>
+          </Field>
           {protocol && (
             <div className="flex items-center justify-between">
               <Label htmlFor="protocol-active">{t("protocols.active")}</Label>
@@ -195,7 +183,7 @@ export default function ProtocolFormDialog({ protocol, open, onOpenChange }: Pro
             </div>
           )}
         </form>
-        <DialogFooter className="flex-col-reverse gap-2 sm:flex-row">
+        <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             {t("protocols.cancel")}
           </Button>

@@ -14,13 +14,7 @@ import {
 } from "@/components/ui/chart";
 import { cn } from "@/lib/utils";
 
-const COLORS = [
-  "hsl(var(--chart-1, 220 70% 50%))",
-  "hsl(var(--chart-2, 160 60% 45%))",
-  "hsl(var(--chart-3, 30 80% 55%))",
-  "hsl(var(--chart-4, 280 65% 60%))",
-  "hsl(var(--chart-5, 340 75% 55%))",
-];
+const COLORS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `hsl(var(--chart-${n}))`);
 
 interface ProductionLineChartProps {
   data: Array<{ date: string; [animalKey: string]: number | string }>;

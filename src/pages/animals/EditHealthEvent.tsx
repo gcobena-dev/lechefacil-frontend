@@ -9,10 +9,15 @@ import { getApiErrorMessage } from "@/utils/errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DateInput } from "@/components/ui/date-input";
+import { Field } from "@/components/ui/field";
+import { Page, PageHeader } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { AlertCircle, Trash2 } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
@@ -135,25 +140,26 @@ export default function EditHealthEvent() {
 
   if (animalLoading || recordLoading) {
     return (
-      <div className="container mx-auto py-6">
-        <p>{t("health.loading")}</p>
-      </div>
+      <Page width="narrow" aria-busy="true" aria-label={t("health.loading")}>
+        <Skeleton className="h-9 w-72" />
+        <Skeleton className="h-96 w-full rounded-xl" />
+      </Page>
     );
   }
 
   if (!animal) {
     return (
-      <div className="container mx-auto py-6">
-        <p>{t("health.animalNotFound")}</p>
-      </div>
+      <Page width="narrow">
+        <EmptyState icon={AlertCircle} title={t("health.animalNotFound")} />
+      </Page>
     );
   }
 
   if (!healthRecord) {
     return (
-      <div className="container mx-auto py-6">
-        <p>{t("health.healthRecordNotFound")}</p>
-      </div>
+      <Page width="narrow">
+        <EmptyState icon={AlertCircle} title={t("health.healthRecordNotFound")} />
+      </Page>
     );
   }
 
@@ -178,24 +184,13 @@ export default function EditHealthEvent() {
   };
 
   return (
-    <div className="container mx-auto py-4 px-4 sm:py-6 space-y-4 sm:space-y-6 max-w-4xl">
-      <div className="space-y-3">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate(`/animals/${animalId}?tab=health`)}
-          className="mb-2"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          {t("health.back")}
-        </Button>
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold">{t("health.editHealthEvent")}</h1>
-          <p className="text-sm sm:text-base text-muted-foreground">
-            {t("health.animalColon")} {animal.tag} {animal.name ? `- ${animal.name}` : ""}
-          </p>
-        </div>
-      </div>
+    <Page width="narrow">
+      <PageHeader
+        back={`/animals/${animalId}?tab=health`}
+        backLabel={t("health.back")}
+        title={t("health.editHealthEvent")}
+        description={`${t("health.animalColon")} ${animal.tag} ${animal.name ? `- ${animal.name}` : ""}`}
+      />
 
       <Card>
         <CardHeader>
@@ -203,8 +198,7 @@ export default function EditHealthEvent() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="occurred_at">{t("health.dateAndTime")} *</Label>
+            <Field label={t("health.dateAndTime")} htmlFor="occurred_at" required>
               <Input
                 type="datetime-local"
                 id="occurred_at"
@@ -213,12 +207,11 @@ export default function EditHealthEvent() {
                 onChange={handleChange}
                 required
               />
-            </div>
+            </Field>
 
             {healthRecord.event_type === "VACCINATION" && (
               <>
-                <div className="space-y-2">
-                  <Label htmlFor="vaccine_name">{t("health.vaccineName")} *</Label>
+                <Field label={t("health.vaccineName")} htmlFor="vaccine_name" required>
                   <Input
                     type="text"
                     id="vaccine_name"
@@ -227,7 +220,7 @@ export default function EditHealthEvent() {
                     onChange={handleChange}
                     required
                   />
-                </div>
+                </Field>
 
                 <div className="flex items-center space-x-2">
                   <Checkbox
@@ -243,24 +236,21 @@ export default function EditHealthEvent() {
                 </div>
 
                 {formData.has_next_dose && (
-                  <div className="space-y-2">
-                    <Label htmlFor="next_dose_date">{t("health.nextDoseDate")}</Label>
-                    <Input
-                      type="date"
+                  <Field label={t("health.nextDoseDate")} htmlFor="next_dose_date">
+                    <DateInput
                       id="next_dose_date"
                       name="next_dose_date"
                       value={formData.next_dose_date}
                       onChange={handleChange}
                     />
-                  </div>
+                  </Field>
                 )}
               </>
             )}
 
             {healthRecord.event_type === "TREATMENT" && (
               <>
-                <div className="space-y-2">
-                  <Label htmlFor="medication">{t("health.medicationRequired")} *</Label>
+                <Field label={t("health.medicationRequired")} htmlFor="medication" required>
                   <Input
                     type="text"
                     id="medication"
@@ -269,10 +259,9 @@ export default function EditHealthEvent() {
                     onChange={handleChange}
                     required
                   />
-                </div>
+                </Field>
 
-                <div className="space-y-2">
-                  <Label htmlFor="duration_days">{t("health.treatmentDuration")} *</Label>
+                <Field label={t("health.treatmentDuration")} htmlFor="duration_days" required>
                   <Input
                     type="number"
                     inputMode="numeric"
@@ -283,7 +272,7 @@ export default function EditHealthEvent() {
                     onChange={handleChange}
                     required
                   />
-                </div>
+                </Field>
 
                 <div className="flex items-center space-x-2">
                   <Checkbox
@@ -299,8 +288,7 @@ export default function EditHealthEvent() {
                 </div>
 
                 {formData.has_withdrawal && (
-                  <div className="space-y-2">
-                    <Label htmlFor="withdrawal_days">{t("health.withdrawalDaysAfter")} *</Label>
+                  <Field label={t("health.withdrawalDaysAfter")} htmlFor="withdrawal_days" required>
                     <Input
                       type="number"
                       inputMode="numeric"
@@ -311,13 +299,12 @@ export default function EditHealthEvent() {
                       onChange={handleChange}
                       required={formData.has_withdrawal}
                     />
-                  </div>
+                  </Field>
                 )}
               </>
             )}
 
-            <div className="space-y-2">
-              <Label htmlFor="veterinarian">{t("health.veterinarian")}</Label>
+            <Field label={t("health.veterinarian")} htmlFor="veterinarian">
               <Input
                 type="text"
                 id="veterinarian"
@@ -325,10 +312,9 @@ export default function EditHealthEvent() {
                 value={formData.veterinarian}
                 onChange={handleChange}
               />
-            </div>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="notes">{t("health.notes")}</Label>
+            <Field label={t("health.notes")} htmlFor="notes">
               <Textarea
                 id="notes"
                 name="notes"
@@ -336,10 +322,9 @@ export default function EditHealthEvent() {
                 onChange={handleChange}
                 rows={4}
               />
-            </div>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="cost">{t("health.cost")}</Label>
+            <Field label={t("health.cost")} htmlFor="cost">
               <Input
                 type="text"
                 inputMode="decimal"
@@ -349,31 +334,30 @@ export default function EditHealthEvent() {
                 value={formData.cost}
                 onChange={(e) => setFormData((prev: any) => ({ ...prev, cost: normalizeDecimalInput(e.target.value) }))}
               />
-            </div>
+            </Field>
 
-            <div className="flex flex-col sm:flex-row gap-2 pt-4">
-              <Button type="submit" disabled={updateMutation.isPending} className="w-full sm:w-auto">
-                {updateMutation.isPending ? t("health.saving") : t("health.saveChanges")}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate(`/animals/${animalId}?tab=health`)}
-                className="w-full sm:w-auto"
-              >
-                {t("health.cancel")}
-              </Button>
+            <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row">
               {canDelete && (
                 <Button
                   type="button"
                   variant="destructive"
                   onClick={() => setConfirmDelete(true)}
-                  className="w-full sm:w-auto sm:ml-auto"
+                  className="sm:mr-auto"
                 >
-                  <Trash2 className="h-4 w-4 mr-2" />
+                  <Trash2 />
                   {t("common.delete")}
                 </Button>
               )}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => navigate(`/animals/${animalId}?tab=health`)}
+              >
+                {t("health.cancel")}
+              </Button>
+              <Button type="submit" disabled={updateMutation.isPending}>
+                {updateMutation.isPending ? t("health.saving") : t("health.saveChanges")}
+              </Button>
             </div>
           </form>
         </CardContent>
@@ -386,6 +370,6 @@ export default function EditHealthEvent() {
         description={t("health.deleteDescription")}
         onConfirm={handleDelete}
       />
-    </div>
+    </Page>
   );
 }

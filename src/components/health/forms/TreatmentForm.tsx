@@ -5,6 +5,7 @@ import { createHealthRecord } from "@/services/healthRecords";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -124,8 +125,7 @@ export default function TreatmentForm({ animalId, redirectTo }: TreatmentFormPro
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="occurred_at">{t("health.startDateAndTime")} *</Label>
+          <Field label={t("health.startDateAndTime")} htmlFor="occurred_at" required>
             <Input
               type="datetime-local"
               id="occurred_at"
@@ -134,10 +134,9 @@ export default function TreatmentForm({ animalId, redirectTo }: TreatmentFormPro
               onChange={handleChange}
               required
             />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="medication">{t("health.medicationRequired")} *</Label>
+          <Field label={t("health.medicationRequired")} htmlFor="medication" required>
             <Input
               type="text"
               id="medication"
@@ -147,10 +146,9 @@ export default function TreatmentForm({ animalId, redirectTo }: TreatmentFormPro
               onChange={handleChange}
               required
             />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="duration_days">{t("health.treatmentDuration")} *</Label>
+          <Field label={t("health.treatmentDuration")} htmlFor="duration_days" required>
             <Input
               type="number"
               inputMode="numeric"
@@ -162,7 +160,7 @@ export default function TreatmentForm({ animalId, redirectTo }: TreatmentFormPro
               onChange={handleChange}
               required
             />
-          </div>
+          </Field>
 
           <div className="flex items-center space-x-2">
             <Checkbox
@@ -182,10 +180,7 @@ export default function TreatmentForm({ animalId, redirectTo }: TreatmentFormPro
 
           {formData.has_withdrawal && (
             <>
-              <div className="space-y-2">
-                <Label htmlFor="withdrawal_days">
-                  {t("health.withdrawalDaysAfter")} *
-                </Label>
+              <Field label={t("health.withdrawalDaysAfter")} htmlFor="withdrawal_days" required>
                 <Input
                   type="number"
                   inputMode="numeric"
@@ -197,7 +192,7 @@ export default function TreatmentForm({ animalId, redirectTo }: TreatmentFormPro
                   onChange={handleChange}
                   required={formData.has_withdrawal}
                 />
-              </div>
+              </Field>
 
               {withdrawalUntil && (
                 <Alert>
@@ -215,8 +210,7 @@ export default function TreatmentForm({ animalId, redirectTo }: TreatmentFormPro
             </>
           )}
 
-          <div className="space-y-2">
-            <Label htmlFor="veterinarian">{t("health.veterinarian")}</Label>
+          <Field label={t("health.veterinarian")} htmlFor="veterinarian">
             <Input
               type="text"
               id="veterinarian"
@@ -225,10 +219,9 @@ export default function TreatmentForm({ animalId, redirectTo }: TreatmentFormPro
               value={formData.veterinarian}
               onChange={handleChange}
             />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="notes">{t("health.notes")}</Label>
+          <Field label={t("health.notes")} htmlFor="notes">
             <Textarea
               id="notes"
               name="notes"
@@ -237,10 +230,9 @@ export default function TreatmentForm({ animalId, redirectTo }: TreatmentFormPro
               onChange={handleChange}
               rows={4}
             />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="cost">{t("health.cost")}</Label>
+          <Field label={t("health.cost")} htmlFor="cost">
             <Input
               type="text"
               inputMode="decimal"
@@ -250,19 +242,14 @@ export default function TreatmentForm({ animalId, redirectTo }: TreatmentFormPro
               value={formData.cost}
               onChange={handleChange}
             />
-          </div>
+          </Field>
 
-          <div className="flex flex-col sm:flex-row gap-2 pt-4">
-            <Button type="submit" disabled={createMutation.isPending} className="w-full sm:w-auto">
-              {createMutation.isPending ? t("health.saving") : t("health.saveTreatment")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => navigate(backTo)}
-              className="w-full sm:w-auto"
-            >
+          <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
+            <Button type="button" variant="outline" onClick={() => navigate(backTo)}>
               {t("health.cancel")}
+            </Button>
+            <Button type="submit" disabled={createMutation.isPending}>
+              {createMutation.isPending ? t("health.saving") : t("health.saveTreatment")}
             </Button>
           </div>
         </form>

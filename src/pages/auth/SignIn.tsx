@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthLayout } from "@/components/auth/AuthLayout";
+import { PasswordInput } from "@/components/common/PasswordInput";
+import { Field, FieldGrid } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Eye, EyeOff } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
@@ -21,8 +21,6 @@ export default function SignIn() {
     password: "",
     confirmPassword: "",
   });
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const { mutateAsync: doSignin, isPending } = useMutation({
     mutationFn: (vars: { email: string; password: string; first_name?: string; last_name?: string }) => apiSignin(vars),
@@ -55,19 +53,10 @@ export default function SignIn() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-primary/20 via-background to-secondary/20 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">{t("auth.registerTitle")}</CardTitle>
-          <p className="text-muted-foreground">
-            {t("auth.registerDescription")}
-          </p>
-        </CardHeader>
-        <CardContent>
+    <AuthLayout title={t("auth.registerTitle")} description={t("auth.registerDescription")}>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="firstName">{t("auth.firstName")}</Label>
+            <FieldGrid>
+              <Field label={t("auth.firstName")} htmlFor="firstName">
                 <Input
                   id="firstName"
                   type="text"
@@ -75,9 +64,8 @@ export default function SignIn() {
                   onChange={(e) => handleInputChange("firstName", e.target.value)}
                   placeholder={t("auth.firstNamePlaceholder")}
                 />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="lastName">{t("auth.lastName")}</Label>
+              </Field>
+              <Field label={t("auth.lastName")} htmlFor="lastName">
                 <Input
                   id="lastName"
                   type="text"
@@ -85,93 +73,52 @@ export default function SignIn() {
                   onChange={(e) => handleInputChange("lastName", e.target.value)}
                   placeholder={t("auth.lastNamePlaceholder")}
                 />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">{t("auth.emailLabel")}</Label>
+              </Field>
+            </FieldGrid>
+            <Field label={t("auth.emailLabel")} htmlFor="email">
               <Input
                 id="email"
                 type="email"
+                autoComplete="email"
                 value={formData.email}
                 onChange={(e) => handleInputChange("email", e.target.value)}
                 placeholder={t("auth.emailPlaceholder")}
                 required
               />
-            </div>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">{t("auth.passwordLabel")}</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  value={formData.password}
-                  onChange={(e) => handleInputChange("password", e.target.value)}
-                  placeholder={t("auth.passwordPlaceholder")}
-                  required
-                  className="pr-10"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </Button>
-              </div>
-            </div>
+            <Field label={t("auth.passwordLabel")} htmlFor="password">
+              <PasswordInput
+                id="password"
+                autoComplete="new-password"
+                value={formData.password}
+                onChange={(e) => handleInputChange("password", e.target.value)}
+                placeholder={t("auth.passwordPlaceholder")}
+                required
+              />
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">{t("auth.confirmPasswordLabel")}</Label>
-              <div className="relative">
-                <Input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  value={formData.confirmPassword}
-                  onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
-                  placeholder={t("auth.passwordPlaceholder")}
-                  required
-                  className="pr-10"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                >
-                  {showConfirmPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </Button>
-              </div>
-            </div>
+            <Field label={t("auth.confirmPasswordLabel")} htmlFor="confirmPassword">
+              <PasswordInput
+                id="confirmPassword"
+                autoComplete="new-password"
+                value={formData.confirmPassword}
+                onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
+                placeholder={t("auth.passwordPlaceholder")}
+                required
+              />
+            </Field>
 
             <Button type="submit" className="w-full" disabled={isPending}>
               {t("auth.registerButton")}
             </Button>
 
             <div className="text-center">
-              <Button
-                type="button"
-                variant="link"
-                onClick={() => navigate("/login")}
-                className="text-sm"
-              >
+              <Button type="button" variant="link" size="sm" onClick={() => navigate("/login")}>
                 {t("auth.hasAccount")}
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
-    </div>
+    </AuthLayout>
   );
 }

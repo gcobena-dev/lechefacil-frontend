@@ -117,19 +117,19 @@ export default function BulkAnimalSelection({
       </div>
 
       <div className="relative">
-        <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder={t("common.searchByNameOrTag")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-8 pr-8"
+          className="pl-9 pr-11"
         />
         {search && (
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="absolute right-0 top-0 h-9 w-9"
+            className="absolute right-0 top-1/2 -translate-y-1/2"
             onClick={() => setSearch("")}
             aria-label={t("common.clear")}
           >
@@ -140,13 +140,13 @@ export default function BulkAnimalSelection({
 
       {recordedCount > 0 && (
         <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-          <CheckCircle2 className="h-3.5 w-3.5 text-success shrink-0" />
+          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success-strong" />
           {t("milk.alreadyRecordedHint", { count: recordedCount })}
         </p>
       )}
 
       {/* No inner scroll container: the page provides the only scrollbar. */}
-      <div ref={listRef} className="rounded-md border divide-y divide-border">
+      <div ref={listRef} className="divide-y divide-border rounded-lg border">
         {filtered.map((animal) => {
           const isSelected = selectedAnimals.includes(animal.id);
           const raw = animalQuantities[animal.id] ?? "";
@@ -193,7 +193,7 @@ export default function BulkAnimalSelection({
                 <span className="text-sm truncate">{animal.name}</span>
                 {animal.in_milk_withdrawal && (
                   <span
-                    className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-medium text-warning"
+                    className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-medium text-warning-strong"
                     title={animal.withdrawal_until ? t("milk.inWithdrawalUntil", { date: formatDateOnly(animal.withdrawal_until) }) : t("milk.inWithdrawal")}
                   >
                     <AlertTriangle className="h-3.5 w-3.5" />
@@ -202,7 +202,7 @@ export default function BulkAnimalSelection({
                 )}
                 {done && (
                   <span
-                    className="shrink-0 inline-flex items-center gap-0.5 text-[11px] text-success"
+                    className="shrink-0 inline-flex items-center gap-0.5 text-[11px] text-success-strong"
                     title={t("milk.alreadyRecorded", { quantity: done.quantity, unit: done.unit })}
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
@@ -232,7 +232,7 @@ export default function BulkAnimalSelection({
                   }
                 }}
                 className={`w-20 h-10 px-2 text-right shrink-0 tabular-nums ${
-                  refused ? "border-destructive" : hasValue ? "border-primary/60" : ""
+                  !refused && hasValue ? "border-primary/60" : ""
                 }`}
                 aria-invalid={!!refused}
               />

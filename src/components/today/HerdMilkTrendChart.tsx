@@ -3,6 +3,8 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
+import { BarChart3 } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getMilkReconciliation } from "@/services/milkDeliveries";
 import { getTodayLocalDateString, getTodayPlusDaysLocalDateString } from "@/utils/dateUtils";
@@ -39,16 +41,16 @@ export default function HerdMilkTrendChart() {
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-base sm:text-lg">{t("today.trendTitle")}</CardTitle>
+        <CardTitle>{t("today.trendTitle")}</CardTitle>
         <CardDescription>
           {hasData ? t("today.trendTotal", { liters: formatNumber(total, 0) }) : t("today.trendDescription")}
         </CardDescription>
       </CardHeader>
-      <CardContent className="px-2 sm:px-6">
+      <CardContent>
         {isLoading ? (
           <Skeleton className="h-[200px] w-full" />
         ) : !hasData ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">{t("today.trendEmpty")}</p>
+          <EmptyState size="sm" icon={BarChart3} title={t("today.trendEmpty")} />
         ) : (
           <ChartContainer config={config} className="h-[200px] sm:h-[240px] w-full aspect-auto">
             <BarChart data={rows} margin={{ top: 5, right: 4, left: -8, bottom: 0 }}>

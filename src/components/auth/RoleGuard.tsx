@@ -1,7 +1,8 @@
 import { ReactNode } from 'react';
 import { useUserRole, useIsAdmin } from '@/hooks/useAuth';
-import { AlertTriangle } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ShieldAlert } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useTranslation } from '@/hooks/useTranslation';
 
 interface RoleGuardProps {
@@ -51,20 +52,12 @@ export default function RoleGuard({
 
     // Default forbidden message
     return (
-      <Card className="border-destructive/20">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-destructive">
-            <AlertTriangle className="h-5 w-5" />
-            {t("common.accessDenied")}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">
-            {adminOnly
-              ? t("common.adminRequired")
-              : t("common.insufficientPermissions")}
-          </p>
-        </CardContent>
+      <Card>
+        <EmptyState
+          icon={ShieldAlert}
+          title={t("common.accessDenied")}
+          description={adminOnly ? t("common.adminRequired") : t("common.insufficientPermissions")}
+        />
       </Card>
     );
   }

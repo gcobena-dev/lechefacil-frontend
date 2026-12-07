@@ -24,7 +24,9 @@ import {
   Pencil,
   Plus,
   Search,
+  Users,
 } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Select,
   SelectContent,
@@ -88,11 +90,11 @@ const DEFAULT_SORT_DIR: Record<ReproductiveSort, "asc" | "desc"> = {
   last_event: "desc",
 };
 
-const ALERT_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
-  optimal: "default",
-  warning: "secondary",
+const ALERT_VARIANT: Record<string, "success" | "warning" | "destructive" | "muted"> = {
+  optimal: "success",
+  warning: "warning",
   critical: "destructive",
-  none: "outline",
+  none: "muted",
 };
 
 function formatDate(s: string | null): string {
@@ -251,8 +253,8 @@ export default function ReproductiveAnimalsTable({
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            size="icon"
-            className="h-8 w-8"
+            size="icon-sm"
+            
             onClick={(e) => e.stopPropagation()}
             aria-label={t("reproduction.menuMore")}
           >
@@ -267,7 +269,7 @@ export default function ReproductiveAnimalsTable({
                 setCheckDialogId(row.last_insemination_id);
               }}
             >
-              <ClipboardCheck className="mr-2 h-4 w-4" />
+              <ClipboardCheck className="h-4 w-4" />
               {t("reproduction.menuRecordCheck")}
             </DropdownMenuItem>
           )}
@@ -278,7 +280,7 @@ export default function ReproductiveAnimalsTable({
                 setEditDialogId(row.last_insemination_id);
               }}
             >
-              <Pencil className="mr-2 h-4 w-4" />
+              <Pencil className="h-4 w-4" />
               {t("reproduction.menuEditInsemination")}
             </DropdownMenuItem>
           )}
@@ -289,7 +291,7 @@ export default function ReproductiveAnimalsTable({
                 setResultDialogId(row.last_insemination_id);
               }}
             >
-              <FileCheck2 className="mr-2 h-4 w-4" />
+              <FileCheck2 className="h-4 w-4" />
               {t("reproduction.menuViewResult")}
             </DropdownMenuItem>
           )}
@@ -300,7 +302,7 @@ export default function ReproductiveAnimalsTable({
                 navigate(`/reproduction/inseminations/new?animal_id=${row.animal_id}`);
               }}
             >
-              <Plus className="mr-2 h-4 w-4" />
+              <Plus className="h-4 w-4" />
               {t("reproduction.menuNewInsemination")}
             </DropdownMenuItem>
           )}
@@ -311,7 +313,7 @@ export default function ReproductiveAnimalsTable({
               navigate(`/animals/${row.animal_id}`);
             }}
           >
-            <Eye className="mr-2 h-4 w-4" />
+            <Eye className="h-4 w-4" />
             {t("reproduction.menuViewDetail")}
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -323,14 +325,15 @@ export default function ReproductiveAnimalsTable({
     <Card>
       <CardContent className="p-0">
         {/* Toolbar */}
-        <div className="flex flex-col gap-3 p-4 border-b">
+        <div className="flex flex-col gap-3 border-b p-[var(--card-p)]">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder={t("reproduction.searchPlaceholder")}
+                size="sm"
                 className="pl-8"
               />
             </div>
@@ -354,7 +357,7 @@ export default function ReproductiveAnimalsTable({
               value={sort}
               onValueChange={(v) => onSortChange(v as ReproductiveSort, DEFAULT_SORT_DIR[v as ReproductiveSort])}
             >
-              <SelectTrigger className="h-8 flex-1 text-xs">
+              <SelectTrigger size="sm" className="flex-1">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -368,8 +371,8 @@ export default function ReproductiveAnimalsTable({
             </Select>
             <Button
               variant="outline"
-              size="icon"
-              className="h-8 w-8 shrink-0"
+              size="icon-sm"
+              className="shrink-0"
               onClick={() => onSortChange(sort, sortDir === "asc" ? "desc" : "asc")}
               aria-label={
                 sortDir === "asc"
@@ -416,9 +419,13 @@ export default function ReproductiveAnimalsTable({
                 <TableRow>
                   <TableCell
                     colSpan={showSireColumn ? 8 : 7}
-                    className="text-center py-16 text-muted-foreground"
+                    className="text-center text-muted-foreground"
                   >
-                    {isLoading ? t("reproduction.loading") : t("reproduction.noAnimalsInBucket")}
+                    {isLoading ? (
+                      <p className="py-16">{t("reproduction.loading")}</p>
+                    ) : (
+                      <EmptyState size="sm" icon={Users} title={t("reproduction.noAnimalsInBucket")} />
+                    )}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -434,12 +441,12 @@ export default function ReproductiveAnimalsTable({
                       {renderDaysCell(row)}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={ALERT_VARIANT[row.alert_level] ?? "outline"}>
+                      <Badge variant={ALERT_VARIANT[row.alert_level] ?? "muted"}>
                         {alertLabel(row.alert_level, t)}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{row.situation_label}</Badge>
+                      <Badge variant="outline">{row.situation_label}</Badge>
                     </TableCell>
                     {showSireColumn && (
                       <TableCell className="text-sm">
@@ -466,8 +473,8 @@ export default function ReproductiveAnimalsTable({
                       <div className="flex items-center justify-end gap-1">
                         <Button
                           variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
+                          size="icon-sm"
+                          
                           onClick={(e) => {
                             e.stopPropagation();
                             navigate(`/animals/${row.animal_id}`);
@@ -494,9 +501,11 @@ export default function ReproductiveAnimalsTable({
           }`}
         >
           {items.length === 0 ? (
-            <div className="p-16 text-center text-muted-foreground text-sm">
-              {isLoading ? t("reproduction.loading") : t("reproduction.noAnimalsInBucket")}
-            </div>
+            isLoading ? (
+              <p className="p-16 text-center text-sm text-muted-foreground">{t("reproduction.loading")}</p>
+            ) : (
+              <EmptyState size="sm" icon={Users} title={t("reproduction.noAnimalsInBucket")} />
+            )
           ) : (
             items.map((row) => (
               <div
@@ -517,17 +526,14 @@ export default function ReproductiveAnimalsTable({
                     </p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    <Badge
-                      variant={ALERT_VARIANT[row.alert_level] ?? "outline"}
-                      className="text-[10px] px-1.5"
-                    >
+                    <Badge variant={ALERT_VARIANT[row.alert_level] ?? "muted"}>
                       {alertLabel(row.alert_level, t)}
                     </Badge>
                     {renderRowMenu(row)}
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <Badge variant="secondary" className="shrink-0 text-[10px] px-1.5">
+                  <Badge variant="outline" className="shrink-0">
                     {row.situation_label}
                   </Badge>
                   {row.last_event_type && (

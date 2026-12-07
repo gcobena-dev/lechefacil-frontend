@@ -3,13 +3,19 @@ import { APP_LOCALE } from "@/utils/format";
 import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/ui/date-input";
+import { Field, FieldGrid } from "@/components/ui/field";
+import { Checkbox } from "@/components/ui/checkbox";
+import { StatCard } from "@/components/ui/stat-card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Table, TableBody, TableCell, TableFooter, TableHeader, TableRow } from "@/components/ui/table";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Users, Download, Filter, Activity, CheckCircle, XCircle, CalendarIcon, X, ChevronDown, ChevronUp } from "lucide-react";
+import { Users, Download, Filter, Activity, CheckCircle, XCircle, ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
+import FilterChip from "./FilterChip";
 import { generateAnimalsReport, downloadPDFReport, type ReportRequest, type AnimalsReportData } from "@/services/reports";
 import { getAnimalStatuses, listAnimals, getLabelSuggestions } from "@/services/animals";
 import { getBreeds } from "@/services/breeds";
@@ -292,7 +298,7 @@ export default function AnimalsReport() {
   }, [filters, loadReportData]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Filters Section */}
       <Card>
         <CardHeader>
@@ -303,9 +309,8 @@ export default function AnimalsReport() {
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Quick date range buttons */}
-          <div className="space-y-2">
-            <Label>{t("reports.selectPeriod")}</Label>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+          <Field label={t("reports.selectPeriod")}>
+            <div className="flex flex-wrap gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -347,34 +352,24 @@ export default function AnimalsReport() {
                 {t("reports.thisYear")}
               </Button>
             </div>
-          </div>
+          </Field>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>{t("reports.dateFrom")}</Label>
-              <div className="relative">
-                <Input
-                  type="date"
-                  value={filters.date_from}
-                  onChange={(e) => setFilters(prev => ({ ...prev, date_from: e.target.value }))}
-                  className="cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 pr-10"
-                />
-                <CalendarIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground dark:text-muted-foreground pointer-events-none" />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label>{t("reports.dateTo")}</Label>
-              <div className="relative">
-                <Input
-                  type="date"
-                  value={filters.date_to}
-                  onChange={(e) => setFilters(prev => ({ ...prev, date_to: e.target.value }))}
-                  className="cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 pr-10"
-                />
-                <CalendarIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground dark:text-muted-foreground pointer-events-none" />
-              </div>
-            </div>
-          </div>
+          <FieldGrid>
+            <Field label={t("reports.dateFrom")} htmlFor="animals-from">
+              <DateInput
+                id="animals-from"
+                value={filters.date_from}
+                onChange={(e) => setFilters(prev => ({ ...prev, date_from: e.target.value }))}
+              />
+            </Field>
+            <Field label={t("reports.dateTo")} htmlFor="animals-to">
+              <DateInput
+                id="animals-to"
+                value={filters.date_to}
+                onChange={(e) => setFilters(prev => ({ ...prev, date_to: e.target.value }))}
+              />
+            </Field>
+          </FieldGrid>
 
           {/* Advanced Filters Toggle */}
           <div className="border-t pt-4">
@@ -383,25 +378,24 @@ export default function AnimalsReport() {
               variant="ghost"
               size="sm"
               onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-              className="flex items-center gap-2 w-full justify-between"
+              className="w-full justify-between"
             >
               <span className="flex items-center gap-2">
-                <Filter className="h-4 w-4" />
-                Filtros Avanzados
+                <Filter />
+                {t("reports.advancedFilters")}
                 {((filters.animal_ids?.length || 0) + (filters.labels?.length || 0) + (filters.breed_ids?.length || 0) + (filters.lot_ids?.length || 0) + (filters.status_ids?.length || 0)) > 0 && (
-                  <Badge variant="secondary" className="ml-2">
+                  <Badge variant="secondary">
                     {(filters.animal_ids?.length || 0) + (filters.labels?.length || 0) + (filters.breed_ids?.length || 0) + (filters.lot_ids?.length || 0) + (filters.status_ids?.length || 0)}
                   </Badge>
                 )}
               </span>
-              {showAdvancedFilters ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              {showAdvancedFilters ? <ChevronUp /> : <ChevronDown />}
             </Button>
 
             {showAdvancedFilters && (
-              <div className="mt-4 space-y-4 border rounded-lg p-4 bg-muted/30">
+              <div className="mt-4 space-y-4 rounded-lg border bg-muted/30 p-4">
                 {/* Animals Multi-Select */}
-                <div className="space-y-2">
-                  <Label>{t('reports.selectAnimals')}</Label>
+                <Field label={t("reports.selectAnimals")}>
                   <Select value="" onValueChange={(value) => {
                     if (!filters.animal_ids?.includes(value)) {
                       setFilters(prev => ({ ...prev, animal_ids: [...(prev.animal_ids || []), value] }));
@@ -421,19 +415,15 @@ export default function AnimalsReport() {
                       {filters.animal_ids.map((id) => {
                         const a = animals.find((x: any) => x.id === id);
                         return (
-                          <Badge key={id} variant="outline" className="text-xs gap-1">
-                            {a ? (a.name ? `${a.name} (${a.tag})` : a.tag) : id}
-                            <X className="h-2 w-2 cursor-pointer" onClick={() => setFilters(prev => ({ ...prev, animal_ids: (prev.animal_ids || []).filter(x => x !== id) }))} />
-                          </Badge>
+                          <FilterChip key={id} label={String(a ? (a.name ? `${a.name} (${a.tag})` : a.tag) : id)} onRemove={() => setFilters(prev => ({ ...prev, animal_ids: (prev.animal_ids || []).filter(x => x !== id) }))} />
                         );
                       })}
                     </div>
                   )}
-                </div>
+                </Field>
 
                 {/* Labels Multi-Select */}
-                <div className="space-y-2">
-                  <Label>{t("reports.filterLabels")}</Label>
+                <Field label={t("reports.filterLabels")}>
                   <Select value="" onValueChange={(value) => {
                     if (!filters.labels?.includes(value)) {
                       setFilters(prev => ({ ...prev, labels: [...(prev.labels || []), value] }));
@@ -451,25 +441,16 @@ export default function AnimalsReport() {
                   {!!filters.labels?.length && (
                     <div className="flex flex-wrap gap-2 mt-2">
                       {filters.labels.map((label) => (
-                        <Badge key={label} variant="secondary" className="gap-1">
-                          {label}
-                          <button
-                            onClick={() => setFilters(prev => ({ ...prev, labels: (prev.labels || []).filter(l => l !== label) }))}
-                            className="ml-1 hover:bg-destructive/20 rounded-full"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </Badge>
+                        <FilterChip key={label} label={label} onRemove={() => setFilters(prev => ({ ...prev, labels: (prev.labels || []).filter(l => l !== label) }))} />
                       ))}
                     </div>
                   )}
-                </div>
+                </Field>
 
                 {/* Breeds, Lots, Status in a grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FieldGrid cols={3}>
                   {/* Breeds */}
-                  <div className="space-y-2">
-                    <Label>{t("reports.filterBreeds")}</Label>
+                  <Field label={t("reports.filterBreeds")}>
                     <Select value="" onValueChange={(value) => {
                       if (!filters.breed_ids?.includes(value)) {
                         setFilters(prev => ({ ...prev, breed_ids: [...(prev.breed_ids || []), value] }));
@@ -489,19 +470,15 @@ export default function AnimalsReport() {
                         {filters.breed_ids.map((id) => {
                           const b = breeds.find((x: any) => x.id === id);
                           return (
-                            <Badge key={id} variant="outline" className="text-xs gap-1">
-                              {b?.name || id}
-                              <X className="h-2 w-2 cursor-pointer" onClick={() => setFilters(prev => ({ ...prev, breed_ids: (prev.breed_ids || []).filter(x => x !== id) }))} />
-                            </Badge>
+                            <FilterChip key={id} label={String(b?.name || id)} onRemove={() => setFilters(prev => ({ ...prev, breed_ids: (prev.breed_ids || []).filter(x => x !== id) }))} />
                           );
                         })}
                       </div>
                     )}
-                  </div>
+                  </Field>
 
                   {/* Lots */}
-                  <div className="space-y-2">
-                    <Label>{t("reports.filterLots")}</Label>
+                  <Field label={t("reports.filterLots")}>
                     <Select value="" onValueChange={(value) => {
                       if (!filters.lot_ids?.includes(value)) {
                         setFilters(prev => ({ ...prev, lot_ids: [...(prev.lot_ids || []), value] }));
@@ -521,19 +498,15 @@ export default function AnimalsReport() {
                         {filters.lot_ids.map((id) => {
                           const l = lots.find((x: any) => x.id === id);
                           return (
-                            <Badge key={id} variant="outline" className="text-xs gap-1">
-                              {l?.name || id}
-                              <X className="h-2 w-2 cursor-pointer" onClick={() => setFilters(prev => ({ ...prev, lot_ids: (prev.lot_ids || []).filter(x => x !== id) }))} />
-                            </Badge>
+                            <FilterChip key={id} label={String(l?.name || id)} onRemove={() => setFilters(prev => ({ ...prev, lot_ids: (prev.lot_ids || []).filter(x => x !== id) }))} />
                           );
                         })}
                       </div>
                     )}
-                  </div>
+                  </Field>
 
                   {/* Status */}
-                  <div className="space-y-2">
-                    <Label>{t("reports.filterStatuses")}</Label>
+                  <Field label={t("reports.filterStatuses")}>
                     <Select value="" onValueChange={(value) => {
                       if (!filters.status_ids?.includes(value)) {
                         setFilters(prev => ({ ...prev, status_ids: [...(prev.status_ids || []), value] }));
@@ -553,33 +526,28 @@ export default function AnimalsReport() {
                         {filters.status_ids.map((id) => {
                           const s = animalStatuses.find((x: any) => x.id === id);
                           return (
-                            <Badge key={id} variant="outline" className="text-xs gap-1">
-                              {s?.name || id}
-                              <X className="h-2 w-2 cursor-pointer" onClick={() => setFilters(prev => ({ ...prev, status_ids: (prev.status_ids || []).filter(x => x !== id) }))} />
-                            </Badge>
+                            <FilterChip key={id} label={String(s?.name || id)} onRemove={() => setFilters(prev => ({ ...prev, status_ids: (prev.status_ids || []).filter(x => x !== id) }))} />
                           );
                         })}
                       </div>
                     )}
-                  </div>
-                </div>
+                  </Field>
+                </FieldGrid>
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
+              <Checkbox
                 id="include_inactive"
                 checked={filters.include_inactive}
-                onChange={(e) => setFilters(prev => ({ ...prev, include_inactive: e.target.checked }))}
-                className="rounded border-input"
+                onCheckedChange={(checked) => setFilters(prev => ({ ...prev, include_inactive: checked === true }))}
               />
               <Label htmlFor="include_inactive">{t("reports.includeInactiveAnimals")}</Label>
             </div>
-            <Button onClick={downloadPDF} variant="outline" className="flex items-center gap-2">
-              <Download className="h-4 w-4" />
+            <Button onClick={downloadPDF} variant="outline">
+              <Download />
               {t("reports.downloadPDF")}
             </Button>
           </div>
@@ -596,82 +564,47 @@ export default function AnimalsReport() {
 
         <TabsContent value="summary" className="space-y-4">
           {reportData?.summary && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card>
-                <CardContent className="pt-6">
-                  <div className="flex items-center gap-2">
-                    <Users className="h-5 w-5 text-info" />
-                    <div>
-                      <p className="text-sm text-muted-foreground">{t("reports.totalAnimals")}</p>
-                      <p className="text-2xl font-bold">{reportData.summary.total_animals}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="pt-6">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="h-5 w-5 text-success" />
-                    <div>
-                      <p className="text-sm text-muted-foreground">{t("reports.activeAnimals")}</p>
-                      <p className="text-2xl font-bold">{reportData.summary.active_animals}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="pt-6">
-                  <div className="flex items-center gap-2">
-                    <XCircle className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                      <p className="text-sm text-muted-foreground">{t("reports.inactiveAnimals")}</p>
-                      <p className="text-2xl font-bold">{reportData.summary.inactive_animals}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+              <StatCard icon={Users} label={t("reports.totalAnimals")} value={reportData.summary.total_animals} />
+              <StatCard icon={CheckCircle} label={t("reports.activeAnimals")} value={reportData.summary.active_animals} />
+              <StatCard icon={XCircle} label={t("reports.inactiveAnimals")} value={reportData.summary.inactive_animals} />
             </div>
           )}
         </TabsContent>
 
         <TabsContent value="charts" className="space-y-4">
           {!reportData && (
-            <div className="text-center py-8">
-              <p className="text-muted-foreground">{isLoading ? t("common.loading") : t("reports.noDataAvailable")}</p>
-            </div>
+            <EmptyState size="sm" icon={Activity} title={isLoading ? t("common.loading") : t("reports.noDataAvailable")} />
           )}
 
           {reportData && getFilteredAnimals().length > 0 && (
             <div className="space-y-6">
               {/* Status Distribution Pie Chart */}
               <Card>
-                <CardHeader className="px-3 py-3 sm:px-6 sm:py-4">
-                  <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
                     <Activity className="h-5 w-5" />
                     {t("reports.animalStatusDistribution")}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="px-1 pb-3 sm:px-6 sm:pb-6">
+                <CardContent>
                   <ResponsiveContainer width="100%" height={250}>
                     <PieChart>
                       <Pie
                         data={[
-                          { name: t("common.active"), value: reportData.summary?.active_animals || 0, color: '#22c55e' },
-                          { name: t("common.inactive"), value: reportData.summary?.inactive_animals || 0, color: '#6b7280' }
+                          { name: t("common.active"), value: reportData.summary?.active_animals || 0, color: 'hsl(var(--chart-6))' },
+                          { name: t("common.inactive"), value: reportData.summary?.inactive_animals || 0, color: 'hsl(var(--muted-foreground))' }
                         ]}
                         cx="50%"
                         cy="50%"
                         labelLine={false}
                         label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                         outerRadius={80}
-                        fill="#8884d8"
                         dataKey="value"
                       >
                         {[
-                          { name: t("common.active"), value: reportData.summary?.active_animals || 0, color: '#22c55e' },
-                          { name: t("common.inactive"), value: reportData.summary?.inactive_animals || 0, color: '#6b7280' }
+                          { name: t("common.active"), value: reportData.summary?.active_animals || 0, color: 'hsl(var(--chart-6))' },
+                          { name: t("common.inactive"), value: reportData.summary?.inactive_animals || 0, color: 'hsl(var(--muted-foreground))' }
                         ].map((entry, index) => (
                           <Cell key={`cell-${index}`} fill={entry.color} />
                         ))}
@@ -685,13 +618,13 @@ export default function AnimalsReport() {
 
               {/* Top Performers Bar Chart */}
               <Card>
-                <CardHeader className="px-3 py-3 sm:px-6 sm:py-4">
-                  <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
                     <Users className="h-5 w-5" />
                     Top 10 - {t("reports.topPerformers")}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="px-1 pb-3 sm:px-6 sm:pb-6">
+                <CardContent>
                   <div className="w-full h-[280px] sm:h-[400px]">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
@@ -719,9 +652,9 @@ export default function AnimalsReport() {
                         />
                         <YAxis tick={{ fontSize: 11 }} width={40} />
                         <Tooltip
-                          contentStyle={{ backgroundColor: '#fff', color: '#1f2937', border: '1px solid #e5e7eb' }}
-                          labelStyle={{ color: '#1f2937', fontWeight: 'bold' }}
-                          itemStyle={{ color: '#374151' }}
+                          contentStyle={{ backgroundColor: 'hsl(var(--popover))', color: 'hsl(var(--popover-foreground))', border: '1px solid hsl(var(--border))', borderRadius: 8 }}
+                          labelStyle={{ color: 'hsl(var(--popover-foreground))', fontWeight: 'bold' }}
+                          itemStyle={{ color: 'hsl(var(--muted-foreground))' }}
                           labelFormatter={(label: string, payload: any[]) => {
                             const item = payload?.[0]?.payload;
                             return item?.fullName ? `${item.fullName} (${label})` : label;
@@ -732,7 +665,7 @@ export default function AnimalsReport() {
                           ]}
                         />
                         <Legend />
-                        <Bar dataKey="totalLiters" fill="#3b82f6" name={t("reports.totalLiters")} />
+                        <Bar dataKey="totalLiters" fill="hsl(var(--chart-1))" name={t("reports.totalLiters")} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -742,13 +675,13 @@ export default function AnimalsReport() {
               {/* Production Average Bar Chart */}
               {getFilteredAnimals().filter(animal => animal.records_count > 0).length > 0 && (
                 <Card>
-                  <CardHeader className="px-3 py-3 sm:px-6 sm:py-4">
-                    <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
                       <Activity className="h-5 w-5" />
                       Top 10 - {t("reports.averageProduction")}
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="px-1 pb-3 sm:px-6 sm:pb-6">
+                  <CardContent>
                     <div className="w-full h-[280px] sm:h-[400px]">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart
@@ -776,9 +709,9 @@ export default function AnimalsReport() {
                           />
                           <YAxis tick={{ fontSize: 11 }} width={40} />
                           <Tooltip
-                            contentStyle={{ backgroundColor: '#fff', color: '#1f2937', border: '1px solid #e5e7eb' }}
-                            labelStyle={{ color: '#1f2937', fontWeight: 'bold' }}
-                            itemStyle={{ color: '#374151' }}
+                            contentStyle={{ backgroundColor: 'hsl(var(--popover))', color: 'hsl(var(--popover-foreground))', border: '1px solid hsl(var(--border))', borderRadius: 8 }}
+                            labelStyle={{ color: 'hsl(var(--popover-foreground))', fontWeight: 'bold' }}
+                            itemStyle={{ color: 'hsl(var(--muted-foreground))' }}
                             labelFormatter={(label: string, payload: any[]) => {
                               const item = payload?.[0]?.payload;
                               return item?.fullName ? `${item.fullName} (${label})` : label;
@@ -789,7 +722,7 @@ export default function AnimalsReport() {
                             ]}
                           />
                           <Legend />
-                          <Bar dataKey="avgProduction" fill="#10b981" name={t("reports.avgPerRecord")} />
+                          <Bar dataKey="avgProduction" fill="hsl(var(--chart-3))" name={t("reports.avgPerRecord")} />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
@@ -801,11 +734,7 @@ export default function AnimalsReport() {
 
           {reportData && (!reportData.animals || getFilteredAnimals().length === 0) && (
             <Card>
-              <CardContent className="py-8">
-                <p className="text-muted-foreground text-center">
-                  {t("reports.noAnimalsDataForCharts")}
-                </p>
-              </CardContent>
+              <EmptyState size="sm" icon={Activity} title={t("reports.noAnimalsDataForCharts")} />
             </Card>
           )}
         </TabsContent>
@@ -818,11 +747,10 @@ export default function AnimalsReport() {
               </CardHeader>
               <CardContent>
                 {/* Desktop Table */}
-                <div className="hidden md:block">
-                  <div className="overflow-x-auto">
-                    <table className="w-full border-collapse border border-border">
-                      <thead>
-                        <tr className="bg-muted/50">
+                <div className="hidden overflow-hidden rounded-lg border md:block">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
                           <SortableHeader
                             label={t("common.name")}
                             sortKey="name"
@@ -871,54 +799,47 @@ export default function AnimalsReport() {
                             onSort={handleAnimalSort}
                             align="right"
                           />
-                        </tr>
-                      </thead>
-                      <tbody>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {sortedAnimals.map((animal) => (
-                            <tr key={animal.tag} className="hover:bg-muted/30">
-                              <td className="border border-border p-2 font-medium">{animal.name}</td>
-                              <td className="border border-border p-2 text-muted-foreground">{animal.tag}</td>
-                              <td className="border border-border p-2 text-center">
-                                {getStatusBadge(animal.status)}
-                              </td>
-                              <td className="border border-border p-2 text-right font-medium">
-                                {animal.total_liters.toLocaleString(APP_LOCALE)}L
-                              </td>
-                              <td className="border border-border p-2 text-right">
-                                {animal.records_count}
-                              </td>
-                              <td className="border border-border p-2 text-right">
-                                {animal.avg_per_record.toFixed(1)}L
-                              </td>
-                            </tr>
-                          ))}
-                      </tbody>
-                      <tfoot>
-                        <tr className="bg-muted/70 border-t-2 border-primary font-semibold">
-                          <td className="border border-border p-2 font-bold">{t("reports.total")}</td>
-                          <td className="border border-border p-2 text-muted-foreground">
+                          <TableRow key={animal.tag}>
+                            <TableCell className="font-medium">{animal.name}</TableCell>
+                            <TableCell className="text-muted-foreground">{animal.tag}</TableCell>
+                            <TableCell className="text-center">{getStatusBadge(animal.status)}</TableCell>
+                            <TableCell className="text-right font-medium tabular-nums">
+                              {animal.total_liters.toLocaleString(APP_LOCALE)}L
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums">{animal.records_count}</TableCell>
+                            <TableCell className="text-right tabular-nums">{animal.avg_per_record.toFixed(1)}L</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                      <TableFooter>
+                        <TableRow className="font-semibold">
+                          <TableCell className="font-bold">{t("reports.total")}</TableCell>
+                          <TableCell className="text-muted-foreground">
                             {calculateAnimalsTotals().totalAnimals} {t("animals.animalsFound")}
-                          </td>
-                          <td className="border border-border p-2 text-center">-</td>
-                          <td className="border border-border p-2 text-right font-bold text-info">
+                          </TableCell>
+                          <TableCell className="text-center">-</TableCell>
+                          <TableCell className="text-right font-bold tabular-nums text-info-strong">
                             {calculateAnimalsTotals().totalLiters.toLocaleString(APP_LOCALE)}L
-                          </td>
-                          <td className="border border-border p-2 text-right font-bold text-success">
+                          </TableCell>
+                          <TableCell className="text-right font-bold tabular-nums text-success-strong">
                             {calculateAnimalsTotals().totalRecords.toLocaleString(APP_LOCALE)}
-                          </td>
-                          <td className="border border-border p-2 text-right font-bold text-chart-7">
+                          </TableCell>
+                          <TableCell className="text-right font-bold tabular-nums">
                             {calculateAnimalsTotals().avgPerRecord.toFixed(1)}L
-                          </td>
-                        </tr>
-                      </tfoot>
-                    </table>
-                  </div>
+                          </TableCell>
+                        </TableRow>
+                      </TableFooter>
+                    </Table>
                 </div>
 
                 {/* Mobile Cards */}
                 <div className="md:hidden space-y-3">
                   {/* Mobile Totals Card (moved to top) */}
-                  <div className="border-2 border-primary rounded-lg p-4 bg-muted/50">
+                  <div className="rounded-lg border border-primary/40 bg-muted/50 p-4">
                     <div className="flex justify-between items-center mb-3">
                       <div className="font-bold text-lg">{t("reports.total")}</div>
                       <div className="text-sm text-muted-foreground">
@@ -929,20 +850,20 @@ export default function AnimalsReport() {
                       <div className="space-y-2">
                         <div>
                           <span className="text-muted-foreground text-xs">{t("reports.totalLiters")}: </span>
-                          <span className="font-bold text-info">
+                          <span className="font-bold text-info-strong">
                             {calculateAnimalsTotals().totalLiters.toLocaleString(APP_LOCALE)}L
                           </span>
                         </div>
                         <div>
                           <span className="text-muted-foreground text-xs">{t("reports.recordsCount")}: </span>
-                          <span className="font-bold text-success">
+                          <span className="font-bold text-success-strong">
                             {calculateAnimalsTotals().totalRecords.toLocaleString(APP_LOCALE)}
                           </span>
                         </div>
                       </div>
                       <div className="text-right">
                         <div className="text-xs text-muted-foreground">{t("reports.avgPerRecord")}</div>
-                        <div className="font-bold text-lg text-chart-7">
+                        <div className="font-bold text-lg">
                           {calculateAnimalsTotals().avgPerRecord.toFixed(1)}L
                         </div>
                       </div>
@@ -950,7 +871,7 @@ export default function AnimalsReport() {
                   </div>
 
                   {sortedAnimals.map((animal) => (
-                      <div key={animal.tag} className="border border-border rounded-lg p-3 bg-card">
+                      <div key={animal.tag} className="rounded-lg border bg-card p-3">
                         <div className="flex justify-between items-start mb-3">
                           <div>
                             <div className="font-medium">{animal.name}</div>
@@ -964,7 +885,7 @@ export default function AnimalsReport() {
                           <div className="space-y-2">
                             <div>
                               <span className="text-muted-foreground text-xs">{t("reports.totalLiters")}: </span>
-                              <span className="font-medium text-info">
+                              <span className="font-medium text-info-strong">
                                 {animal.total_liters.toLocaleString(APP_LOCALE)}L
                               </span>
                             </div>
@@ -977,7 +898,7 @@ export default function AnimalsReport() {
                           </div>
                           <div className="text-right">
                             <div className="text-xs text-muted-foreground">{t("reports.avgPerRecord")}</div>
-                            <div className="font-medium text-success">
+                            <div className="font-medium text-success-strong">
                               {animal.avg_per_record.toFixed(1)}L
                             </div>
                           </div>

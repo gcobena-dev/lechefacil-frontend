@@ -7,6 +7,8 @@ export default {
   emailLabel: "Correo electrónico",
   emailPlaceholder: "admin@finca.com",
   passwordLabel: "Contraseña",
+  showPassword: "Mostrar contraseña",
+  hidePassword: "Ocultar contraseña",
   passwordPlaceholder: "••••••••",
   loginInstructions: "Ingresa tu correo y contraseña",
   noAccount: "¿No tienes cuenta? Crear una",

@@ -1,7 +1,8 @@
 import { formatCurrency as formatMoney } from "@/utils/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Truck, ChevronLeft, ChevronRight, ArrowUpDown, Pencil, CloudOff, AlertTriangle } from "lucide-react";
+import { Clock, Truck, Milk, ChevronLeft, ChevronRight, ArrowUpDown, Pencil, CloudOff, AlertTriangle } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -264,7 +265,7 @@ export default function MilkCollectionSidebar({
                     </div>
                     {discardedLiters > 0 && (
                       <>
-                        <div className="flex justify-between text-warning">
+                        <div className="flex justify-between text-warning-strong">
                           <span className="text-sm inline-flex items-center gap-1">
                             <AlertTriangle className="h-3.5 w-3.5" />
                             {t("milk.discardedLiters")}
@@ -303,9 +304,10 @@ export default function MilkCollectionSidebar({
                 placeholder={t('animals.searchPlaceholder') ?? 'Buscar animal/código'}
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-                className="h-9 w-full md:flex-1"
+                size="sm"
+                className="w-full"
               />
-              <div className="mt-2 md:mt-0 flex items-center gap-2 md:ml-auto">
+              <div className="flex items-center gap-2">
                 <span className="text-sm text-muted-foreground whitespace-nowrap">{t('milk.sortBy')}</span>
                 <Select
                   value={productionsOrder?.order_by || 'recent'}
@@ -318,7 +320,7 @@ export default function MilkCollectionSidebar({
                     setPage(0);
                   }}
                 >
-                  <SelectTrigger className="h-9 w-full md:w-[220px] lg:w-[260px]">
+                  <SelectTrigger size="sm" className="min-w-0 flex-1">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -335,7 +337,7 @@ export default function MilkCollectionSidebar({
               <div className="flex items-center gap-2">
                 <span className="text-sm">{t('milk.perPage')}</span>
                 <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(parseInt(v, 10)); setPage(0); }}>
-                  <SelectTrigger className="w-[84px]">
+                  <SelectTrigger size="sm" className="w-[84px]">
                     <SelectValue placeholder="10" />
                   </SelectTrigger>
                   <SelectContent>
@@ -347,10 +349,10 @@ export default function MilkCollectionSidebar({
                 </Select>
               </div>
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="icon" className="h-8 w-8" aria-label={t("common.previous")} onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
+                <Button variant="outline" size="icon-sm"  aria-label={t("common.previous")} onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
-                <Button variant="outline" size="icon" className="h-8 w-8" aria-label={t("common.next")} onClick={() => setPage((p) => ((p + 1) * pageSize < total ? p + 1 : p))} disabled={(page + 1) * pageSize >= total}>
+                <Button variant="outline" size="icon-sm"  aria-label={t("common.next")} onClick={() => setPage((p) => ((p + 1) * pageSize < total ? p + 1 : p))} disabled={(page + 1) * pageSize >= total}>
                   <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
@@ -413,8 +415,8 @@ export default function MilkCollectionSidebar({
                           <ShiftBadge shift={shift} />
                           {p.in_withdrawal && (
                             <Badge
-                              variant="outline"
-                              className="shrink-0 gap-1 border-warning/30 bg-warning/15 text-warning"
+                              variant="warning"
+                              className="shrink-0"
                               title={t("milk.discardedHint")}
                             >
                               <AlertTriangle className="h-3 w-3" />
@@ -424,7 +426,7 @@ export default function MilkCollectionSidebar({
                           {p.__pending && (
                             <Badge
                               variant={p.__pendingStatus === 'pending' ? 'outline' : 'destructive'}
-                              className="shrink-0 gap-1"
+                              className="shrink-0"
                             >
                               <CloudOff className="h-3 w-3" />
                               {t('offline.pendingBadge')}
@@ -433,8 +435,8 @@ export default function MilkCollectionSidebar({
                           {canEditMilk && p.id && p.version !== undefined && (
                             <Button
                               variant="ghost"
-                              size="icon"
-                              className="h-9 w-9"
+                              size="icon-sm"
+                              
                               aria-label={t("common.edit")}
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -476,7 +478,7 @@ export default function MilkCollectionSidebar({
                 </div>
               </>
             ) : (
-              <p className="text-xs text-muted-foreground">{t('common.noRecordsForDate')}</p>
+              <EmptyState size="sm" icon={Milk} title={t('common.noRecordsForDate')} />
             )}
           </CardContent>
         </Card>
@@ -500,8 +502,8 @@ export default function MilkCollectionSidebar({
                       {canEditMilk && (
                         <Button
                           variant="ghost"
-                          size="icon"
-                          className="h-9 w-9"
+                          size="icon-sm"
+                          
                           aria-label={t("common.edit")}
                           onClick={() => {
                             setEditingDeliveryBuyerName(delivery.buyer);
@@ -535,7 +537,7 @@ export default function MilkCollectionSidebar({
                         <p
                           className={`text-xs ${
                             (delivery.qualityAdjustment ?? 0) > 0
-                              ? "text-success"
+                              ? "text-success-strong"
                               : (delivery.qualityAdjustment ?? 0) < 0
                                 ? "text-destructive"
                                 : "text-muted-foreground"
@@ -560,10 +562,7 @@ export default function MilkCollectionSidebar({
                 </div>
               ))}
               {recentDeliveries.length === 0 && (
-                <div className="text-center text-muted-foreground py-8">
-                  <Truck className="mx-auto h-12 w-12 mb-4 opacity-50" />
-                  <p className="text-xs">{t("common.noDeliveriesForDate")}</p>
-                </div>
+                <EmptyState size="sm" icon={Truck} title={t("common.noDeliveriesForDate")} />
               )}
             </div>
           </CardContent>

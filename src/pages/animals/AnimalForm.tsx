@@ -5,13 +5,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DateInput } from "@/components/ui/date-input";
+import { Field, FieldGrid } from "@/components/ui/field";
+import { Page, PageHeader } from "@/components/ui/page";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, X, Sparkles, Check, Info, FileText, GitBranch } from "lucide-react";
+import { X, Sparkles, Check, Info, FileText, GitBranch } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createAnimal, getAnimal, updateAnimal, getAnimalStatuses, uploadMultiplePhotos, listAnimalPhotos, deleteAnimalPhoto, updateAnimalPhoto, getNextTag, listAnimals, getLabelSuggestions } from "@/services/animals";
 import { getAnimalCertificate, createCertificate, updateCertificate } from "@/services/animalCertificates";
@@ -22,6 +25,8 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { AnimalPhotoUpload, PhotoFile } from "@/components/animals/AnimalPhotoUpload";
 import { TagInput } from "@/components/ui/tag-input";
 import { invalidateAnimalQueries } from "@/lib/queryInvalidation";
+import { floatingItem } from "@/components/ui/control";
+import { cn } from "@/lib/utils";
 
 interface AnimalFormData {
   tag: string;
@@ -453,81 +458,73 @@ export default function AnimalForm() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="sm" onClick={() => navigate("/animals")}>
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <h1 className="text-2xl font-bold">
-          {isEditing ? t('animals.editAnimal') : t('animals.newAnimal')}
-        </h1>
-      </div>
+    <Page width="narrow">
+      <PageHeader
+        back="/animals"
+        backLabel={t('common.back')}
+        title={isEditing ? t('animals.editAnimal') : t('animals.newAnimal')}
+      />
 
-      <Card className="max-w-4xl mx-auto">
+      <Card>
         <CardHeader>
           <CardTitle>{t('animals.animalInformation')}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <Tabs defaultValue="basic" className="w-full">
-              <TabsList className="w-full">
-                <TabsTrigger value="basic" className="flex items-center gap-1.5">
-                  <Info className="h-4 w-4" />
+              <TabsList>
+                <TabsTrigger value="basic">
+                  <Info />
                   <span>{t('animals.basicInfo')}</span>
                 </TabsTrigger>
-                <TabsTrigger value="genealogy" className="flex items-center gap-1.5">
-                  <GitBranch className="h-4 w-4" />
+                <TabsTrigger value="genealogy">
+                  <GitBranch />
                   <span>{t('animals.genealogy')}</span>
                 </TabsTrigger>
-                <TabsTrigger value="certificate" className="flex items-center gap-1.5">
-                  <FileText className="h-4 w-4" />
+                <TabsTrigger value="certificate">
+                  <FileText />
                   <span>{t('animals.certificate')}</span>
                 </TabsTrigger>
               </TabsList>
 
               <TabsContent value="basic" className="space-y-4 mt-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="tag">{t('animals.tagNumber')} *</Label>
+            <FieldGrid>
+              <Field label={t('animals.tagNumber')} htmlFor="tag" required>
+                <div className="flex gap-2">
+                  <Input
+                    id="tag"
+                    value={formData.tag}
+                    onChange={(e) => handleInputChange("tag", e.target.value)}
+                    placeholder={t('animals.tagExample')}
+                    required
+                    disabled={isEditing}
+                  />
                   {!isEditing && (
                     <Button
                       type="button"
                       variant="outline"
-                      size="sm"
                       onClick={handleGenerateTag}
                       disabled={generatingTag}
-                      className="h-7 text-xs"
-                    >
-                      <Sparkles className="h-3 w-3 mr-1" />
+                      className="shrink-0">
+                      <Sparkles />
                       {generatingTag ? t('animals.generatingTag') : t('animals.generateTag')}
                     </Button>
                   )}
                 </div>
-                <Input
-                  id="tag"
-                  value={formData.tag}
-                  onChange={(e) => handleInputChange("tag", e.target.value)}
-                  placeholder={t('animals.tagExample')}
-                  required
-                  disabled={isEditing}
-                />
-              </div>
+              </Field>
               
-              <div className="space-y-2">
-                <Label htmlFor="name">{t('common.name')}</Label>
+              <Field label={t('common.name')} htmlFor="name">
                 <Input
                   id="name"
                   value={formData.name}
                   onChange={(e) => handleInputChange("name", e.target.value)}
                   placeholder={t('animals.animalName')}
                 />
-              </div>
-            </div>
+              </Field>
+            </FieldGrid>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="breed">{t('animals.breed')}</Label>
+            <FieldGrid>
+              <Field label={t('animals.breed')} htmlFor="breed">
                 <Select
                   value={formData.breedId}
                   onValueChange={(value: any) => setFormData(prev => ({ ...prev, breedId: value === '__none__' ? '' : value }))}
@@ -536,28 +533,17 @@ export default function AnimalForm() {
                     <SelectValue placeholder={formData.breed || t('animals.breedExample')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectPrimitive.Item value="__none__" className="relative flex w-full cursor-default select-none items-start gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm">
-                      <SelectPrimitive.ItemText>{t("animals.noBreed")}</SelectPrimitive.ItemText>
-                    </SelectPrimitive.Item>
+                    <SelectItem value="__none__">{t("animals.noBreed")}</SelectItem>
                     {breeds.map((b: any) => (
-                      <SelectPrimitive.Item key={b.id} value={b.id} className="relative flex w-full cursor-default select-none items-start gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm outline-hidden data-disabled:pointer-events-none data-disabled:opacity-50 focus:bg-accent focus:text-accent-foreground">
-                        <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-                          <SelectPrimitive.ItemIndicator>
-                            <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3-3a1 1 0 111.414-1.414L8.5 11.086l6.543-6.543a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-                          </SelectPrimitive.ItemIndicator>
-                        </span>
-                        <SelectPrimitive.ItemText>{b.name}</SelectPrimitive.ItemText>
-                      </SelectPrimitive.Item>
+                      <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <Label htmlFor="birthDate">{t('animals.birthDate')}</Label>
-                <Input
+              <Field label={t('animals.birthDate')} htmlFor="birthDate">
+                <DateInput
                   id="birthDate"
-                  type="date"
                   value={formData.birthDate}
                   onChange={(e) => handleInputChange("birthDate", e.target.value)}
                   onClick={(e) => {
@@ -572,14 +558,12 @@ export default function AnimalForm() {
                       }
                     }
                   }}
-                  className="cursor-pointer"
                 />
-              </div>
-            </div>
+              </Field>
+            </FieldGrid>
 
             {isGirolando && (
-              <div className="space-y-2">
-                <Label htmlFor="breedVariant">{t("animals.breedVariant")}</Label>
+              <Field label={t("animals.breedVariant")} htmlFor="breedVariant">
                 <Select
                   value={formData.breedVariant || "__none__"}
                   onValueChange={(value: any) => setFormData(prev => ({ ...prev, breedVariant: value === '__none__' ? '' : value }))}
@@ -588,22 +572,17 @@ export default function AnimalForm() {
                     <SelectValue placeholder={t("animals.selectVariant")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectPrimitive.Item value="__none__" className="relative flex w-full cursor-default select-none items-start gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm">
-                      <SelectPrimitive.ItemText>{t("animals.noVariant")}</SelectPrimitive.ItemText>
-                    </SelectPrimitive.Item>
+                    <SelectItem value="__none__">{t("animals.noVariant")}</SelectItem>
                     {['F1', '3/4', '5/8'].map(v => (
-                      <SelectPrimitive.Item key={v} value={v} className="relative flex w-full cursor-default select-none items-start gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm outline-hidden data-disabled:pointer-events-none data-disabled:opacity-50 focus:bg-accent focus:text-accent-foreground">
-                        <SelectPrimitive.ItemText>{v}</SelectPrimitive.ItemText>
-                      </SelectPrimitive.Item>
+                      <SelectItem key={v} value={v}>{v}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="lot">{t('animals.lot')}</Label>
+            <FieldGrid>
+              <Field label={t('animals.lot')} htmlFor="lot">
                 <Select
                   value={formData.lotId}
                   onValueChange={(value: any) => setFormData(prev => ({ ...prev, lotId: value === '__none__' ? '' : value }))}
@@ -612,30 +591,24 @@ export default function AnimalForm() {
                     <SelectValue placeholder={formData.lot || t('animals.lotExample')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectPrimitive.Item value="__none__" className="relative flex w-full cursor-default select-none items-start gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm">
-                      <SelectPrimitive.ItemText>{t("animals.noLot")}</SelectPrimitive.ItemText>
-                    </SelectPrimitive.Item>
+                    <SelectItem value="__none__">{t("animals.noLot")}</SelectItem>
                     {lots.map((l: any) => (
-                      <SelectPrimitive.Item key={l.id} value={l.id} className="relative flex w-full cursor-default select-none items-start gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm outline-hidden data-disabled:pointer-events-none data-disabled:opacity-50 focus:bg-accent focus:text-accent-foreground">
-                        <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-                          <SelectPrimitive.ItemIndicator>
-                            <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3-3a1 1 0 111.414-1.414L8.5 11.086l6.543-6.543a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-                          </SelectPrimitive.ItemIndicator>
-                        </span>
-                        <SelectPrimitive.ItemText>{l.name}</SelectPrimitive.ItemText>
-                      </SelectPrimitive.Item>
+                      <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <Label htmlFor="status">{t('animals.status')} *</Label>
+              <Field
+                label={t('animals.status')}
+                htmlFor="status"
+                required
+                error={triedSubmit && !formData.statusId ? t('animals.statusRequiredDesc') : undefined}
+              >
                 <Select value={formData.statusId} onValueChange={(value: any) => handleInputChange("statusId", value)}>
                   <SelectTrigger
                     id="status"
                     aria-invalid={triedSubmit && !formData.statusId}
-                    className={triedSubmit && !formData.statusId ? "border-destructive" : undefined}
                   >
                     <SelectValue placeholder={t('animals.status')} />
                   </SelectTrigger>
@@ -644,11 +617,11 @@ export default function AnimalForm() {
                       <SelectPrimitive.Item
                         key={status.id}
                         value={status.id}
-                        className="relative flex w-full cursor-default select-none items-start gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm outline-hidden data-disabled:pointer-events-none data-disabled:opacity-50 focus:bg-accent focus:text-accent-foreground"
+                        className={cn(floatingItem, "items-start pl-8")}
                       >
-                        <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+                        <span className="absolute left-2 top-2.5 flex h-3.5 w-3.5 items-center justify-center">
                           <SelectPrimitive.ItemIndicator>
-                            <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3-3a1 1 0 111.414-1.414L8.5 11.086l6.543-6.543a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
+                            <Check />
                           </SelectPrimitive.ItemIndicator>
                         </span>
                         <div className="flex flex-col">
@@ -663,14 +636,10 @@ export default function AnimalForm() {
                     ))}
                   </SelectContent>
                 </Select>
-                {triedSubmit && !formData.statusId && (
-                  <p className="text-xs text-destructive">{t('animals.statusRequiredDesc')}</p>
-                )}
-              </div>
-            </div>
+              </Field>
+            </FieldGrid>
 
-              <div className="space-y-2">
-                <Label htmlFor="labels">{t('animals.labels')}</Label>
+              <Field label={t('animals.labels')} htmlFor="labels">
                 <TagInput
                   value={formData.labels}
                   onChange={(labels) => setFormData(prev => ({ ...prev, labels }))}
@@ -678,9 +647,9 @@ export default function AnimalForm() {
                   onSearch={handleLabelSearch}
                 placeholder={t('common.addLabels')}
                 />
-              </div>
+              </Field>
 
-            <div className="p-4 border border-info/20 bg-info/10 rounded-lg">
+            <div className="rounded-lg border border-info/20 bg-info/10 p-4">
               <div className="flex items-start gap-3">
                 <Info className="h-5 w-5 text-info mt-0.5" />
                 <div>
@@ -700,8 +669,7 @@ export default function AnimalForm() {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="notes">{t('animals.notes')}</Label>
+            <Field label={t('animals.notes')} htmlFor="notes">
               <Textarea
                 id="notes"
                 value={formData.notes}
@@ -709,10 +677,9 @@ export default function AnimalForm() {
                 placeholder={t('animals.additionalNotes')}
                 rows={3}
               />
-            </div>
+            </Field>
 
-            <div className="space-y-2">
-              <Label>{t('animals.animalPhotos')}</Label>
+            <Field label={t('animals.animalPhotos')}>
               {isEditing && existingPhotos.length > 0 && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-4">
                   {existingPhotos.map((photo, index) => (
@@ -755,13 +722,12 @@ export default function AnimalForm() {
                 onPhotosChange={setPhotos}
                 maxPhotos={6 - existingPhotos.length}
               />
-            </div>
+            </Field>
               </TabsContent>
 
               <TabsContent value="genealogy" className="space-y-4 mt-4">
                 <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label>{t('animals.gender')}</Label>
+                  <Field label={t('animals.gender')}>
                     <RadioGroup
                       value={formData.sex}
                       onValueChange={(value) => handleInputChange("sex", value)}
@@ -775,43 +741,24 @@ export default function AnimalForm() {
                         <Label htmlFor="male" className="font-normal cursor-pointer">{t('animals.male')}</Label>
                       </div>
                     </RadioGroup>
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="dam">{t('animals.dam')}</Label>
+                  <Field label={t('animals.dam')} htmlFor="dam">
                     <Select value={formData.damId || "none"} onValueChange={(value) => handleInputChange("damId", value === "none" ? "" : value)}>
                       <SelectTrigger>
                         <SelectValue placeholder={t('animals.selectDam')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectPrimitive.Item value="none" className="relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-hidden focus:bg-accent focus:text-accent-foreground">
-                          <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-                            <SelectPrimitive.ItemIndicator>
-                              <Check className="h-4 w-4" />
-                            </SelectPrimitive.ItemIndicator>
-                          </span>
-                          <SelectPrimitive.ItemText>{t('common.none')}</SelectPrimitive.ItemText>
-                        </SelectPrimitive.Item>
+                        <SelectItem value="none">{t('common.none')}</SelectItem>
                         {femaleAnimals.map((animal: any) => (
-                          <SelectPrimitive.Item
-                            key={animal.id}
-                            value={animal.id}
-                            className="relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-hidden focus:bg-accent focus:text-accent-foreground"
-                          >
-                            <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-                              <SelectPrimitive.ItemIndicator>
-                                <Check className="h-4 w-4" />
-                              </SelectPrimitive.ItemIndicator>
-                            </span>
-                            <SelectPrimitive.ItemText>{animal.tag} - {animal.name || t('common.none')}</SelectPrimitive.ItemText>
-                          </SelectPrimitive.Item>
+                          <SelectItem key={animal.id}
+                            value={animal.id}>{animal.tag} - {animal.name || t('common.none')}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2">
-                    <Label>{t('animals.sire')}</Label>
+                  <Field label={t('animals.sire')}>
                     <RadioGroup
                       value={formData.sireType}
                       onValueChange={(value: any) => handleInputChange("sireType", value)}
@@ -829,44 +776,25 @@ export default function AnimalForm() {
                         <Label htmlFor="sire-external" className="font-normal cursor-pointer">{t('animals.sireExternal')}</Label>
                       </div>
                     </RadioGroup>
-                  </div>
+                  </Field>
 
                   {formData.sireType === "internal" ? (
-                    <div className="space-y-2">
-                      <Label htmlFor="sire">{t('animals.selectSire')}</Label>
+                    <Field label={t('animals.selectSire')} htmlFor="sire">
                       <Select value={formData.sireId || "none"} onValueChange={(value) => handleInputChange("sireId", value === "none" ? "" : value)}>
                         <SelectTrigger>
                           <SelectValue placeholder={t('animals.selectSire')} />
                         </SelectTrigger>
                         <SelectContent>
-                        <SelectPrimitive.Item value="none" className="relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-hidden focus:bg-accent focus:text-accent-foreground">
-                          <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-                            <SelectPrimitive.ItemIndicator>
-                              <Check className="h-4 w-4" />
-                            </SelectPrimitive.ItemIndicator>
-                          </span>
-                          <SelectPrimitive.ItemText>{t('common.none')}</SelectPrimitive.ItemText>
-                        </SelectPrimitive.Item>
+                        <SelectItem value="none">{t('common.none')}</SelectItem>
                           {maleAnimals.map((animal: any) => (
-                            <SelectPrimitive.Item
-                              key={animal.id}
-                              value={animal.id}
-                              className="relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-hidden focus:bg-accent focus:text-accent-foreground"
-                            >
-                              <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-                                <SelectPrimitive.ItemIndicator>
-                                  <Check className="h-4 w-4" />
-                                </SelectPrimitive.ItemIndicator>
-                              </span>
-                              <SelectPrimitive.ItemText>{animal.tag} - {animal.name || t('animals.noName')}</SelectPrimitive.ItemText>
-                        </SelectPrimitive.Item>
+                            <SelectItem key={animal.id}
+                              value={animal.id}>{animal.tag} - {animal.name || t('animals.noName')}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
-                    </div>
+                    </Field>
                   ) : formData.sireType === "catalog" ? (
-                    <div className="space-y-2">
-                      <Label htmlFor="sireCatalog">{t('animals.selectSireFromCatalog')}</Label>
+                    <Field label={t('animals.selectSireFromCatalog')} htmlFor="sireCatalog">
                       <Select
                         value={formData.sireCatalogId || "none"}
                         onValueChange={(value) => handleInputChange("sireCatalogId", value === "none" ? "" : value)}
@@ -883,159 +811,145 @@ export default function AnimalForm() {
                           ))}
                         </SelectContent>
                       </Select>
-                    </div>
+                    </Field>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="externalSireCode">{t('animals.sireCode')}</Label>
+                    <FieldGrid>
+                      <Field label={t('animals.sireCode')} htmlFor="externalSireCode">
                         <Input
                           id="externalSireCode"
                           value={formData.externalSireCode}
                           onChange={(e) => handleInputChange("externalSireCode", e.target.value)}
                           placeholder={t('animals.sireCodeExample')}
                         />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="externalSireRegistry">{t('animals.registry')}</Label>
+                      </Field>
+                      <Field label={t('animals.registry')} htmlFor="externalSireRegistry">
                         <Input
                           id="externalSireRegistry"
                           value={formData.externalSireRegistry}
                           onChange={(e) => handleInputChange("externalSireRegistry", e.target.value)}
                           placeholder={t('animals.registryExample')}
                         />
-                      </div>
-                    </div>
+                      </Field>
+                    </FieldGrid>
                   )}
                 </div>
               </TabsContent>
 
               <TabsContent value="certificate" className="space-y-4 mt-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="certificateName">{t('animals.certificateName')}</Label>
+                <FieldGrid>
+                  <Field label={t('animals.certificateName')} htmlFor="certificateName">
                     <Input
                       id="certificateName"
                       value={formData.certificateName}
                       onChange={(e) => handleInputChange("certificateName", e.target.value)}
                       placeholder={t('animals.certificateNameExample')}
                     />
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="associationCode">{t('animals.associationCode')}</Label>
+                  <Field label={t('animals.associationCode')} htmlFor="associationCode">
                     <Input                      
                       id="associationCode"
                       value={formData.associationCode}
                       onChange={(e) => handleInputChange("associationCode", e.target.value)}
                       placeholder={t('animals.associationCodeExample')}
                     />
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="registryNumber">{t('animals.registryNumber')}</Label>
+                  <Field label={t('animals.registryNumber')} htmlFor="registryNumber">
                     <Input
                       id="registryNumber"
                       value={formData.registryNumber}
                       onChange={(e) => handleInputChange("registryNumber", e.target.value)}
                       placeholder={t('animals.registryNumberExample')}
                     />
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="bolusId">{t('animals.bolusId')}</Label>
+                  <Field label={t('animals.bolusId')} htmlFor="bolusId">
                     <Input
                       id="bolusId"
                       value={formData.bolusId}
                       onChange={(e) => handleInputChange("bolusId", e.target.value)}
                       placeholder={t('animals.bolusIdExample')}
                     />
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="tattooLeft">{t('animals.tattooLeft')}</Label>
+                  <Field label={t('animals.tattooLeft')} htmlFor="tattooLeft">
                     <Input
                       id="tattooLeft"
                       value={formData.tattooLeft}
                       onChange={(e) => handleInputChange("tattooLeft", e.target.value)}
                       placeholder={t('animals.tattooExample')}
                     />
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="tattooRight">{t('animals.tattooRight')}</Label>
+                  <Field label={t('animals.tattooRight')} htmlFor="tattooRight">
                     <Input
                       id="tattooRight"
                       value={formData.tattooRight}
                       onChange={(e) => handleInputChange("tattooRight", e.target.value)}
                       placeholder={t('animals.tattooExample')}
                     />
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="issueDate">{t('animals.issueDate')}</Label>
-                    <Input
+                  <Field label={t('animals.issueDate')} htmlFor="issueDate">
+                    <DateInput
                       id="issueDate"
-                      type="date"
                       value={formData.issueDate}
                       onChange={(e) => handleInputChange("issueDate", e.target.value)}
                     />
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="breeder">{t('animals.breeder')}</Label>
+                  <Field label={t('animals.breeder')} htmlFor="breeder">
                     <Input
                       id="breeder"
                       value={formData.breeder}
                       onChange={(e) => handleInputChange("breeder", e.target.value)}
                       placeholder={t('animals.breederNamePlaceholder')}
                     />
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="owner">{t('animals.owner')}</Label>
+                  <Field label={t('animals.owner')} htmlFor="owner">
                     <Input
                       id="owner"
                       value={formData.owner}
                       onChange={(e) => handleInputChange("owner", e.target.value)}
                       placeholder={t('animals.ownerNamePlaceholder')}
                     />
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="farm">{t('animals.farm')}</Label>
+                  <Field label={t('animals.farm')} htmlFor="farm">
                     <Input
                       id="farm"
                       value={formData.farm}
                       onChange={(e) => handleInputChange("farm", e.target.value)}
                       placeholder={t('animals.farmNamePlaceholder')}
                     />
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="notes">{t('animals.certificateNotes')}</Label>
+                  <Field label={t('animals.certificateNotes')} htmlFor="certNotes" className="sm:col-span-2">
                     <Textarea
                       id="certNotes"
                       value={formData.certNotes}
-                      onChange={(e) => handleInputChange("notes", e.target.value)}
+                      onChange={(e) => handleInputChange("certNotes", e.target.value)}
                       placeholder={t('animals.certificateNotesPlaceholder')}
                       rows={3}
                     />
-                  </div>
-                </div>
+                  </Field>
+                </FieldGrid>
               </TabsContent>
             </Tabs>
 
-            <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <Button type="submit" className="flex-1" disabled={creating || updating || uploadingPhotos || (isEditing && loadingAnimal)}>
-                {uploadingPhotos ? t('animals.uploadingPhotos') : isEditing ? (updating ? t('animals.updating') : t('animals.updateAnimal')) : (creating ? t('animals.creating') : t('animals.createAnimal'))}
-              </Button>
-              <Button type="button" variant="outline" className="flex-1 sm:flex-none" onClick={() => navigate("/animals")}>
+            <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
+              <Button type="button" variant="outline" onClick={() => navigate("/animals")}>
                 {t('common.cancel')}
+              </Button>
+              <Button type="submit" disabled={creating || updating || uploadingPhotos || (isEditing && loadingAnimal)}>
+                {uploadingPhotos ? t('animals.uploadingPhotos') : isEditing ? (updating ? t('animals.updating') : t('animals.updateAnimal')) : (creating ? t('animals.creating') : t('animals.createAnimal'))}
               </Button>
             </div>
           </form>
         </CardContent>
       </Card>
-    </div>
+    </Page>
   );
 }

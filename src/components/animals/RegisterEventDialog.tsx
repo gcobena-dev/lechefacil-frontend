@@ -592,8 +592,7 @@ export default function RegisterEventDialog({
                           className={cn(
                             "w-full pl-3 text-left font-normal",
                             !field.value && "text-muted-foreground"
-                          )}
-                        >
+                          )}>
                           {field.value ? (
                             new Date(field.value).toLocaleString(APP_LOCALE, {
                               dateStyle: "medium",

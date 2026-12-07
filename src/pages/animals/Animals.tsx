@@ -5,6 +5,8 @@ import { FloatingActionButton } from "@/components/ui/floating-action-button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Page, PageHeader, FilterBar } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
 import WithdrawalBadge from "@/components/animals/WithdrawalBadge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -20,6 +22,7 @@ import {
   Search,
   Edit,
   Milk,
+  Beef,
   ChevronLeft,
   ChevronRight,
   ArrowUp,
@@ -153,15 +156,17 @@ export default function Animals() {
       <ChevronDown className="ml-1 h-3.5 w-3.5" />
     );
     return (
-      <button
+      <Button
         type="button"
-        className={`inline-flex items-center hover:text-foreground ${isActive ? 'text-foreground font-semibold' : 'text-muted-foreground'}`}
+        variant="ghost"
+        size="sm"
+        className={`-ml-3 gap-0 ${isActive ? 'text-foreground font-semibold' : 'text-muted-foreground'}`}
         onClick={() => onSort(key)}
         title={`${t('animals.sortBy')} ${label}`}
       >
         <span>{label}</span>
         {icon}
-      </button>
+      </Button>
     );
   };
 
@@ -185,10 +190,10 @@ export default function Animals() {
   const getStatusBadge = (statusOrCode: string, label?: string, desc?: string) => {
     const statusKey = getStatusKeyFromCode(statusOrCode) || statusOrCode.toLowerCase();
     const variants = {
-      active: 'default',
-      sold: 'secondary',
+      active: 'success',
+      sold: 'muted',
       dead: 'destructive',
-      culled: 'outline'
+      culled: 'muted'
     } as const;
 
     const labels = {
@@ -267,28 +272,26 @@ export default function Animals() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">{t('animals.title')}</h1>
-          <p className="text-muted-foreground">
-            {t('animals.subtitle')}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <ExportExcelButton
-            className="h-10"
-            disabled={!filtersReady}
-            onExport={() => exportAnimalsXlsx(filterParams)}
-          />
-        <Button asChild className="flex items-center gap-2">
-          <Link to="/animals/new">
-            <Plus className="h-4 w-4" />
-            {t('animals.newAnimal')}
-          </Link>
-        </Button>
-        </div>
-      </div>
+    <Page width="wide">
+      <PageHeader
+        title={t('animals.title')}
+        description={t('animals.subtitle')}
+        actions={
+          <>
+            <ExportExcelButton
+              size="default"
+              disabled={!filtersReady}
+              onExport={() => exportAnimalsXlsx(filterParams)}
+            />
+            <Button asChild>
+              <Link to="/animals/new">
+                <Plus />
+                {t('animals.newAnimal')}
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       {/* Summary Cards: each one filters the list by its statuses */}
       {/* Phones: one compact strip that scrolls sideways instead of four
@@ -330,36 +333,25 @@ export default function Animals() {
         })}
       </div>
 
-      {/* Filters */}
-      <Card>
-        <CardContent className="pt-6 space-y-4">
+      {/* Search, sort and filters */}
+      <div className="space-y-3">
+        <FilterBar>
           <div className="relative">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+              size="sm"
               placeholder={t('animals.searchPlaceholder')}
               value={searchTerm}
               onChange={(e) => { setSearchTerm(e.target.value); setPage(0); }}
-              className="pl-10"
+              className="pl-8"
             />
           </div>
-          <AnimalsFilters
-            filters={filters}
-            onChange={(next) => { setFilters(next); setPage(0); }}
-          />
-        </CardContent>
-      </Card>
-
-      {/* Results count + sort toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">{total}</span> {t('animals.animalsFound')}
-        </p>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">{t('animals.sortBy')}</span>
-          <Select value={sortBy} onValueChange={(v) => { setSortBy(v); setPage(0); }}>
-            <SelectTrigger className="h-9 w-[150px]">
-              <SelectValue />
-            </SelectTrigger>
+          <div className="flex items-center gap-2">
+            <span className="shrink-0 text-sm text-muted-foreground">{t('animals.sortBy')}</span>
+            <Select value={sortBy} onValueChange={(v) => { setSortBy(v); setPage(0); }}>
+              <SelectTrigger size="sm" className="sm:w-44">
+                <SelectValue />
+              </SelectTrigger>
             <SelectContent>
               <SelectItem value="tag">{t('animals.sortTag')}</SelectItem>
               <SelectItem value="name">{t('animals.sortName')}</SelectItem>
@@ -368,19 +360,27 @@ export default function Animals() {
               <SelectItem value="lot">{t('animals.sortLot')}</SelectItem>
               <SelectItem value="classification">{t('animals.sortClassification')}</SelectItem>
               <SelectItem value="days_in_milk">{t('animals.sortDim')}</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-9 w-9 shrink-0"
-            onClick={() => { setSortDir((d) => (d === 'asc' ? 'desc' : 'asc')); setPage(0); }}
-            title={t('animals.sortToggleDirection')}
-            aria-label={sortDir === 'asc' ? t('animals.sortAscending') : t('animals.sortDescending')}
-          >
-            {sortDir === 'asc' ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
-          </Button>
-        </div>
+              </SelectContent>
+            </Select>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-9 shrink-0 px-0"
+              onClick={() => { setSortDir((d) => (d === 'asc' ? 'desc' : 'asc')); setPage(0); }}
+              title={t('animals.sortToggleDirection')}
+              aria-label={sortDir === 'asc' ? t('animals.sortAscending') : t('animals.sortDescending')}
+            >
+              {sortDir === 'asc' ? <ArrowUp /> : <ArrowDown />}
+            </Button>
+          </div>
+        </FilterBar>
+        <AnimalsFilters
+          filters={filters}
+          onChange={(next) => { setFilters(next); setPage(0); }}
+        />
+        <p className="text-sm text-muted-foreground md:hidden">
+          <span className="font-medium text-foreground">{total}</span> {t('animals.animalsFound')}
+        </p>
       </div>
 
       {/* Animals Table - Desktop */}
@@ -401,7 +401,7 @@ export default function Animals() {
               <div className="flex items-center gap-2">
                 <span className="text-sm text-muted-foreground">{t('animals.perPage')}</span>
                 <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(parseInt(v, 10)); setPage(0); }}>
-                  <SelectTrigger className="w-[100px]">
+                  <SelectTrigger size="sm" className="w-24">
                     <SelectValue placeholder="10" />
                   </SelectTrigger>
                   <SelectContent>
@@ -481,9 +481,9 @@ export default function Animals() {
                   </TableRow>
                 ))}
                 {items.length === 0 && !isPending && (
-                  <TableRow>
-                    <TableCell colSpan={10} className="text-center py-8 text-muted-foreground">
-                      {t('animals.noAnimalsFound')}
+                  <TableRow className="hover:bg-transparent">
+                    <TableCell colSpan={10}>
+                      <EmptyState size="sm" icon={Beef} title={t('animals.noAnimalsFound')} />
                     </TableCell>
                   </TableRow>
                 )}
@@ -506,7 +506,7 @@ export default function Animals() {
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-muted-foreground">{t('animals.perPage')}</span>
                   <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(parseInt(v, 10)); setPage(0); }}>
-                    <SelectTrigger className="w-[100px]">
+                    <SelectTrigger size="sm" className="w-24">
                       <SelectValue placeholder="10" />
                     </SelectTrigger>
                     <SelectContent>
@@ -559,8 +559,7 @@ export default function Animals() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  asChild
-                >
+                  asChild>
                   <Link to={`/animals/${animal.id}/edit`}>
                     <Edit className="h-4 w-4" />
                   </Link>
@@ -578,14 +577,14 @@ export default function Animals() {
         ))}
 
         {items.length === 0 && !isPending && (
-          <div className="text-center py-8">
-            <p className="text-muted-foreground">{t('animals.noAnimalsFound')}</p>
-          </div>
+          <Card>
+            <EmptyState size="sm" icon={Beef} title={t('animals.noAnimalsFound')} />
+          </Card>
         )}
       </div>
 
       {/* Mobile FAB */}
       <FloatingActionButton to="/animals/new" ariaLabel={t('animals.newAnimal')} />
-    </div>
+    </Page>
   );
 }

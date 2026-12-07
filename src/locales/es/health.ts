@@ -237,6 +237,8 @@ export default {
   detail: "Detalle",
   withdrawalUntilShort: "Retiro hasta {{date}}",
   editRecordAria: "Editar registro de salud",
+  showDetails: "Ver detalles",
+  hideDetails: "Ocultar detalles",
   noEventsForFilters: "No hay eventos con estos filtros",
   loadError: "No se pudo cargar el historial de salud",
   stepAnimal: "1. Animal",

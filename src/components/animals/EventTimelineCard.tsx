@@ -147,12 +147,9 @@ export default function EventTimelineCard({ event, onVoid }: EventTimelineCardPr
 
   return (
     <Card
-      className={cn(
-        "hover:shadow-md transition-shadow",
-        voided && "border-dashed bg-muted/40"
-      )}
+      className={cn(voided && "border-dashed bg-muted/40")}
     >
-      <CardHeader className="pb-3">
+      <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <div className={cn("p-2 rounded-full bg-primary/10 shrink-0", voided && "opacity-50")}>
@@ -160,7 +157,7 @@ export default function EventTimelineCard({ event, onVoid }: EventTimelineCardPr
             </div>
             <div className="min-w-0">
               <CardTitle
-                className={cn("text-lg", voided && "line-through text-muted-foreground")}
+                className={cn(voided && "line-through text-muted-foreground")}
               >
                 {t(getEventTypeLabel(event.type))}
               </CardTitle>
@@ -173,7 +170,7 @@ export default function EventTimelineCard({ event, onVoid }: EventTimelineCardPr
             {voided ? (
               <Badge variant="destructive">{t("animals.voidEvent.voided")}</Badge>
             ) : (
-              <Badge className={getEventTypeColor(event.type)} variant="secondary">
+              <Badge variant="outline" className={getEventTypeColor(event.type)}>
                 {t(getEventTypeLabel(event.type))}
               </Badge>
             )}
@@ -184,7 +181,7 @@ export default function EventTimelineCard({ event, onVoid }: EventTimelineCardPr
                 className="text-destructive hover:text-destructive"
                 onClick={() => onVoid(event)}
               >
-                <Ban className="h-4 w-4 mr-1" />
+                <Ban />
                 {t("animals.voidEvent.action")}
               </Button>
             )}
@@ -193,7 +190,7 @@ export default function EventTimelineCard({ event, onVoid }: EventTimelineCardPr
       </CardHeader>
 
       {(event.data || voided) && (
-        <CardContent className="pt-0">
+        <CardContent>
           <div className={cn(voided && "line-through text-muted-foreground")}>
             <EventDetails event={event} />
             {event.data?.notes && (

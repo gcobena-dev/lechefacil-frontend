@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { PasswordInput } from "@/components/common/PasswordInput";
+import { AuthLayout } from "@/components/auth/AuthLayout";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useMutation } from "@tanstack/react-query";
@@ -51,34 +51,24 @@ export default function ResetPassword() {
 
   return (
     <>
-      <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-primary-light via-background to-secondary p-4">
-        <Card className="w-full max-w-md shadow-strong">
-          <CardHeader className="text-center space-y-2">
-            <CardTitle className="text-2xl">{t("auth.resetPasswordTitle")}</CardTitle>
-            <CardDescription>{t("auth.resetPasswordDescription")}</CardDescription>
-          </CardHeader>
-          <CardContent>
+      <AuthLayout title={t("auth.resetPasswordTitle")} description={t("auth.resetPasswordDescription")}>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="password">{t("auth.newPasswordLabel")}</Label>
-                <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="confirm">{t("auth.confirmNewPasswordLabel")}</Label>
-                <Input id="confirm" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
-              </div>
+              <Field label={t("auth.newPasswordLabel")} htmlFor="password">
+                <PasswordInput id="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              </Field>
+              <Field label={t("auth.confirmNewPasswordLabel")} htmlFor="confirm">
+                <PasswordInput id="confirm" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+              </Field>
               <Button type="submit" className="w-full" disabled={isPending}>
                 {isPending ? t("auth.saving") : t("auth.resetPasswordButton")}
               </Button>
               <Button type="button" variant="ghost" className="w-full" onClick={() => navigate("/login")}>{t("auth.backToLogin")}</Button>
             </form>
-          </CardContent>
-        </Card>
-      </div>
+      </AuthLayout>
 
       {/* Success Dialog */}
       <Dialog open={successDialog} onOpenChange={setSuccessDialog}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <div className="flex justify-center mb-4">
               <CheckCircle2 className="h-12 w-12 text-success" />
@@ -89,7 +79,7 @@ export default function ResetPassword() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button onClick={handleSuccessClose} className="w-full">
+            <Button onClick={handleSuccessClose}>
               {t("auth.goToLogin")}
             </Button>
           </DialogFooter>
@@ -98,7 +88,7 @@ export default function ResetPassword() {
 
       {/* Error Dialog */}
       <Dialog open={errorDialog.open} onOpenChange={(open) => setErrorDialog({ ...errorDialog, open })}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <div className="flex justify-center mb-4">
               <AlertCircle className="h-12 w-12 text-destructive" />
@@ -109,7 +99,7 @@ export default function ResetPassword() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button onClick={() => setErrorDialog({ open: false, message: "" })} variant="outline" className="w-full">
+            <Button onClick={() => setErrorDialog({ open: false, message: "" })} variant="outline">
               {t("common.close")}
             </Button>
           </DialogFooter>

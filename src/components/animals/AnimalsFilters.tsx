@@ -194,12 +194,11 @@ export default function AnimalsFilters({ filters, onChange }: Props) {
           <Button
             variant="outline"
             size="sm"
-            className={`h-9 gap-1.5 ${
+            className={`gap-1.5 ${
               selected.length
                 ? "border-primary/60 text-foreground"
                 : "text-muted-foreground"
-            }`}
-          >
+            }`}>
             <span>{labelFor(key)}</span>
             {selected.length > 0 && (
               <span className="rounded bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
@@ -223,7 +222,7 @@ export default function AnimalsFilters({ filters, onChange }: Props) {
                       {opt.group}
                     </p>
                   )}
-                  <label className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted">
+                  <label className="flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground">
                     <Checkbox
                       checked={selected.includes(opt.value)}
                       onCheckedChange={() => toggle(opt.value)}
@@ -235,24 +234,28 @@ export default function AnimalsFilters({ filters, onChange }: Props) {
             </div>
           )}
           {key === "status" && statuses.length > 0 && (
-            <button
+            <Button
               type="button"
-              className="mt-1 w-full rounded px-2 py-1.5 text-left text-xs text-muted-foreground hover:bg-muted"
+              variant="ghost"
+              size="sm"
+              className="mt-1 w-full justify-start px-2 text-xs font-normal text-muted-foreground"
               onClick={() => setKey(key, activeStatusCodes(statuses))}
             >
               {t("animals.filterOnlyActive")}
-            </button>
+            </Button>
           )}
           {selected.length > 0 && (
-            <button
+            <Button
               type="button"
-              className="mt-1 w-full rounded px-2 py-1.5 text-left text-xs text-muted-foreground hover:bg-muted"
+              variant="ghost"
+              size="sm"
+              className="mt-1 w-full justify-start px-2 text-xs font-normal text-muted-foreground"
               onClick={() => setKey(key, [])}
             >
               {key === "status"
                 ? t("animals.filterShowAllStatuses")
                 : t("animals.filterClearOne")}
-            </button>
+            </Button>
           )}
         </PopoverContent>
       </Popover>
@@ -271,7 +274,7 @@ export default function AnimalsFilters({ filters, onChange }: Props) {
       <Button
         variant="ghost"
         size="sm"
-        className="h-9 px-2 text-xs text-muted-foreground"
+        className="px-2 text-xs text-muted-foreground"
         onClick={() => setShowMore((v) => !v)}
       >
         {expanded ? t("animals.filtersLess") : t("animals.filtersMore")}
@@ -281,10 +284,10 @@ export default function AnimalsFilters({ filters, onChange }: Props) {
         <Button
           variant="ghost"
           size="sm"
-          className="h-9 px-2 text-xs text-muted-foreground"
+          className="px-2 text-xs text-muted-foreground"
           onClick={() => onChange(EMPTY_ANIMAL_FILTERS)}
         >
-          <X className="mr-1 h-3.5 w-3.5" />
+          <X />
           {t("animals.filtersClear")} ({activeCount})
         </Button>
       )}

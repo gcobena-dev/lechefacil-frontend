@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Scale } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -50,14 +51,14 @@ export default function ReconciliationCard() {
   const tiles = totals
     ? [
         { key: "produced", label: t("milk.reconciliation.produced"), value: n(totals.produced) },
-        { key: "discarded", label: t("milk.reconciliation.discarded"), value: n(totals.discarded_withdrawal), tone: n(totals.discarded_withdrawal) > 0 ? "text-warning" : undefined },
+        { key: "discarded", label: t("milk.reconciliation.discarded"), value: n(totals.discarded_withdrawal), tone: n(totals.discarded_withdrawal) > 0 ? "text-warning-strong" : undefined },
         { key: "sellable", label: t("milk.reconciliation.sellable"), value: n(totals.sellable) },
         { key: "delivered", label: t("milk.reconciliation.delivered"), value: n(totals.delivered) },
         {
           key: "difference",
           label: t("milk.reconciliation.difference"),
           value: diff,
-          tone: Math.abs(diff) < 0.05 ? "text-success" : diff > 0 ? "text-warning" : "text-destructive",
+          tone: Math.abs(diff) < 0.05 ? "text-success-strong" : diff > 0 ? "text-warning-strong" : "text-destructive",
           hint: t("milk.reconciliation.differenceHint"),
         },
       ]
@@ -67,14 +68,14 @@ export default function ReconciliationCard() {
     <Card>
       <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+          <CardTitle className="flex items-center gap-2">
             <Scale className="h-5 w-5" />
             {t("milk.reconciliation.title")}
           </CardTitle>
           <CardDescription>{t("milk.reconciliation.description")}</CardDescription>
         </div>
         <Select value={period} onValueChange={(v) => setPeriod(v as Period)}>
-          <SelectTrigger className="w-full sm:w-[180px]" aria-label={t("milk.reconciliation.period")}>
+          <SelectTrigger size="sm" className="w-full sm:w-[180px]" aria-label={t("milk.reconciliation.period")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -114,7 +115,7 @@ export default function ReconciliationCard() {
                 </span>
                 <span>
                   <span className="text-muted-foreground">{t("milk.lab.adjustment")}: </span>
-                  <span className={cn("font-medium tabular-nums", qualityAdj > 0 ? "text-success" : qualityAdj < 0 ? "text-destructive" : "")}>
+                  <span className={cn("font-medium tabular-nums", qualityAdj > 0 ? "text-success-strong" : qualityAdj < 0 ? "text-destructive" : "")}>
                     {qualityAdj === 0 ? formatCurrency(0) : signed(qualityAdj)}
                   </span>
                 </span>
@@ -125,10 +126,10 @@ export default function ReconciliationCard() {
               </div>
             )}
             {days.length === 0 ? (
-              <p className="text-center text-sm text-muted-foreground">{t("milk.reconciliation.noData")}</p>
+              <EmptyState size="sm" icon={Scale} title={t("milk.reconciliation.noData")} />
             ) : (
               <>
-                <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => setShowDays((v) => !v)}>
+                <Button variant="ghost" size="sm" onClick={() => setShowDays((v) => !v)}>
                   {showDays ? t("milk.reconciliation.hideDays") : t("milk.reconciliation.showDays")}
                 </Button>
                 {showDays && (
@@ -149,15 +150,15 @@ export default function ReconciliationCard() {
                           <TableRow key={d.date}>
                             <TableCell className="whitespace-nowrap">{formatDateOnly(d.date)}</TableCell>
                             <TableCell className="text-right tabular-nums">{formatNumber(n(d.produced))}</TableCell>
-                            <TableCell className={cn("text-right tabular-nums", n(d.discarded_withdrawal) > 0 && "text-warning")}>
+                            <TableCell className={cn("text-right tabular-nums", n(d.discarded_withdrawal) > 0 && "text-warning-strong")}>
                               {formatNumber(n(d.discarded_withdrawal))}
                             </TableCell>
                             <TableCell className="text-right tabular-nums">{formatNumber(n(d.delivered))}</TableCell>
-                            <TableCell className={cn("text-right tabular-nums font-medium", n(d.difference) > 0.05 ? "text-warning" : n(d.difference) < -0.05 ? "text-destructive" : "")}>
+                            <TableCell className={cn("text-right tabular-nums font-medium", n(d.difference) > 0.05 ? "text-warning-strong" : n(d.difference) < -0.05 ? "text-destructive" : "")}>
                               {formatNumber(n(d.difference))}
                             </TableCell>
                             {qualityAdj !== 0 && (
-                              <TableCell className={cn("text-right tabular-nums", n(d.quality_adjustment) > 0 ? "text-success" : n(d.quality_adjustment) < 0 ? "text-destructive" : "")}>
+                              <TableCell className={cn("text-right tabular-nums", n(d.quality_adjustment) > 0 ? "text-success-strong" : n(d.quality_adjustment) < 0 ? "text-destructive" : "")}>
                                 {n(d.quality_adjustment) === 0 ? "—" : signed(n(d.quality_adjustment))}
                               </TableCell>
                             )}

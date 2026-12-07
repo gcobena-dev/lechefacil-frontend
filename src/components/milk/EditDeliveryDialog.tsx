@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDateOnly } from "@/utils/format";
 
@@ -135,8 +135,11 @@ export default function EditDeliveryDialog({
           </div>
 
           {/* Volume */}
-          <div className="space-y-2">
-            <Label htmlFor="edit-volume">{t("milk.newVolume")}</Label>
+          <Field
+            label={t("milk.newVolume")}
+            htmlFor="edit-volume"
+            hint={`${t("milk.currentValue")}: ${delivery.volume_l} L`}
+          >
             <Input
               id="edit-volume"
               type="text"
@@ -146,10 +149,7 @@ export default function EditDeliveryDialog({
               onChange={(e) => setVolumeL(e.target.value)}
               aria-invalid={!!volumeL && volumeInvalid}
             />
-            <p className="text-xs text-muted-foreground">
-              {t("milk.currentValue")}: {delivery.volume_l} L
-            </p>
-          </div>
+          </Field>
 
           {/* Quality results: they usually arrive days later from the lab */}
           <div className="space-y-2">
@@ -165,21 +165,20 @@ export default function EditDeliveryDialog({
           </div>
 
           {/* Notes */}
-          <div className="space-y-2">
-            <Label htmlFor="edit-delivery-notes">{t("milk.notes")}</Label>
+          <Field label={t("milk.notes")} htmlFor="edit-delivery-notes">
             <Textarea
               id="edit-delivery-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
             />
-          </div>
+          </Field>
         </div>
 
-        <DialogFooter className="gap-2 sm:justify-between">
+        <DialogFooter className="sm:justify-between">
           {perms.deleteMilk ? (
             <Button variant="ghost" className="text-destructive hover:text-destructive sm:mr-auto" onClick={() => setConfirmDelete(true)}>
-              <Trash2 className="h-4 w-4 mr-2" />
+              <Trash2 />
               {t("common.delete")}
             </Button>
           ) : <span />}

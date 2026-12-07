@@ -3,7 +3,10 @@ import { useTranslation } from 'react-i18next';
 import {
   updateService,
   type NativeUpdateRequired,
+  type UpdateCheckResult,
 } from '@/services/updateService';
+import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { Capacitor } from '@capacitor/core';
 import { UpdateLoadingOverlay } from './UpdateLoadingOverlay';
 import {
@@ -34,6 +37,36 @@ export const UpdateChecker = () => {
   const [nativeUpdate, setNativeUpdate] = useState<NativeUpdateRequired | null>(null);
   // Cuándo se consultó por última vez, para no repetir en cada resume.
   const lastCheckRef = useRef(Date.now());
+  // Actualización OTA disponible, a la espera de que el usuario acepte.
+  const [pendingUpdate, setPendingUpdate] = useState<UpdateCheckResult['update']>(null);
+
+  const installUpdate = async (update: NonNullable<UpdateCheckResult['update']>) => {
+    console.log('🔄 User accepted update');
+
+    // Block UI with overlay
+    setIsUpdating(true);
+    setUpdateMessage(t('updates.downloading'));
+
+    try {
+      // Download and apply update
+      const success = await updateService.downloadAndInstall(update);
+
+      if (success) {
+        setUpdateMessage(t('updates.updateSuccess'));
+        // App should reload automatically, but just in case:
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      } else {
+        setIsUpdating(false);
+        toast.error(t('updates.updateError'));
+      }
+    } catch (error) {
+      console.error('❌ Update failed:', error);
+      setIsUpdating(false);
+      toast.error(t('updates.updateError'), { description: String(error) });
+    }
+  };
 
   useEffect(() => {
     // Only run on native platforms (not web)
@@ -102,44 +135,8 @@ export const UpdateChecker = () => {
         if (update) {
           console.log('📦 Update available:', update.version);
 
-          // Show native confirm dialog
-          const shouldUpdate = confirm(
-            t('updates.updateMessage', {
-              version: update.version,
-              changelog: update.changelog || t('updates.newVersionAvailable'),
-            })
-          );
-
-          if (shouldUpdate) {
-            console.log('🔄 User accepted update');
-
-            // Block UI with overlay
-            setIsUpdating(true);
-            setUpdateMessage(t('updates.downloading'));
-
-            try {
-              // Download and apply update
-              setUpdateMessage(t('updates.downloading'));
-              const success = await updateService.downloadAndInstall(update);
-
-              if (success) {
-                setUpdateMessage(t('updates.updateSuccess'));
-                // App should reload automatically, but just in case:
-                setTimeout(() => {
-                  window.location.reload();
-                }, 1000);
-              } else {
-                setIsUpdating(false);
-                alert(t('updates.updateError'));
-              }
-            } catch (error) {
-              console.error('❌ Update failed:', error);
-              setIsUpdating(false);
-              alert(t('updates.updateError') + '\n\nError: ' + String(error));
-            }
-          } else {
-            console.log('⏭️  User declined update');
-          }
+          // Ask first (ConfirmDialog below); the download starts on accept.
+          setPendingUpdate(update);
         } else {
           console.log('✅ Already on latest version');
         }
@@ -186,6 +183,33 @@ export const UpdateChecker = () => {
   return (
     <>
       {isUpdating && <UpdateLoadingOverlay message={updateMessage} />}
+
+      <ConfirmDialog
+        open={!!pendingUpdate}
+        onOpenChange={(open) => {
+          if (!open) {
+            if (pendingUpdate) console.log('⏭️  User declined update');
+            setPendingUpdate(null);
+          }
+        }}
+        destructive={false}
+        title={t('updates.newVersionAvailable')}
+        description={
+          pendingUpdate
+            ? t('updates.updateAvailableDescription', {
+                version: pendingUpdate.version,
+                changelog: pendingUpdate.changelog || '',
+              })
+            : undefined
+        }
+        confirmLabel={t('updates.updateNow')}
+        cancelLabel={t('updates.updateLater')}
+        onConfirm={() => {
+          const update = pendingUpdate;
+          setPendingUpdate(null);
+          if (update) void installUpdate(update);
+        }}
+      />
 
       {/* Sin botón de cierre ni onOpenChange: mientras el APK sea viejo el
           bundle no se puede instalar, así que ofrecer "más tarde" sólo deja al

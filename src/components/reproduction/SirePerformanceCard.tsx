@@ -12,15 +12,15 @@ export function SirePerformanceCard({ performance }: SirePerformanceCardProps) {
 
   return (
     <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">
+      <CardHeader>
+        <CardTitle>
           {t("reproduction.sirePerformance")}
         </CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
-            <p className="text-2xl font-bold">
+            <p className="text-2xl font-bold tabular-nums">
               {performance.total_inseminations}
             </p>
             <p className="text-xs text-muted-foreground">
@@ -28,7 +28,7 @@ export function SirePerformanceCard({ performance }: SirePerformanceCardProps) {
             </p>
           </div>
           <div>
-            <p className="text-2xl font-bold">
+            <p className="text-2xl font-bold tabular-nums">
               {performance.confirmed_pregnancies}
             </p>
             <p className="text-xs text-muted-foreground">
@@ -36,7 +36,7 @@ export function SirePerformanceCard({ performance }: SirePerformanceCardProps) {
             </p>
           </div>
           <div>
-            <p className="text-2xl font-bold">{rate}%</p>
+            <p className="text-2xl font-bold tabular-nums">{rate}%</p>
             <p className="text-xs text-muted-foreground">
               {t("reproduction.conceptionRate")}
             </p>

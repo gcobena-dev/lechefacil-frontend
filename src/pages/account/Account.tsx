@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { User as UserIcon } from "lucide-react";
+import { Page, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslation } from "@/hooks/useTranslation";
 import Profile from "./Profile";
@@ -19,17 +19,11 @@ export default function Account() {
   }, [searchParams]);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 px-4">
-      <div className="text-center">
-        <div className="mx-auto w-12 h-12 sm:w-16 sm:h-16 bg-primary rounded-full flex items-center justify-center mb-4">
-          <UserIcon className="w-6 h-6 sm:w-8 sm:h-8 text-primary-foreground" />
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("common.myAccount")}</h1>
-        <p className="text-muted-foreground text-sm sm:text-base">{t("common.manageAccountSettings")}</p>
-      </div>
+    <Page width="default">
+      <PageHeader title={t("common.myAccount")} description={t("common.manageAccountSettings")} />
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList>
           <TabsTrigger value="profile">
             {t("common.personalInformation")}
           </TabsTrigger>
@@ -38,15 +32,15 @@ export default function Account() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="profile" className="mt-6">
+        <TabsContent value="profile" className="mt-4 sm:mt-6">
           <Profile />
         </TabsContent>
-        <TabsContent value="password" className="mt-6">
-          <div className="max-w-md mx-auto">
+        <TabsContent value="password" className="mt-4 sm:mt-6">
+          <div className="max-w-xl">
             <ChangePasswordForm />
           </div>
         </TabsContent>
       </Tabs>
-    </div>
+    </Page>
   );
 }

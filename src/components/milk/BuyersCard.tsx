@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Pencil } from "lucide-react";
+import { Pencil, Store } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Field, FieldGrid } from "@/components/ui/field";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
@@ -105,7 +107,7 @@ export default function BuyersCard({ buyers, canManage }: BuyersCardProps) {
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-        <CardTitle className="text-lg">{t("milk.buyersLabel")}</CardTitle>
+        <CardTitle>{t("milk.buyersLabel")}</CardTitle>
         {inactiveCount > 0 && (
           <div className="flex items-center gap-2">
             <Switch id="buyers-show-inactive" checked={showInactive} onCheckedChange={setShowInactive} />
@@ -117,7 +119,7 @@ export default function BuyersCard({ buyers, canManage }: BuyersCardProps) {
       </CardHeader>
       <CardContent className="space-y-2">
         {visible.length === 0 ? (
-          <p className="text-center text-muted-foreground py-6">{t("milk.noBuyers")}</p>
+          <EmptyState size="sm" icon={Store} title={t("milk.noBuyers")} />
         ) : (
           visible.map((buyer) => {
             const active = buyer.is_active !== false;
@@ -137,7 +139,7 @@ export default function BuyersCard({ buyers, canManage }: BuyersCardProps) {
                   )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant={active ? "default" : "secondary"}>
+                  <Badge variant={active ? "success" : "muted"}>
                     {active ? t("milk.active") : t("common.inactive")}
                   </Badge>
                   {canManage && (
@@ -168,35 +170,35 @@ export default function BuyersCard({ buyers, canManage }: BuyersCardProps) {
             <DialogTitle>{t("milk.editBuyer")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="buyer-edit-name">{t("milk.nameRequired")}</Label>
+            <Field
+              label={t("milk.nameRequired")}
+              htmlFor="buyer-edit-name"
+              error={!form.name.trim() ? t("milk.enterBuyerName") : undefined}
+            >
               <Input
                 id="buyer-edit-name"
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 aria-invalid={!form.name.trim()}
               />
-              {!form.name.trim() && <p className="text-xs text-destructive">{t("milk.enterBuyerName")}</p>}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="buyer-edit-code">{t("milk.code")}</Label>
+            </Field>
+            <FieldGrid>
+              <Field label={t("milk.code")} htmlFor="buyer-edit-code">
                 <Input
                   id="buyer-edit-code"
                   value={form.code}
                   onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))}
                 />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="buyer-edit-contact">{t("milk.contactLabel")}</Label>
+              </Field>
+              <Field label={t("milk.contactLabel")} htmlFor="buyer-edit-contact">
                 <Input
                   id="buyer-edit-contact"
                   value={form.contact}
                   onChange={(e) => setForm((f) => ({ ...f, contact: e.target.value }))}
                 />
-              </div>
-            </div>
-            <div className="rounded-md border p-3 space-y-3">
+              </Field>
+            </FieldGrid>
+            <div className="space-y-3 rounded-lg border p-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <Label htmlFor="buyer-quality-on" className="text-sm font-medium">
@@ -209,7 +211,7 @@ export default function BuyersCard({ buyers, canManage }: BuyersCardProps) {
               {qualityOn && <QualityRulesEditor value={rules} onChange={setRules} />}
             </div>
           </div>
-          <DialogFooter className="gap-2">
+          <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
               {t("common.cancel")}
             </Button>

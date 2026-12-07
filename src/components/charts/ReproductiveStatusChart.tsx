@@ -5,6 +5,8 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import { PieChart as PieChartIcon } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { ReproductiveStatusBreakdown } from "@/services/reproductionDashboard";
 
@@ -13,10 +15,10 @@ interface Props {
 }
 
 const COLORS: Record<string, string> = {
-  pregnant: "hsl(142 76% 36%)",
-  open: "hsl(0 84% 60%)",
-  pending: "hsl(45 93% 47%)",
-  lost: "hsl(0 0% 64%)",
+  pregnant: "hsl(var(--success))",
+  open: "hsl(var(--destructive))",
+  pending: "hsl(var(--warning))",
+  lost: "hsl(var(--muted-foreground))",
 };
 
 export default function ReproductiveStatusChart({ data }: Props) {
@@ -42,9 +44,7 @@ export default function ReproductiveStatusChart({ data }: Props) {
 
   if (total === 0) {
     return (
-      <div className="flex items-center justify-center h-[200px] sm:h-[250px] text-muted-foreground text-sm">
-        {t("reproduction.noData")}
-      </div>
+      <EmptyState size="sm" icon={PieChartIcon} title={t("reproduction.noData")} className="h-[200px] sm:h-[250px]" />
     );
   }
 

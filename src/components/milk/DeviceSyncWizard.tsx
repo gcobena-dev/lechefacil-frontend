@@ -277,8 +277,8 @@ export default function DeviceSyncWizard({
       <div
         key={g.key}
         className={cn(
-          "rounded-md border p-2 text-sm space-y-2",
-          !g.animal && !rejectedRow && "border-warning/40 bg-warning/5",
+          "space-y-2 rounded-lg border p-2 text-sm",
+          !g.animal && !rejectedRow && "border-warning/40 bg-warning/10",
           rejectedRow && "border-destructive/30 bg-destructive/5"
         )}
       >
@@ -299,13 +299,13 @@ export default function DeviceSyncWizard({
           <span>{t("devices.importWeighings", { count: g.records.length })}</span>
           {!rejectedRow &&
             (mapped ? (
-              <Badge variant="secondary">{t("devices.importAssigned")}</Badge>
+              <Badge variant="info">{t("devices.importAssigned")}</Badge>
             ) : g.animal ? (
-              <Badge className="bg-success/15 text-success hover:bg-success/15">
+              <Badge variant="success">
                 {t("devices.importMatched")}
               </Badge>
             ) : (
-              <Badge className="bg-warning/15 text-warning hover:bg-warning/15">
+              <Badge variant="warning">
                 {t("devices.importUnmatched")}
               </Badge>
             ))}
@@ -358,8 +358,8 @@ export default function DeviceSyncWizard({
 
         {step === "empty" && (
           <Alert className="border-info/20 bg-info/10 text-foreground">
-            <Info className="h-4 w-4 text-info" />
-            <AlertDescription className="text-info">
+            <Info className="h-4 w-4 text-info-strong" />
+            <AlertDescription className="text-info-strong">
               {onlyDate ? t("devices.importEmptyDate") : t("devices.syncEmpty")}
             </AlertDescription>
           </Alert>
@@ -392,7 +392,7 @@ export default function DeviceSyncWizard({
                   </span>
                 </div>
                 {unmatchedCount > 0 && (
-                  <p className="text-xs text-warning">
+                  <p className="text-xs text-warning-strong">
                     {t("devices.importUnmatchedHint", { count: unmatchedCount })}
                   </p>
                 )}
@@ -419,7 +419,7 @@ export default function DeviceSyncWizard({
         {step === "result" && result && (
           <div className="space-y-4">
             <Alert className="border-success/20 bg-success/10 text-foreground">
-              <CheckCircle className="h-4 w-4 text-success" />
+              <CheckCircle className="h-4 w-4 text-success-strong" />
               <AlertDescription>{t("devices.importDone")}</AlertDescription>
             </Alert>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
@@ -432,7 +432,7 @@ export default function DeviceSyncWizard({
                   ["updated", result.productions_updated],
                 ] as const
               ).map(([k, v]) => (
-                <div key={k} className="rounded-md border p-2">
+                <div key={k} className="rounded-lg border p-2">
                   <div className="text-xl font-semibold tabular-nums">{v}</div>
                   <div className="text-xs text-muted-foreground">{t(`devices.importSummary.${k}`)}</div>
                 </div>
@@ -444,7 +444,7 @@ export default function DeviceSyncWizard({
                 {result.items
                   .filter((i): i is ScaleImportItem => i.status === "rejected")
                   .map((i) => (
-                    <div key={i.record_id} className="flex items-start gap-2 text-sm rounded-md border p-2">
+                    <div key={i.record_id} className="flex items-start gap-2 rounded-lg border p-2 text-sm">
                       <XCircle className="h-4 w-4 mt-0.5 text-destructive shrink-0" />
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
@@ -461,7 +461,7 @@ export default function DeviceSyncWizard({
           </div>
         )}
 
-        <DialogFooter className="gap-2 sm:gap-2">
+        <DialogFooter>
           {step === "result" ? (
             <>
               {result && result.rejected > 0 && (
@@ -479,7 +479,7 @@ export default function DeviceSyncWizard({
               {step === "error" && <Button onClick={() => void load()}>{t("common.retry")}</Button>}
               {(step === "preview" || step === "importing") && (
                 <Button onClick={handleImport} disabled={busy || toSend === 0}>
-                  {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                  {busy && <Loader2 className="animate-spin" />}
                   {t("devices.syncImport", { count: toSend })}
                 </Button>
               )}

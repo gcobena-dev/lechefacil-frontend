@@ -12,25 +12,25 @@ import type { TodayItem, TodaySection, TodaySeverity } from "@/services/dashboar
 /** How a severity looks: left border, count pill and the row marker. */
 const SEVERITY_STYLE: Record<
   TodaySeverity,
-  { border: string; pill: string; dot: string; icon: LucideIcon; iconClass: string }
+  { border: string; pill: "solid" | "warning" | "muted"; dot: string; icon: LucideIcon; iconClass: string }
 > = {
   critical: {
     border: "border-l-destructive",
-    pill: "bg-destructive text-destructive-foreground border-transparent",
+    pill: "solid",
     dot: "bg-destructive",
     icon: AlertOctagon,
     iconClass: "text-destructive",
   },
   warning: {
     border: "border-l-warning",
-    pill: "bg-warning text-warning-foreground border-transparent",
+    pill: "warning",
     dot: "bg-warning",
     icon: AlertTriangle,
     iconClass: "text-warning",
   },
   info: {
     border: "border-l-border",
-    pill: "bg-muted text-foreground border-border",
+    pill: "muted",
     dot: "bg-muted-foreground/50",
     icon: Info,
     iconClass: "text-muted-foreground",
@@ -61,11 +61,11 @@ export default function TodaySectionCard({ section, icon: Icon, headerActions, r
 
   return (
     <Card className={cn("border-l-4 overflow-hidden", style.border)} data-section={section.key}>
-      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-3 sm:p-4 pb-2 sm:pb-2">
+      <CardHeader className="flex-row items-center justify-between gap-2 pb-3">
         <CardTitle className="flex min-w-0 items-center gap-2 text-base">
           <Icon className={cn("h-5 w-5 shrink-0", style.iconClass)} aria-hidden />
           <span className="truncate">{section.title}</span>
-          <Badge className={cn("shrink-0 px-2 tabular-nums", style.pill)} title={t(`today.severity.${section.severity}`)}>
+          <Badge variant={style.pill} className="shrink-0 tabular-nums" title={t(`today.severity.${section.severity}`)}>
             {section.count}
           </Badge>
         </CardTitle>
@@ -80,7 +80,7 @@ export default function TodaySectionCard({ section, icon: Icon, headerActions, r
             return (
               <li
                 key={`${item.animal_id ?? item.device_id ?? i}-${item.insemination_id ?? item.protocol_id ?? item.record_id ?? item.shift ?? ""}`}
-                className="flex items-center gap-3 px-3 py-2.5 sm:px-4"
+                className="flex items-center gap-3 px-[var(--card-p)] py-2.5"
               >
                 <span className={cn("h-2 w-2 shrink-0 rounded-full", itemStyle.dot)} aria-hidden />
                 <div className="min-w-0 flex-1">
@@ -106,8 +106,8 @@ export default function TodaySectionCard({ section, icon: Icon, headerActions, r
           })}
         </ul>
         {hidden > 0 && (
-          <div className="border-t px-3 py-1.5 sm:px-4">
-            <Button variant="ghost" size="sm" className="h-8 w-full text-xs" onClick={() => setExpanded((v) => !v)}>
+          <div className="border-t px-[var(--card-p)] py-1.5">
+            <Button variant="ghost" size="sm" className="w-full" onClick={() => setExpanded((v) => !v)}>
               {expanded ? t("today.showLess") : t("today.showAll", { count: section.items.length })}
             </Button>
           </div>

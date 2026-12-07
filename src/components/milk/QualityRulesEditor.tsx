@@ -66,7 +66,7 @@ export default function QualityRulesEditor({ value, onChange }: Props) {
           <div className="grid grid-cols-[1fr_1fr_auto] gap-2 text-xs text-muted-foreground">
             <span>{t("milk.qualityRules.upTo")}</span>
             <span>{t("milk.qualityRules.adjustmentPerLiter")}</span>
-            <span className="w-9" />
+            <span className="w-11" />
           </div>
         )}
         {rows.map((r, i) => (
@@ -91,7 +91,6 @@ export default function QualityRulesEditor({ value, onChange }: Props) {
               type="button"
               variant="ghost"
               size="icon"
-              className="h-10 w-9"
               aria-label={t("milk.qualityRules.removeTier")}
               onClick={() => set({ [key]: rows.filter((_, j) => j !== i) })}
             >
@@ -105,7 +104,7 @@ export default function QualityRulesEditor({ value, onChange }: Props) {
           size="sm"
           onClick={() => set({ [key]: [...rows, { max: "", adjustment: "" }] })}
         >
-          <Plus className="mr-1 h-4 w-4" />
+          <Plus />
           {t("milk.qualityRules.addTier")}
         </Button>
       </fieldset>

@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Page, PageHeader, SectionHeader } from "@/components/ui/page";
 import { ArrowLeft } from "lucide-react";
 import SearchableAnimalSelect from "@/components/milk/SearchableAnimalSelect";
 import EventTypeSelector from "@/components/health/forms/EventTypeSelector";
@@ -23,7 +24,6 @@ const LIVE_STATUSES = "LACTATING,DRY,PREGNANT_DRY,CALF,HEIFER,PREGNANT_HEIFER,BU
  */
 export default function HealthEventForm() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [animalId, setAnimalId] = useState(searchParams.get("animal") ?? "");
   const [type, setType] = useState<HealthEventType | null>(() => {
@@ -34,17 +34,12 @@ export default function HealthEventForm() {
   });
 
   return (
-    <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto">
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/health")} aria-label={t("health.back")}>
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <h1 className="text-xl sm:text-2xl font-bold">{t("health.registerHealthEvent")}</h1>
-      </div>
+    <Page width="narrow">
+      <PageHeader back="/health" backLabel={t("health.back")} title={t("health.registerHealthEvent")} />
 
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">{t("health.stepAnimal")}</CardTitle>
+        <CardHeader>
+          <CardTitle>{t("health.stepAnimal")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           <Label className="sr-only">{t("health.animal")}</Label>
@@ -61,13 +56,13 @@ export default function HealthEventForm() {
         <div className="space-y-4">
           {!type ? (
             <>
-              <h2 className="text-base font-semibold">{t("health.stepType")}</h2>
+              <SectionHeader title={t("health.stepType")} />
               <EventTypeSelector onSelect={setType} />
             </>
           ) : (
             <>
               <Button variant="outline" size="sm" onClick={() => setType(null)}>
-                <ArrowLeft className="h-4 w-4 mr-2" />
+                <ArrowLeft />
                 {t("health.changeEventType")}
               </Button>
               {/* key: a different animal starts a clean form */}
@@ -79,6 +74,6 @@ export default function HealthEventForm() {
           )}
         </div>
       )}
-    </div>
+    </Page>
   );
 }

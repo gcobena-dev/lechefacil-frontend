@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field, FieldGrid } from "@/components/ui/field";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Edit, Save, X } from "lucide-react";
@@ -96,10 +97,12 @@ export default function TenantSettings() {
   if (isLoading) {
     return (
       <Card>
-        <CardContent className="p-6">
-          <div className="flex items-center justify-center">
-            <div className="text-muted-foreground">{t("common.loading")}</div>
-          </div>
+        <CardHeader>
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-4 w-72" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="h-32 w-full" />
         </CardContent>
       </Card>
     );
@@ -123,16 +126,14 @@ export default function TenantSettings() {
           </div>
           {!isEditing ? (
             <Button onClick={() => setIsEditing(true)} variant="outline" size="sm" className="w-full sm:w-auto">
-              <Edit className="h-4 w-4 mr-2" />
+              <Edit />
               {t("common.editSettings")}
             </Button>
           ) : (
-            <div className="flex gap-2">
-              <Button onClick={handleCancel} variant="outline" size="sm" className="w-full sm:w-auto">
-                <X className="h-4 w-4 mr-2" />
-                {t("common.cancel")}
-              </Button>
-            </div>
+            <Button onClick={handleCancel} variant="outline" size="sm" className="w-full sm:w-auto">
+              <X />
+              {t("common.cancel")}
+            </Button>
           )}
         </div>
       </CardHeader>
@@ -140,49 +141,37 @@ export default function TenantSettings() {
         {!isEditing ? (
           // View Mode
           <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label className="text-sm font-medium text-muted-foreground">
-                  {t("common.defaultBuyer")}
-                </Label>
-                <p className="text-sm">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-muted-foreground">{t("common.defaultBuyer")}</p>
+                <p className="text-sm text-foreground">
                   {selectedBuyer?.name || t("common.none")}
                 </p>
               </div>
 
-              <div>
-                <Label className="text-sm font-medium text-muted-foreground">
-                  {t("common.defaultDensity")}
-                </Label>
-                <p className="text-sm">{formData.default_density}</p>
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-muted-foreground">{t("common.defaultDensity")}</p>
+                <p className="text-sm text-foreground">{formData.default_density}</p>
               </div>
 
-              <div>
-                <Label className="text-sm font-medium text-muted-foreground">
-                  {t("common.defaultDeliveryUnit")}
-                </Label>
-                <p className="text-sm">{formData.default_delivery_input_unit}</p>
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-muted-foreground">{t("common.defaultDeliveryUnit")}</p>
+                <p className="text-sm text-foreground">{formData.default_delivery_input_unit}</p>
               </div>
 
-              <div>
-                <Label className="text-sm font-medium text-muted-foreground">
-                  {t("common.defaultProductionUnit")}
-                </Label>
-                <p className="text-sm">{formData.default_production_input_unit}</p>
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-muted-foreground">{t("common.defaultProductionUnit")}</p>
+                <p className="text-sm text-foreground">{formData.default_production_input_unit}</p>
               </div>
 
-              <div>
-                <Label className="text-sm font-medium text-muted-foreground">
-                  {t("common.defaultCurrency")}
-                </Label>
-                <p className="text-sm">{formData.default_currency}</p>
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-muted-foreground">{t("common.defaultCurrency")}</p>
+                <p className="text-sm text-foreground">{formData.default_currency}</p>
               </div>
 
-              <div>
-                <Label className="text-sm font-medium text-muted-foreground">
-                  {t("common.defaultPricePerLiter")}
-                </Label>
-                <p className="text-sm">
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-muted-foreground">{t("common.defaultPricePerLiter")}</p>
+                <p className="text-sm text-foreground">
                   {currentPrice !== undefined && currentPrice !== null ? Number(currentPrice).toFixed(2) : '-'} {formData.default_currency}
                 </p>
               </div>
@@ -191,14 +180,13 @@ export default function TenantSettings() {
         ) : (
           // Edit Mode
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="default_buyer">{t("common.defaultBuyer")}</Label>
+            <FieldGrid>
+              <Field label={t("common.defaultBuyer")} htmlFor="default_buyer">
                 <Select
                   value={formData.default_buyer_id || "none"}
                   onValueChange={(value) => handleInputChange("default_buyer_id", value === "none" ? null : value)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="default_buyer">
                     <SelectValue placeholder={t("common.selectOption")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -210,10 +198,9 @@ export default function TenantSettings() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <Label htmlFor="default_density">{t("common.defaultDensity")}</Label>
+              <Field label={t("common.defaultDensity")} htmlFor="default_density">
                 <Input
                   id="default_density"
                   type="number"
@@ -223,15 +210,14 @@ export default function TenantSettings() {
                   onChange={(e) => handleInputChange("default_density", parseFloat(e.target.value) || 0)}
                   required
                 />
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <Label htmlFor="default_delivery_unit">{t("common.defaultDeliveryUnit")}</Label>
+              <Field label={t("common.defaultDeliveryUnit")} htmlFor="default_delivery_unit">
                 <Select
                   value={formData.default_delivery_input_unit}
                   onValueChange={(value) => handleInputChange("default_delivery_input_unit", value)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="default_delivery_unit">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -240,15 +226,14 @@ export default function TenantSettings() {
                     <SelectItem value="kg">{t("common.kilograms")}</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <Label htmlFor="default_production_unit">{t("common.defaultProductionUnit")}</Label>
+              <Field label={t("common.defaultProductionUnit")} htmlFor="default_production_unit">
                 <Select
                   value={formData.default_production_input_unit}
                   onValueChange={(value) => handleInputChange("default_production_input_unit", value)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="default_production_unit">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -257,15 +242,14 @@ export default function TenantSettings() {
                     <SelectItem value="kg">{t("common.kilograms")}</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <Label htmlFor="default_currency">{t("common.defaultCurrency")}</Label>
+              <Field label={t("common.defaultCurrency")} htmlFor="default_currency">
                 <Select
                   value={formData.default_currency}
                   onValueChange={(value) => handleInputChange("default_currency", value)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="default_currency">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -275,10 +259,9 @@ export default function TenantSettings() {
                     <SelectItem value="MXN">MXN</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <Label htmlFor="default_price_per_l">{t("common.defaultPricePerLiter")}</Label>
+              <Field label={t("common.defaultPricePerLiter")} htmlFor="default_price_per_l">
                 {formData.default_buyer_id && formData.default_buyer_id !== "none" && milkPrices.length > 0 ? (
                   <Select
                     value={formData.default_price_per_l.toString()}
@@ -306,12 +289,12 @@ export default function TenantSettings() {
                     required
                   />
                 )}
-              </div>
-            </div>
+              </Field>
+            </FieldGrid>
 
             <div className="flex justify-end">
               <Button type="submit" disabled={isPending}>
-                <Save className="h-4 w-4 mr-2" />
+                <Save />
                 {isPending ? t("common.loading") : t("common.update")}
               </Button>
             </div>

@@ -8,7 +8,7 @@ export default function ConfigurationInfo() {
   return (
     <div className="p-4 border border-info/20 bg-info/10 rounded-lg">
       <div className="flex items-start gap-3">
-        <Info className="h-5 w-5 text-info mt-0.5" />
+        <Info className="mt-0.5 h-5 w-5 shrink-0 text-info-strong" />
         <div>
           <p className="text-sm text-foreground font-medium mb-1">{t("milk.configuration")}</p>
           <div className="text-xs text-muted-foreground">
@@ -16,7 +16,7 @@ export default function ConfigurationInfo() {
               {t("milk.configurationChangeUnit")}{" "}
               <Link
                 to="/settings?tab=tenant"
-                className="underline hover:text-info font-medium"
+                className="underline hover:text-info-strong font-medium"
               >
                 {t("milk.configurationMyProfile")}
               </Link>
@@ -25,7 +25,7 @@ export default function ConfigurationInfo() {
               {t("milk.configurationChangePrices")}{" "}
               <Link
                 to="/settings?tab=prices"
-                className="underline hover:text-info font-medium"
+                className="underline hover:text-info-strong font-medium"
               >
                 {t("milk.configurationChangePricesLink")}
               </Link>

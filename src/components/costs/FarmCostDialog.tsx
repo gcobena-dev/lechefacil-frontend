@@ -3,7 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { DateInput } from "@/components/ui/date-input";
+import { Field, FieldGrid } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -87,13 +88,11 @@ export default function FarmCostDialog({ open, onOpenChange, cost }: Props) {
           <DialogDescription>{t("costs.dialogDescription")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="cost-date">{t("costs.date")}</Label>
-              <Input id="cost-date" type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="cost-amount">{t("costs.amount")}</Label>
+          <FieldGrid>
+            <Field label={t("costs.date")} htmlFor="cost-date">
+              <DateInput id="cost-date" value={date} max={today} onChange={(e) => setDate(e.target.value)} />
+            </Field>
+            <Field label={t("costs.amount")} htmlFor="cost-amount">
               <Input
                 id="cost-amount"
                 inputMode="decimal"
@@ -103,10 +102,9 @@ export default function FarmCostDialog({ open, onOpenChange, cost }: Props) {
                 aria-invalid={!!amount && amountInvalid}
                 onChange={(e) => setAmount(normalizeDecimalInput(e.target.value))}
               />
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cost-category">{t("costs.category")}</Label>
+            </Field>
+          </FieldGrid>
+          <Field label={t("costs.category")} htmlFor="cost-category">
             <Select value={category} onValueChange={(v) => setCategory(v as CostCategory)}>
               <SelectTrigger id="cost-category">
                 <SelectValue />
@@ -122,9 +120,8 @@ export default function FarmCostDialog({ open, onOpenChange, cost }: Props) {
                 ))}
               </SelectContent>
             </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cost-lot">{t("costs.lotOptional")}</Label>
+          </Field>
+          <Field label={t("costs.lotOptional")} htmlFor="cost-lot" hint={t("costs.lotHint")}>
             <Select value={lotId} onValueChange={setLotId}>
               <SelectTrigger id="cost-lot">
                 <SelectValue />
@@ -138,10 +135,8 @@ export default function FarmCostDialog({ open, onOpenChange, cost }: Props) {
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-xs text-muted-foreground">{t("costs.lotHint")}</p>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cost-description">{t("costs.description")}</Label>
+          </Field>
+          <Field label={t("costs.description")} htmlFor="cost-description">
             <Textarea
               id="cost-description"
               rows={2}
@@ -150,9 +145,9 @@ export default function FarmCostDialog({ open, onOpenChange, cost }: Props) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
-          </div>
+          </Field>
         </div>
-        <DialogFooter className="gap-2">
+        <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>

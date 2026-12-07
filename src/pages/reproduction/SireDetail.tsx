@@ -5,14 +5,17 @@ import { useSire, useSirePerformance, useInseminations } from "@/hooks/useReprod
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Edit } from "lucide-react";
+import { Edit, Heart, Syringe } from "lucide-react";
+import { Page, PageHeader } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { SirePerformanceCard } from "@/components/reproduction/SirePerformanceCard";
 import { SireSemenStockCard } from "@/components/reproduction/SireSemenStockCard";
 
-const STATUS_VARIANTS: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
-  PENDING: "secondary",
-  CONFIRMED: "default",
-  OPEN: "outline",
+const STATUS_VARIANTS: Record<string, "info" | "success" | "warning" | "destructive" | "muted"> = {
+  PENDING: "info",
+  CONFIRMED: "success",
+  OPEN: "warning",
   LOST: "destructive",
 };
 
@@ -32,41 +35,47 @@ export default function SireDetail() {
 
   if (isLoading) {
     return (
-      <div className="p-4 md:p-6 text-center text-muted-foreground">
-        {t("reproduction.loading")}
-      </div>
+      <Page width="narrow">
+        <Skeleton className="h-10 w-1/2" />
+        <Skeleton className="h-32 w-full rounded-xl" />
+        <Skeleton className="h-48 w-full rounded-xl" />
+      </Page>
     );
   }
 
   if (!sire) {
     return (
-      <div className="p-4 md:p-6 text-center text-muted-foreground">
-        {t("reproduction.noResults")}
-      </div>
+      <Page width="narrow">
+        <PageHeader title={t("reproduction.sireCatalog")} back="/reproduction/sires" backLabel={t("common.back")} />
+        <Card>
+          <EmptyState icon={Heart} title={t("reproduction.noResults")} />
+        </Card>
+      </Page>
     );
   }
 
   return (
-    <div className="space-y-4 p-4 md:p-6 max-w-3xl mx-auto">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" aria-label={t("common.back")} onClick={() => navigate("/reproduction/sires")}>
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="text-xl font-bold">{sire.name}</h1>
-          <Badge variant={sire.is_active ? "default" : "secondary"}>
+    <Page width="narrow">
+      <PageHeader
+        title={sire.name}
+        back="/reproduction/sires"
+        backLabel={t("common.back")}
+        meta={
+          <Badge variant={sire.is_active ? "success" : "muted"}>
             {sire.is_active ? t("reproduction.active") : t("reproduction.inactive")}
           </Badge>
-        </div>
-        <Button className="w-full md:w-auto" variant="outline" onClick={() => navigate(`/reproduction/sires/${id}/edit`)}>
-          <Edit className="mr-2 h-4 w-4" />
-          {t("reproduction.editSire")}
-        </Button>
-      </div>
+        }
+        actions={
+          <Button variant="outline" onClick={() => navigate(`/reproduction/sires/${id}/edit`)}>
+            <Edit />
+            {t("reproduction.editSire")}
+          </Button>
+        }
+      />
 
       {/* Sire Info */}
       <Card>
-        <CardContent className="p-4 space-y-2">
+        <CardContent className="space-y-2 pt-[var(--card-p)]">
           {sire.short_code && (
             <div className="flex justify-between">
               <span className="text-sm text-muted-foreground">{t("reproduction.shortCode")}</span>
@@ -102,14 +111,12 @@ export default function SireDetail() {
 
       {/* Recent Inseminations */}
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">{t("reproduction.recentInseminations")}</CardTitle>
+        <CardHeader>
+          <CardTitle>{t("reproduction.recentInseminations")}</CardTitle>
         </CardHeader>
         <CardContent>
           {inseminations.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-4">
-              {t("reproduction.noInseminations")}
-            </p>
+            <EmptyState size="sm" icon={Syringe} title={t("reproduction.noInseminations")} />
           ) : (
             <div className="space-y-3">
               {inseminations.map((ins) => (
@@ -125,7 +132,7 @@ export default function SireDetail() {
                       <p className="text-xs text-muted-foreground">{ins.technician}</p>
                     )}
                   </div>
-                  <Badge variant={STATUS_VARIANTS[ins.pregnancy_status] || "secondary"}>
+                  <Badge variant={STATUS_VARIANTS[ins.pregnancy_status] || "muted"}>
                     {t(`reproduction.${ins.pregnancy_status.toLowerCase()}`)}
                   </Badge>
                 </div>
@@ -134,6 +141,6 @@ export default function SireDetail() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </Page>
   );
 }

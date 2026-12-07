@@ -48,7 +48,7 @@ export default function CowSummaryCard({ animalId, canBreed, onOpenUdder }: Prop
   if (isLoading) {
     return (
       <Card>
-        <CardContent className="space-y-3 p-4 sm:p-6">
+        <CardContent className="space-y-3 pt-[var(--card-p)]">
           <Skeleton className="h-6 w-48" />
           <Skeleton className="h-16 w-full" />
         </CardContent>
@@ -75,7 +75,7 @@ export default function CowSummaryCard({ animalId, canBreed, onOpenUdder }: Prop
       label: t("animals.card.expectedCalving"),
       value: formatDateOnly(s.expected_calving_date),
       sub: relative(s.expected_calving_date),
-      tone: d < 0 ? "text-destructive" : d <= 15 ? "text-warning" : undefined,
+      tone: d < 0 ? "text-destructive" : d <= 15 ? "text-warning-strong" : undefined,
     });
   }
   if (s.dry_off_date && s.repro_status !== "SECA") {
@@ -84,7 +84,7 @@ export default function CowSummaryCard({ animalId, canBreed, onOpenUdder }: Prop
       label: t("animals.card.dryOff"),
       value: formatDateOnly(s.dry_off_date),
       sub: relative(s.dry_off_date),
-      tone: d < 0 ? "text-destructive" : d <= 7 ? "text-warning" : undefined,
+      tone: d < 0 ? "text-destructive" : d <= 7 ? "text-warning-strong" : undefined,
     });
   }
   if (s.next_heat_date) facts.push({ label: t("animals.card.nextHeat"), value: formatDateOnly(s.next_heat_date), sub: relative(s.next_heat_date) });
@@ -110,40 +110,40 @@ export default function CowSummaryCard({ animalId, canBreed, onOpenUdder }: Prop
 
   return (
     <Card data-testid="cow-card">
-      <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 p-4 sm:p-6 pb-3 sm:pb-3">
+      <CardHeader className="flex-row items-start justify-between gap-2">
         <div className="min-w-0 space-y-2">
-          <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+          <CardTitle className="flex items-center gap-2">
             <HeartPulse className="h-5 w-5 shrink-0" />
             {t("animals.card.reproStatus")}
           </CardTitle>
           <div className="flex flex-wrap items-center gap-1.5">
-            <ReproStatusBadge status={s.repro_status} className="text-sm px-2.5 py-0.5" />
+            <ReproStatusBadge status={s.repro_status} />
             {s.days_in_milk != null && (
-              <Badge variant="secondary" className="text-sm px-2.5 py-0.5" title={t("animals.dimLong")}>
+              <Badge variant="muted" title={t("animals.dimLong")}>
                 {t("animals.dimValue", { days: s.days_in_milk })}
               </Badge>
             )}
             {s.lactation_number != null && s.lactation_number > 0 && (
-              <Badge variant="outline" className="text-sm px-2.5 py-0.5">
+              <Badge variant="outline">
                 {t("animals.lactationN", { n: s.lactation_number })}
               </Badge>
             )}
-            <UdderStatusBadge status={s.udder_status} className="text-sm px-2.5 py-0.5" />
+            <UdderStatusBadge status={s.udder_status} />
           </div>
         </div>
         {canBreed && (
           <Button variant="outline" size="sm" asChild className="shrink-0">
             <Link to={`/reproduction/inseminations/new?animal_id=${animalId}`} aria-label={t("animals.repro.registerService")}>
-              <Plus className="h-4 w-4 sm:mr-1" />
+              <Plus />
               <span className="hidden sm:inline">{t("animals.repro.registerService")}</span>
             </Link>
           </Button>
         )}
       </CardHeader>
-      <CardContent className="space-y-3 p-4 pt-0 sm:p-6 sm:pt-0">
+      <CardContent className="space-y-3">
         {s.in_milk_withdrawal && (
           <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-sm">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-strong" />
             <span>
               {s.withdrawal_until
                 ? t("animals.card.withdrawalAlert", { date: formatDateOnly(s.withdrawal_until) })
@@ -158,7 +158,7 @@ export default function CowSummaryCard({ animalId, canBreed, onOpenUdder }: Prop
               s.udder_status === "CRONICA" ? "border-destructive/30 bg-destructive/10" : "border-warning/30 bg-warning/10"
             )}
           >
-            <Droplets className={cn("mt-0.5 h-4 w-4 shrink-0", s.udder_status === "CRONICA" ? "text-destructive" : "text-warning")} />
+            <Droplets className={cn("mt-0.5 h-4 w-4 shrink-0", s.udder_status === "CRONICA" ? "text-destructive" : "text-warning-strong")} />
             <div className="min-w-0 flex-1">
               <p className="font-medium">{t("animals.card.udderAlert", { status: t(`udder.class.${s.udder_status}`).toLowerCase() })}</p>
               {s.last_udder_test_on && (
@@ -166,7 +166,7 @@ export default function CowSummaryCard({ animalId, canBreed, onOpenUdder }: Prop
               )}
             </div>
             {onOpenUdder && (
-              <Button variant="ghost" size="sm" className="h-7 shrink-0 px-2" onClick={onOpenUdder}>
+              <Button variant="ghost" size="sm" className="shrink-0 px-2" onClick={onOpenUdder}>
                 {t("animals.card.viewUdder")}
               </Button>
             )}

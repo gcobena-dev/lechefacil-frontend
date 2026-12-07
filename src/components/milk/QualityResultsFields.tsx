@@ -1,5 +1,5 @@
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { useTranslation } from "@/hooks/useTranslation";
 import { normalizeDecimalInput } from "@/utils/format";
 import { qualityErrors, type QualityResultsValue } from "@/utils/milkQuality";
@@ -23,10 +23,13 @@ export default function QualityResultsFields({ value, onChange, idPrefix }: Prop
   return (
     <div className="grid grid-cols-2 gap-3">
       {fields.map((f) => (
-        <div key={f.key} className="space-y-1.5 min-w-0">
-          <Label htmlFor={`${idPrefix}-${f.key}`} className="text-sm">
-            {f.label}
-          </Label>
+        <Field
+          key={f.key}
+          label={f.label}
+          htmlFor={`${idPrefix}-${f.key}`}
+          hint={f.hint}
+          error={errors[f.key] ? t("milk.lab.outOfRange") : undefined}
+        >
           <Input
             id={`${idPrefix}-${f.key}`}
             type="text"
@@ -42,10 +45,7 @@ export default function QualityResultsFields({ value, onChange, idPrefix }: Prop
               })
             }
           />
-          <p className={errors[f.key] ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
-            {errors[f.key] ? t("milk.lab.outOfRange") : f.hint}
-          </p>
-        </div>
+        </Field>
       ))}
     </div>
   );

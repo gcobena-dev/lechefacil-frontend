@@ -6,6 +6,8 @@ import { Heart, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface HealthEventsListProps {
   animalId: string;
@@ -31,20 +33,17 @@ export default function HealthEventsList({ animalId }: HealthEventsListProps) {
   };
 
   if (isLoading) {
-    return <div className="text-center py-8">{t("health.loadingEvents")}</div>;
+    return (
+      <div className="space-y-3" aria-busy="true" aria-label={t("health.loadingEvents")}>
+        <Skeleton className="h-20 w-full rounded-xl" />
+        <Skeleton className="h-20 w-full rounded-xl" />
+      </div>
+    );
   }
 
   if (!data || data.items.length === 0) {
     return (
-      <div className="text-center py-12">
-        <Heart className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-        <p className="text-muted-foreground mb-2">
-          {t("health.noHealthEvents")}
-        </p>
-        <p className="text-sm text-muted-foreground">
-          {t("health.startRegistering")}
-        </p>
-      </div>
+      <EmptyState size="sm" icon={Heart} title={t("health.noHealthEvents")} description={t("health.startRegistering")} />
     );
   }
 
@@ -75,7 +74,7 @@ export default function HealthEventsList({ animalId }: HealthEventsListProps) {
                   setPage(0);
                 }}
               >
-                <SelectTrigger className="h-8 w-[70px]">
+                <SelectTrigger size="sm" className="w-20">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -94,9 +93,10 @@ export default function HealthEventsList({ animalId }: HealthEventsListProps) {
                 size="sm"
                 onClick={() => setPage(page - 1)}
                 disabled={!hasPrevPage}
-                className="h-8 w-8 p-0"
+                className="w-9 px-0"
+                aria-label={t("common.previous")}
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft />
               </Button>
               <div className="flex items-center justify-center min-w-[80px] text-sm">
                 <span className="font-medium">{page + 1}</span>
@@ -108,9 +108,10 @@ export default function HealthEventsList({ animalId }: HealthEventsListProps) {
                 size="sm"
                 onClick={() => setPage(page + 1)}
                 disabled={!hasNextPage}
-                className="h-8 w-8 p-0"
+                className="w-9 px-0"
+                aria-label={t("common.next")}
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight />
               </Button>
             </div>
           </div>

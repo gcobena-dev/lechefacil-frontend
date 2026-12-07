@@ -26,7 +26,7 @@ export default function DeviceSyncButton({ disabled, density, date, onImported }
         disabled={disabled}
         onClick={() => setWizardOpen(true)}
       >
-        <Download className="h-4 w-4 mr-2" />
+        <Download />
         {t("devices.importFromScale")}
       </Button>
 

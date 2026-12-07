@@ -4,6 +4,8 @@ import { Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts"
 import { Info } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatCard } from "@/components/ui/stat-card";
+import { SectionHeader } from "@/components/ui/page";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import ExportExcelButton from "@/components/common/ExportExcelButton";
@@ -53,7 +55,7 @@ export default function MarginReport() {
         <ExportExcelButton className="self-start" onExport={() => downloadMarginXlsx(range)} />
       </div>
 
-      <div className="flex items-start gap-2 rounded-md border border-info/20 bg-info/10 p-3 text-sm">
+      <div className="flex items-start gap-2 rounded-lg border border-info/20 bg-info/10 p-3 text-sm">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-info" />
         <p className="leading-relaxed">{t("costs.margin.explain")}</p>
       </div>
@@ -63,7 +65,7 @@ export default function MarginReport() {
       ) : isLoading || !totals ? (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-20" />
+            <Skeleton key={i} className="h-24 rounded-xl" />
           ))}
         </div>
       ) : (
@@ -94,7 +96,7 @@ export default function MarginReport() {
 
           {chartRows.length > 0 && (
             <Card>
-              <CardContent className="px-2 pt-4 sm:px-6">
+              <CardContent className="pt-[var(--card-p)]">
                 <ChartContainer config={config} className="h-[220px] sm:h-[260px] w-full aspect-auto">
                   <ComposedChart data={chartRows} margin={{ top: 5, right: 4, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -130,9 +132,8 @@ export default function MarginReport() {
           <MonthsTable rows={data!.months} totals={totals} money={money} tone={tone} />
 
           {totals.lots && totals.lots.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="font-semibold">{t("costs.margin.byLot")}</h3>
-              <p className="text-xs text-muted-foreground">{t("costs.margin.byLotHint")}</p>
+            <div className="space-y-3">
+              <SectionHeader title={t("costs.margin.byLot")} description={t("costs.margin.byLotHint")} />
               <MonthsTable rows={totals.lots} money={money} tone={tone} firstColumn={t("costs.lot")} />
             </div>
           )}
@@ -164,13 +165,12 @@ function Tile({
   strong?: boolean;
 }) {
   return (
-    <Card className={cn(strong && "border-primary/40")}>
-      <CardContent className="space-y-1 p-3 sm:p-4">
-        <p className="text-xs text-muted-foreground line-clamp-2">{label}</p>
-        <p className={cn("text-lg sm:text-2xl font-bold tabular-nums", valueClass)}>{value}</p>
-        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-      </CardContent>
-    </Card>
+    <StatCard
+      label={label}
+      value={valueClass ? <span className={valueClass}>{value}</span> : value}
+      hint={hint}
+      className={cn(strong && "border-primary/40")}
+    />
   );
 }
 
@@ -194,7 +194,7 @@ function MonthsTable({
     {/* Phones: one card per month (seven columns do not fit at 390 px) */}
     <ul className="space-y-2 sm:hidden">
       {all.map((m) => (
-        <li key={m.key} className={cn("rounded-md border p-3", m.key === "total" && "bg-muted/50")}>
+        <li key={m.key} className={cn("rounded-lg border p-3", m.key === "total" && "bg-muted/50")}>
           <div className="flex items-baseline justify-between gap-2">
             <span className="font-semibold">{m.label}</span>
             <span className={cn("font-bold tabular-nums", tone(m.iofc))}>{money(m.iofc)}</span>
@@ -215,7 +215,7 @@ function MonthsTable({
         </li>
       ))}
     </ul>
-    <div className="hidden rounded-md border overflow-x-auto sm:block">
+    <div className="hidden rounded-lg border overflow-x-auto sm:block">
       <Table>
         <TableHeader>
           <TableRow>

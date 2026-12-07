@@ -5,7 +5,10 @@ import ProtocolsDuePanel from "@/components/health/ProtocolsDuePanel";
 import HealthProtocolsPanel from "@/components/health/HealthProtocolsPanel";
 import MastitisPanel from "@/components/health/MastitisPanel";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Page, PageHeader, FilterBar } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
+import { StatCard } from "@/components/ui/stat-card";
 import ExportExcelButton from "@/components/common/ExportExcelButton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -124,7 +127,7 @@ export default function Health() {
       hint: t("health.summaryInWithdrawalHint"),
       value: summary.inWithdrawal,
       icon: AlertTriangle,
-      tone: summary.inWithdrawal > 0 ? "text-warning" : "text-muted-foreground",
+      tone: summary.inWithdrawal > 0 ? "text-warning-strong" : "text-muted-foreground",
     },
     {
       label: t("health.summaryThisMonth"),
@@ -143,80 +146,78 @@ export default function Health() {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("health.pageTitle")}</h1>
-          <p className="text-muted-foreground text-sm sm:text-base">{t("health.pageSubtitle")}</p>
-        </div>
-        <div className="flex shrink-0 gap-2">
-          <ExportExcelButton
-            compact
-            className="h-10"
-            onExport={() => exportHerdHealthRecordsXlsx(filters)}
-          />
-          {perms.writeHealth && (
+    <Page width="wide">
+      <PageHeader
+        title={t("health.pageTitle")}
+        description={t("health.pageSubtitle")}
+        actions={
           <>
-            <Button asChild variant="outline" title={t("health.bulkEventLong")}>
-              <Link to="/health/bulk">
-                <Users className="h-4 w-4 sm:mr-2" />
-                <span className="sr-only sm:not-sr-only">{t("health.bulkEvent")}</span>
-              </Link>
-            </Button>
-            <Button asChild className="hidden md:inline-flex">
-              <Link to="/health/new">
-                <Plus className="mr-2 h-4 w-4" />
-                {t("health.newEvent")}
-              </Link>
-            </Button>
+            <ExportExcelButton
+              size="default"
+              onExport={() => exportHerdHealthRecordsXlsx(filters)}
+            />
+            {perms.writeHealth && (
+              <>
+                <Button asChild variant="outline" title={t("health.bulkEventLong")}>
+                  <Link to="/health/bulk">
+                    <Users />
+                    {t("health.bulkEvent")}
+                  </Link>
+                </Button>
+                <Button asChild className="hidden md:inline-flex">
+                  <Link to="/health/new">
+                    <Plus />
+                    {t("health.newEvent")}
+                  </Link>
+                </Button>
+              </>
+            )}
           </>
-          )}
-        </div>
-      </div>
+        }
+      />
 
       {/* Summary: a compact strip on phones, cards on larger screens */}
       <div className="flex gap-3 overflow-x-auto pb-1 -mx-1 px-1 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible">
         {summaryCards.map((c) => (
-          <Card key={c.label} className="min-w-[150px] flex-1">
-            <CardContent className="p-3 sm:p-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs sm:text-sm font-medium text-muted-foreground">{c.label}</p>
-                <c.icon className={`h-4 w-4 shrink-0 ${c.tone}`} />
-              </div>
-              <div className="text-2xl font-bold mt-1">{isLoadingSummary ? <Skeleton className="h-7 w-10" /> : c.value}</div>
-              <p className="text-xs text-muted-foreground">{c.hint}</p>
-            </CardContent>
-          </Card>
+          <StatCard
+            key={c.label}
+            className="min-w-[150px] flex-1"
+            label={c.label}
+            value={isLoadingSummary ? <Skeleton className="h-7 w-10" /> : c.value}
+            hint={c.hint}
+            icon={c.icon}
+            iconClassName={c.tone}
+          />
         ))}
       </div>
 
       <Tabs value={tab} onValueChange={changeTab} className="space-y-4">
-        <TabsList className="w-full flex-nowrap justify-start overflow-x-auto h-auto">
-          <TabsTrigger value="history" className="flex shrink-0 items-center gap-1.5">
-            <History className="h-4 w-4" />
+        <TabsList>
+          <TabsTrigger value="history">
+            <History />
             {t("health.tabHistory")}
           </TabsTrigger>
-          <TabsTrigger value="due" className="flex shrink-0 items-center gap-1.5">
-            <CalendarCheck className="h-4 w-4" />
+          <TabsTrigger value="due">
+            <CalendarCheck />
             {t("protocols.dueTab")}
           </TabsTrigger>
-          <TabsTrigger value="protocols" className="flex shrink-0 items-center gap-1.5">
-            <ClipboardList className="h-4 w-4" />
+          <TabsTrigger value="protocols">
+            <ClipboardList />
             {t("protocols.tab")}
           </TabsTrigger>
-          <TabsTrigger value="mastitis" className="flex shrink-0 items-center gap-1.5">
-            <Droplets className="h-4 w-4" />
+          <TabsTrigger value="mastitis">
+            <Droplets />
             {t("udder.herdTitle")}
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="due" className="mt-0">
           <Card>
-            <CardHeader className="px-3 pb-3 sm:px-6">
-              <CardTitle className="text-lg">{t("protocols.dueTitle")}</CardTitle>
-              <p className="text-sm text-muted-foreground">{t("protocols.dueSubtitle")}</p>
+            <CardHeader>
+              <CardTitle>{t("protocols.dueTitle")}</CardTitle>
+              <CardDescription>{t("protocols.dueSubtitle")}</CardDescription>
             </CardHeader>
-            <CardContent className="px-3 sm:px-6">
+            <CardContent>
               <ProtocolsDuePanel />
             </CardContent>
           </Card>
@@ -224,11 +225,11 @@ export default function Health() {
 
         <TabsContent value="protocols" className="mt-0">
           <Card>
-            <CardHeader className="px-3 pb-3 sm:px-6">
-              <CardTitle className="text-lg">{t("protocols.title")}</CardTitle>
-              <p className="text-sm text-muted-foreground">{t("protocols.subtitle")}</p>
+            <CardHeader>
+              <CardTitle>{t("protocols.title")}</CardTitle>
+              <CardDescription>{t("protocols.subtitle")}</CardDescription>
             </CardHeader>
-            <CardContent className="px-3 sm:px-6">
+            <CardContent>
               <HealthProtocolsPanel />
             </CardContent>
           </Card>
@@ -236,11 +237,11 @@ export default function Health() {
 
         <TabsContent value="mastitis" className="mt-0">
           <Card>
-            <CardHeader className="px-3 pb-3 sm:px-6">
-              <CardTitle className="text-lg">{t("udder.herdTitle")}</CardTitle>
-              <p className="text-sm text-muted-foreground">{t("udder.herdSubtitle")}</p>
+            <CardHeader>
+              <CardTitle>{t("udder.herdTitle")}</CardTitle>
+              <CardDescription>{t("udder.herdSubtitle")}</CardDescription>
             </CardHeader>
-            <CardContent className="px-3 sm:px-6">
+            <CardContent>
               <MastitisPanel />
             </CardContent>
           </Card>
@@ -248,31 +249,32 @@ export default function Health() {
 
         <TabsContent value="history" className="mt-0">
       <Card>
-        <CardHeader className="space-y-3">
-          <CardTitle className="text-lg">{t("health.herdHistory")}</CardTitle>
-          <div className="grid gap-2 sm:grid-cols-[1fr_180px_180px]">
-            <div className="flex gap-1 min-w-0">
+        <CardHeader className="gap-3">
+          <CardTitle>{t("health.herdHistory")}</CardTitle>
+          <FilterBar>
+            <div className="flex min-w-0 gap-1">
               <div className="flex-1 min-w-0">
                 <SearchableAnimalSelect
                   value={animalId}
                   onValueChange={(v) => { setAnimalId(v); resetPage(); }}
                   placeholder={t("health.allAnimals")}
                   statusCodes=""
+                  size="sm"
                 />
               </div>
               {animalId && (
                 <Button
                   variant="ghost"
-                  size="icon"
+                  size="icon-sm"
                   aria-label={t("common.clear")}
                   onClick={() => { setAnimalId(""); resetPage(); }}
                 >
-                  <X className="h-4 w-4" />
+                  <X />
                 </Button>
               )}
             </div>
             <Select value={type} onValueChange={(v) => { setType(v as typeof type); resetPage(); }}>
-              <SelectTrigger aria-label={t("health.eventType")}>
+              <SelectTrigger size="sm" aria-label={t("health.eventType")} className="sm:w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -283,7 +285,7 @@ export default function Health() {
               </SelectContent>
             </Select>
             <Select value={period} onValueChange={(v) => { setPeriod(v as Period); resetPage(); }}>
-              <SelectTrigger aria-label={t("health.period")}>
+              <SelectTrigger size="sm" aria-label={t("health.period")} className="sm:w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -293,7 +295,7 @@ export default function Health() {
                 <SelectItem value="all">{t("health.allHistory")}</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </FilterBar>
           <div className="flex items-center gap-2">
             <Switch
               id="health-only-withdrawal"
@@ -311,28 +313,33 @@ export default function Health() {
               {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
             </div>
           ) : error ? (
-            <div className="text-center py-8 space-y-3">
-              <p className="text-destructive text-sm">{getApiErrorMessage(error, t("health.loadError"))}</p>
-              <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
-                <RefreshCw className="h-4 w-4 mr-2" />
-                {t("common.retry")}
-              </Button>
-            </div>
-          ) : visible.length === 0 ? (
-            <div className="text-center py-10">
-              <Heart className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
-              <p className="text-muted-foreground">
-                {hasFilters ? t("health.noEventsForFilters") : t("health.noHealthEvents")}
-              </p>
-              {!hasFilters && perms.writeHealth && (
-                <Button asChild variant="outline" className="mt-4">
-                  <Link to="/health/new">
-                    <Plus className="mr-2 h-4 w-4" />
-                    {t("health.newEvent")}
-                  </Link>
+            <EmptyState
+              size="sm"
+              icon={AlertTriangle}
+              title={getApiErrorMessage(error, t("health.loadError"))}
+              action={
+                <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
+                  <RefreshCw />
+                  {t("common.retry")}
                 </Button>
-              )}
-            </div>
+              }
+            />
+          ) : visible.length === 0 ? (
+            <EmptyState
+              size="sm"
+              icon={Heart}
+              title={hasFilters ? t("health.noEventsForFilters") : t("health.noHealthEvents")}
+              action={
+                !hasFilters && perms.writeHealth && (
+                  <Button asChild variant="outline">
+                    <Link to="/health/new">
+                      <Plus />
+                      {t("health.newEvent")}
+                    </Link>
+                  </Button>
+                )
+              }
+            />
           ) : (
             <>
               {/* Desktop */}
@@ -355,12 +362,12 @@ export default function Health() {
                         <TableCell className="whitespace-nowrap">{formatDateOnly(toDate(r.occurred_at))}</TableCell>
                         <TableCell className="font-medium">{animalLabel(r)}</TableCell>
                         <TableCell>
-                          <Badge variant="outline" className={TYPE_BADGE[r.event_type]}>{t(TYPE_KEYS[r.event_type])}</Badge>
+                          <Badge variant={TYPE_BADGE[r.event_type]}>{t(TYPE_KEYS[r.event_type])}</Badge>
                         </TableCell>
                         <TableCell className="max-w-[280px] truncate" title={recordDetail(r)}>{recordDetail(r) || "-"}</TableCell>
                         <TableCell className="whitespace-nowrap">
                           {r.withdrawal_until ? (
-                            <span className={isInWithdrawal(r) ? "text-warning font-medium" : "text-muted-foreground"}>
+                            <span className={isInWithdrawal(r) ? "text-warning-strong font-medium" : "text-muted-foreground"}>
                               {isInWithdrawal(r) ? t("health.withdrawalUntilShort", { date: formatDateOnly(r.withdrawal_until.slice(0, 10)) }) : formatDateOnly(r.withdrawal_until.slice(0, 10))}
                             </span>
                           ) : "-"}
@@ -370,15 +377,15 @@ export default function Health() {
                           <TableCell>
                             <Button
                               variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
+                              size="icon-sm"
+                              
                               aria-label={t("health.editRecordAria")}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 navigate(`/animals/${r.animal_id}/health/${r.id}/edit`);
                               }}
                             >
-                              <Pencil className="h-4 w-4" />
+                              <Pencil />
                             </Button>
                           </TableCell>
                         )}
@@ -395,18 +402,18 @@ export default function Health() {
                     key={r.id}
                     type="button"
                     onClick={() => openRecord(r)}
-                    className="w-full text-left border border-border rounded-lg p-3 bg-card active:bg-muted/50"
+                    className="w-full rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-muted/40 active:bg-muted/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="font-medium truncate">{animalLabel(r)}</div>
                         <div className="text-xs text-muted-foreground">{formatDateOnly(toDate(r.occurred_at))}</div>
                       </div>
-                      <Badge variant="outline" className={`shrink-0 ${TYPE_BADGE[r.event_type]}`}>{t(TYPE_KEYS[r.event_type])}</Badge>
+                      <Badge variant={TYPE_BADGE[r.event_type]} className="shrink-0">{t(TYPE_KEYS[r.event_type])}</Badge>
                     </div>
                     {recordDetail(r) && <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{recordDetail(r)}</p>}
                     {isInWithdrawal(r) && r.withdrawal_until && (
-                      <p className="text-xs text-warning font-medium mt-2">
+                      <p className="text-xs text-warning-strong font-medium mt-2">
                         {t("health.withdrawalUntilShort", { date: formatDateOnly(r.withdrawal_until!.slice(0, 10)) })}
                       </p>
                     )}
@@ -429,7 +436,7 @@ export default function Health() {
                     onClick={() => setPage((p) => Math.max(0, p - 1))}
                     disabled={page === 0 || isFetching}
                   >
-                    <ChevronLeft className="h-4 w-4 mr-1" />
+                    <ChevronLeft />
                     {t("common.previous")}
                   </Button>
                   <Button
@@ -439,7 +446,7 @@ export default function Health() {
                     disabled={(page + 1) * PAGE >= total || isFetching}
                   >
                     {t("common.next")}
-                    <ChevronRight className="h-4 w-4 ml-1" />
+                    <ChevronRight />
                   </Button>
                 </div>
               </div>
@@ -451,6 +458,6 @@ export default function Health() {
       </Tabs>
 
       {perms.writeHealth && <FloatingActionButton to="/health/new" ariaLabel={t("health.newEvent")} />}
-    </div>
+    </Page>
   );
 }

@@ -1,12 +1,15 @@
 import { useState } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, X } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Check, Inbox, X } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
+import { Page, PageHeader } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -26,16 +29,15 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { formatDate } from "@/utils/format";
 import { getApiErrorMessage } from "@/utils/errors";
 
-const statusVariant: Record<AccessRequestStatus, "default" | "secondary" | "destructive"> = {
-  pending: "default",
-  approved: "secondary",
+const statusVariant: Record<AccessRequestStatus, "warning" | "success" | "destructive"> = {
+  pending: "warning",
+  approved: "success",
   rejected: "destructive",
 };
 
 export default function AccessRequestDetail() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [rejectOpen, setRejectOpen] = useState(false);
@@ -88,29 +90,36 @@ export default function AccessRequestDetail() {
   });
 
   if (isLoading) {
-    return <div className="p-6 text-sm text-muted-foreground">{t("common.loading")}</div>;
+    return (
+      <Page width="narrow">
+        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-72 w-full rounded-xl" />
+      </Page>
+    );
   }
   if (!req) {
-    return <div className="p-6 text-sm text-muted-foreground">{t("accessRequests.notFound")}</div>;
+    return (
+      <Page width="narrow">
+        <PageHeader title={t("accessRequests.title")} back="/admin/requests" backLabel={t("common.back")} />
+        <Card>
+          <EmptyState size="sm" icon={Inbox} title={t("accessRequests.notFound")} />
+        </Card>
+      </Page>
+    );
   }
 
   return (
-    <div className="p-4 md:p-6 max-w-3xl mx-auto space-y-4">
-      <Button variant="ghost" size="sm" onClick={() => navigate("/admin/requests")}>
-        <ArrowLeft className="h-4 w-4 mr-1" /> {t("common.back")}
-      </Button>
+    <Page width="narrow">
+      <PageHeader
+        title={req.full_name}
+        description={req.email}
+        back="/admin/requests"
+        backLabel={t("common.back")}
+        meta={<Badge variant={statusVariant[req.status]}>{t(`accessRequests.status_${req.status}`)}</Badge>}
+      />
 
       <Card>
-        <CardHeader>
-          <div className="flex items-start justify-between">
-            <div>
-              <CardTitle className="text-xl">{req.full_name}</CardTitle>
-              <p className="text-sm text-muted-foreground">{req.email}</p>
-            </div>
-            <Badge variant={statusVariant[req.status]}>{t(`accessRequests.status_${req.status}`)}</Badge>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm">
+        <CardContent className="space-y-3 pt-[var(--card-p)] text-sm">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <div className="text-muted-foreground text-xs">{t("accessRequests.phone")}</div>
@@ -146,7 +155,7 @@ export default function AccessRequestDetail() {
                 {req.decided_at && t("accessRequests.decidedAt", { date: formatDate(req.decided_at) })}
               </div>
               {req.decision_notes && (
-                <div className="text-sm whitespace-pre-wrap bg-muted p-2 rounded">
+                <div className="whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm">
                   {req.decision_notes}
                 </div>
               )}
@@ -159,22 +168,20 @@ export default function AccessRequestDetail() {
           )}
 
           {req.status === "pending" && (
-            <div className="flex gap-2 pt-3 border-t">
+            <div className="flex flex-col-reverse gap-2 border-t pt-3 sm:flex-row sm:justify-end">
               <Button
                 onClick={() => doApprove()}
                 disabled={isApproving || isRejecting}
-                className="flex-1"
               >
-                <Check className="h-4 w-4 mr-1" />
+                <Check />
                 {isApproving ? t("accessRequests.approving") : t("accessRequests.approve")}
               </Button>
               <Button
                 variant="destructive"
                 onClick={() => setRejectOpen(true)}
                 disabled={isApproving || isRejecting}
-                className="flex-1"
               >
-                <X className="h-4 w-4 mr-1" />
+                <X />
                 {t("accessRequests.reject")}
               </Button>
             </div>
@@ -183,13 +190,12 @@ export default function AccessRequestDetail() {
       </Card>
 
       <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{t("accessRequests.rejectTitle")}</DialogTitle>
             <DialogDescription>{t("accessRequests.rejectDescription")}</DialogDescription>
           </DialogHeader>
-          <div className="space-y-2">
-            <Label htmlFor="rejectNotes">{t("accessRequests.rejectNotes")}</Label>
+          <Field label={t("accessRequests.rejectNotes")} htmlFor="rejectNotes">
             <Textarea
               id="rejectNotes"
               value={rejectNotes}
@@ -197,7 +203,7 @@ export default function AccessRequestDetail() {
               rows={4}
               placeholder={t("accessRequests.rejectNotesPlaceholder")}
             />
-          </div>
+          </Field>
           <DialogFooter>
             <Button variant="outline" onClick={() => setRejectOpen(false)} disabled={isRejecting}>
               {t("common.cancel")}
@@ -212,6 +218,6 @@ export default function AccessRequestDetail() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </Page>
   );
 }

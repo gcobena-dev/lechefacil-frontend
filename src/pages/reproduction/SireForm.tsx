@@ -11,10 +11,11 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Field, FieldGrid } from "@/components/ui/field";
+import { Page, PageHeader } from "@/components/ui/page";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function SireForm() {
   const { t } = useTranslation();
@@ -124,27 +125,18 @@ export default function SireForm() {
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <div className="space-y-4 p-4 md:p-6 max-w-2xl mx-auto">
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" aria-label={t("common.back")} onClick={() => navigate(-1)}>
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <h1 className="text-xl font-bold">
-          {isEditing ? t("reproduction.editSire") : t("reproduction.newSire")}
-        </h1>
-      </div>
+    <Page width="narrow">
+      <PageHeader
+        title={isEditing ? t("reproduction.editSire") : t("reproduction.newSire")}
+        back
+        backLabel={t("common.back")}
+      />
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
-            {isEditing ? t("reproduction.editSire") : t("reproduction.newSire")}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label>{t("reproduction.herdAnimal")}</Label>
+        <CardContent className="space-y-4 pt-[var(--card-p)]">
+          <Field label={t("reproduction.herdAnimal")} htmlFor="sire-herd-animal" hint={t("reproduction.herdAnimalHint")}>
             <Select value={animalId || "none"} onValueChange={handleAnimalChange}>
-              <SelectTrigger>
+              <SelectTrigger id="sire-herd-animal">
                 <SelectValue placeholder={t("reproduction.noHerdAnimal")} />
               </SelectTrigger>
               <SelectContent>
@@ -156,93 +148,87 @@ export default function SireForm() {
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-xs text-muted-foreground">{t("reproduction.herdAnimalHint")}</p>
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label>{t("reproduction.sireName")} *</Label>
-            <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={t("reproduction.sireNamePlaceholder")}
-              autoFocus
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label>{t("reproduction.sireBreed")}</Label>
-            <Select value={breedId || "none"} onValueChange={(v) => setBreedId(v === "none" ? "" : v)}>
-              <SelectTrigger aria-label={t("reproduction.sireBreed")}>
-                <SelectValue placeholder={t("reproduction.noBreed")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">{t("reproduction.noBreed")}</SelectItem>
-                {breeds.map((b) => (
-                  <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>{t("reproduction.shortCode")}</Label>
+          <FieldGrid>
+            <Field label={t("reproduction.sireName")} htmlFor="sire-name" required>
               <Input
+                id="sire-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={t("reproduction.sireNamePlaceholder")}
+                autoFocus
+              />
+            </Field>
+
+            <Field label={t("reproduction.sireBreed")} htmlFor="sire-breed">
+              <Select value={breedId || "none"} onValueChange={(v) => setBreedId(v === "none" ? "" : v)}>
+                <SelectTrigger id="sire-breed" aria-label={t("reproduction.sireBreed")}>
+                  <SelectValue placeholder={t("reproduction.noBreed")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{t("reproduction.noBreed")}</SelectItem>
+                  {breeds.map((b) => (
+                    <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+
+            <Field label={t("reproduction.shortCode")} htmlFor="sire-short-code">
+              <Input
+                id="sire-short-code"
                 value={shortCode}
                 onChange={(e) => setShortCode(e.target.value)}
                 placeholder={t("reproduction.shortCodePlaceholder")}
               />
-            </div>
-            <div className="space-y-2">
-              <Label>{t("reproduction.registryCode")}</Label>
+            </Field>
+            <Field label={t("reproduction.registryCode")} htmlFor="sire-registry-code">
               <Input
+                id="sire-registry-code"
                 value={registryCode}
                 onChange={(e) => setRegistryCode(e.target.value)}
                 placeholder={t("reproduction.registryCodePlaceholder")}
               />
-            </div>
-          </div>
+            </Field>
+          </FieldGrid>
 
-          <div className="space-y-2">
-            <Label>{t("reproduction.registryName")}</Label>
+          <Field label={t("reproduction.registryName")} htmlFor="sire-registry-name">
             <Input
+              id="sire-registry-name"
               value={registryName}
               onChange={(e) => setRegistryName(e.target.value)}
               placeholder={t("reproduction.registryNamePlaceholder")}
             />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label>{t("reproduction.geneticNotes")}</Label>
+          <Field label={t("reproduction.geneticNotes")} htmlFor="sire-genetic-notes">
             <Textarea
+              id="sire-genetic-notes"
               value={geneticNotes}
               onChange={(e) => setGeneticNotes(e.target.value)}
               placeholder={t("reproduction.geneticNotesPlaceholder")}
               rows={3}
             />
-          </div>
+          </Field>
 
           {isEditing && (
-            <div className="flex items-center justify-between">
-              <Label>{t("reproduction.active")}</Label>
-              <Switch checked={isActive} onCheckedChange={setIsActive} />
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor="sire-active">{t("reproduction.active")}</Label>
+              <Switch id="sire-active" checked={isActive} onCheckedChange={setIsActive} />
             </div>
           )}
 
-          <div className="flex gap-2 pt-4">
-            <Button variant="outline" onClick={() => navigate(-1)} className="flex-1">
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+            <Button variant="outline" onClick={() => navigate(-1)}>
               {t("reproduction.cancel")}
             </Button>
-            <Button
-              onClick={handleSubmit}
-              disabled={!name.trim() || isPending}
-              className="flex-1"
-            >
+            <Button onClick={handleSubmit} disabled={!name.trim() || isPending}>
               {isPending ? t("reproduction.saving") : t("reproduction.save")}
             </Button>
           </div>
         </CardContent>
       </Card>
-    </div>
+    </Page>
   );
 }

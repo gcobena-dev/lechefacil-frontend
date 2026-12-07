@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
 import { usePendingPregnancyChecks } from "@/hooks/useReproduction";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, ClipboardCheck } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
+import { Page, PageHeader } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PregnancyCheckDialog } from "@/components/reproduction/PregnancyCheckDialog";
 import { formatDateOnly } from "@/utils/format";
 import { toDate } from "@/utils/dateUtils";
@@ -15,31 +17,33 @@ const OVERDUE_DAYS = 50;
 
 export default function PendingPregnancyChecks() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { data: items, isLoading } = usePendingPregnancyChecks();
   const [checkDialogId, setCheckDialogId] = useState<string | null>(null);
 
   const pending = items ?? [];
 
   return (
-    <div className="space-y-4 p-4 md:p-6">
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/reproduction")} aria-label={t("common.back")}>
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <h1 className="text-xl font-bold">{t("reproduction.pendingPregnancyChecks")}</h1>
-      </div>
+    <Page width="default">
+      <PageHeader
+        title={t("reproduction.pendingPregnancyChecks")}
+        back="/reproduction"
+        backLabel={t("common.back")}
+      />
 
       {isLoading ? (
-        <div className="text-center py-8 text-muted-foreground">
-          {t("reproduction.loading")}
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-24 w-full rounded-xl" />
+          ))}
         </div>
       ) : pending.length === 0 ? (
-        <div className="text-center py-12 text-muted-foreground">
-          <ClipboardCheck className="h-12 w-12 mx-auto mb-3 opacity-20" />
-          <p>{t("reproduction.noPendingChecks")}</p>
-          <p className="text-sm mt-1">{t("reproduction.allChecksUpToDate")}</p>
-        </div>
+        <Card>
+          <EmptyState
+            icon={ClipboardCheck}
+            title={t("reproduction.noPendingChecks")}
+            description={t("reproduction.allChecksUpToDate")}
+          />
+        </Card>
       ) : (
         <div className="space-y-3">
           {pending.map((ins) => {
@@ -50,12 +54,12 @@ export default function PendingPregnancyChecks() {
             return (
               <Card
                 key={ins.id}
-                className="cursor-pointer hover:border-primary/50 active:bg-muted/50 transition-colors"
+                className="cursor-pointer transition-colors hover:border-primary/50 active:bg-muted/50"
                 onClick={() => setCheckDialogId(ins.id)}
               >
-                <CardContent className="p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="space-y-1">
+                <CardContent className="pt-[var(--card-p)]">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-1">
                       <p className="text-sm font-medium">
                         {ins.animal_tag || "-"}{ins.animal_name ? ` - ${ins.animal_name}` : ""}
                       </p>
@@ -77,7 +81,7 @@ export default function PendingPregnancyChecks() {
                       )}
                     </div>
                     <div className="flex flex-col items-end gap-2">
-                      <Badge variant={overdue ? "destructive" : "secondary"}>
+                      <Badge variant={overdue ? "destructive" : "info"}>
                         {overdue
                           ? t("reproduction.checkOverdue", { days: daysSince })
                           : `${daysSince} ${t("reproduction.daysSinceService").toLowerCase()}`}
@@ -107,6 +111,6 @@ export default function PendingPregnancyChecks() {
           onClose={() => setCheckDialogId(null)}
         />
       )}
-    </div>
+    </Page>
   );
 }

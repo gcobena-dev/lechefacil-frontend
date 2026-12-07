@@ -36,6 +36,16 @@ export function Field({ label, htmlFor, hint, error, required, className, childr
   );
 }
 
+/** Botones al pie de un formulario: a la derecha, el principal al final; apilados a todo el ancho en el celular. */
+export function FormActions({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn("flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end [&>*]:w-full sm:[&>*]:w-auto", className)}
+      {...props}
+    />
+  );
+}
+
 /** Rejilla de formulario: una columna en el celular, `cols` desde `sm`. */
 export function FieldGrid({ cols = 2, className, ...props }: React.HTMLAttributes<HTMLDivElement> & { cols?: 1 | 2 | 3 }) {
   return (

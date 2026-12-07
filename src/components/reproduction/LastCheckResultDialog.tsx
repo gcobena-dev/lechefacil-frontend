@@ -15,10 +15,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PregnancyCheckDialog } from "@/components/reproduction/PregnancyCheckDialog";
 
-const STATUS_VARIANTS: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
-  PENDING: "secondary",
-  CONFIRMED: "default",
-  OPEN: "outline",
+const STATUS_VARIANTS: Record<string, "info" | "success" | "warning" | "destructive" | "muted"> = {
+  PENDING: "info",
+  CONFIRMED: "success",
+  OPEN: "warning",
   LOST: "destructive",
 };
 
@@ -53,7 +53,7 @@ export default function LastCheckResultDialog({ inseminationId, isOpen, onClose 
           </DialogHeader>
 
           {isLoading || !data ? (
-            <p className="text-sm text-muted-foreground py-6 text-center">
+            <p className="py-6 text-center text-sm text-muted-foreground">
               {t("reproduction.lastCheckLoading")}
             </p>
           ) : (
@@ -61,7 +61,7 @@ export default function LastCheckResultDialog({ inseminationId, isOpen, onClose 
               {/* Resultado + servicio */}
               <div className="flex items-center justify-between gap-3">
                 <span className="text-muted-foreground">{t("reproduction.lastCheckResult")}</span>
-                <Badge variant={STATUS_VARIANTS[data.pregnancy_status] ?? "secondary"}>
+                <Badge variant={STATUS_VARIANTS[data.pregnancy_status] ?? "muted"}>
                   {t(`reproduction.${data.pregnancy_status.toLowerCase()}`)}
                 </Badge>
               </div>
@@ -141,21 +141,20 @@ export default function LastCheckResultDialog({ inseminationId, isOpen, onClose 
               {/* Notas */}
               {data.notes && (
                 <div className="pt-2 border-t">
-                  <p className="text-muted-foreground text-xs mb-1">{t("reproduction.notes")}</p>
+                  <p className="mb-1 text-xs text-muted-foreground">{t("reproduction.notes")}</p>
                   <p className="text-sm whitespace-pre-wrap">{data.notes}</p>
                 </div>
               )}
             </div>
           )}
 
-          <DialogFooter className="flex flex-col sm:flex-row gap-2">
-            <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">
+          <DialogFooter>
+            <Button variant="outline" onClick={onClose}>
               {t("reproduction.lastCheckClose")}
             </Button>
             {isAdmin && (
               <Button
                 onClick={() => setEditOpen(true)}
-                className="w-full sm:w-auto"
                 disabled={!data}
               >
                 {t("reproduction.lastCheckUpdateCheck")}

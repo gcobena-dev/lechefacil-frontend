@@ -84,4 +84,9 @@ export default {
   enterPinOnDevice: "Ingresa este código en el teclado de tu balanza",
   advancedApiKey: "Avanzado: API Key manual",
   couldNotGeneratePin: "No se pudo generar el PIN.",
+  copyPin: "Copiar PIN",
+  copied: "Copiado",
+  copyKey: "Copiar API Key",
+  showKey: "Mostrar API Key",
+  hideKey: "Ocultar API Key",
 };

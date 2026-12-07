@@ -19,9 +19,11 @@ export default function ReproductionShortcutCard({
   const interactive = !!onClick && !disabled;
   return (
     <Card
-      className={`${
-        interactive ? "cursor-pointer hover:border-primary/50 transition-colors" : "opacity-60"
-      }`}
+      className={
+        interactive
+          ? "cursor-pointer transition-colors hover:border-primary/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          : "opacity-60"
+      }
       onClick={interactive ? onClick : undefined}
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? 0 : undefined}
@@ -32,8 +34,8 @@ export default function ReproductionShortcutCard({
         }
       }}
     >
-      <CardContent className="p-4 flex items-center gap-3">
-        <div className="rounded-md bg-primary/10 p-2 shrink-0">
+      <CardContent className="flex items-center gap-3 p-4">
+        <div className="shrink-0 rounded-lg bg-primary/10 p-2">
           <Icon className="h-5 w-5 text-primary" />
         </div>
         <div className="flex-1 min-w-0">

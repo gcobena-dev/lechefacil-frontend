@@ -4,7 +4,9 @@ import { Plus, Trash2, RefreshCw, Copy, Check, Smartphone, Wifi, WifiOff, Eye, E
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
@@ -203,33 +205,37 @@ export default function DeviceSettings() {
   const formatDate = (dateString: string | null) => (dateString ? formatDateTime(dateString) : "-");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header + Add button */}
       <Card>
-        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0 pb-4">
+        <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle className="flex items-center gap-2">
             <Smartphone className="h-5 w-5" />
             {t("devices.title")}
           </CardTitle>
           <Button size="sm" className="w-full sm:w-auto" onClick={() => setIsCreateOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" />
+            <Plus />
             {t("devices.addDevice")}
           </Button>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="text-center py-8 text-muted-foreground">{t("common.loading")}</div>
-          ) : devices.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <Smartphone className="h-12 w-12 mx-auto mb-3 opacity-30" />
-              <p>{t("devices.noDevices")}</p>
-              <p className="text-sm mt-1">{t("devices.noDevicesHint")}</p>
+            <div className="space-y-2">
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-full" />
             </div>
+          ) : devices.length === 0 ? (
+            <EmptyState
+              size="sm"
+              icon={Smartphone}
+              title={t("devices.noDevices")}
+              description={t("devices.noDevicesHint")}
+            />
           ) : (
             <>
               {/* Desktop Table */}
               <div className="hidden lg:block">
-                <div className="rounded-md border overflow-x-auto">
+                <div className="overflow-x-auto rounded-lg border">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -247,23 +253,24 @@ export default function DeviceSettings() {
                           <TableCell className="font-medium">{device.name}</TableCell>
                           <TableCell>
                             <div className="flex items-center gap-1">
-                              <code className="text-xs bg-muted px-2 py-0.5 rounded">{device.api_key_masked}</code>
+                              <code className="rounded-md bg-muted px-2 py-0.5 text-xs">{device.api_key_masked}</code>
                               <Button
                                 variant="ghost"
-                                size="sm"
-                                className="h-7 w-7 p-0"
+                                size="icon-sm"
+                                
+                                aria-label={t("devices.regenerateKey")}
                                 onClick={() => {
                                   setSelectedDevice(device);
                                   setIsRegenDialogOpen(true);
                                 }}
                                 title={t("devices.regenerateKey")}
                               >
-                                <RefreshCw className="h-3.5 w-3.5" />
+                                <RefreshCw />
                               </Button>
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Badge variant={device.is_active ? "default" : "secondary"}>
+                            <Badge variant={device.is_active ? "success" : "muted"}>
                               {device.is_active ? t("common.active") : t("common.inactive")}
                             </Badge>
                           </TableCell>
@@ -278,19 +285,20 @@ export default function DeviceSettings() {
                                   onClick={() => handleGeneratePin(device)}
                                   disabled={generatingPin}
                                 >
-                                  <Link className="h-4 w-4 mr-1" />
+                                  <Link />
                                   {t("devices.pairDevice")}
                                 </Button>
                                 <Button
                                   variant="outline"
-                                  size="sm"
+                                  size="icon-sm"
                                   className="text-destructive hover:text-destructive"
+                                  aria-label={t("devices.deactivate")}
                                   onClick={() => {
                                     setSelectedDevice(device);
                                     setIsDeleteDialogOpen(true);
                                   }}
                                 >
-                                  <Trash2 className="h-4 w-4" />
+                                  <Trash2 />
                                 </Button>
                               </div>
                             )}
@@ -307,17 +315,17 @@ export default function DeviceSettings() {
                 {devices.map((device) => (
                   <div
                     key={device.id}
-                    className={`border border-border rounded-lg bg-card overflow-hidden ${!device.is_active ? "opacity-50" : ""}`}
+                    className={`overflow-hidden rounded-lg border bg-card ${!device.is_active ? "opacity-50" : ""}`}
                   >
                     <div className="px-3 pt-3 pb-2">
                       <div className="flex items-center justify-between">
                         <p className="font-medium text-sm truncate">{device.name}</p>
-                        <Badge variant={device.is_active ? "default" : "secondary"} className="ml-2 shrink-0">
+                        <Badge variant={device.is_active ? "success" : "muted"} className="ml-2 shrink-0">
                           {device.is_active ? t("common.active") : t("common.inactive")}
                         </Badge>
                       </div>
                       <div className="flex items-center gap-1 mt-1.5">
-                        <code className="text-xs bg-muted px-2 py-0.5 rounded">{device.api_key_masked}</code>
+                        <code className="rounded-md bg-muted px-2 py-0.5 text-xs">{device.api_key_masked}</code>
                       </div>
                     </div>
 
@@ -345,35 +353,34 @@ export default function DeviceSettings() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-8 text-xs"
                           onClick={() => handleGeneratePin(device)}
                           disabled={generatingPin}
                         >
-                          <Link className="h-3.5 w-3.5 mr-1" />
+                          <Link />
                           {t("devices.pairDevice")}
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-8 text-xs"
                           onClick={() => {
                             setSelectedDevice(device);
                             setIsRegenDialogOpen(true);
                           }}
                         >
-                          <RefreshCw className="h-3.5 w-3.5 mr-1" />
+                          <RefreshCw />
                           {t("devices.regenerateKeyShort")}
                         </Button>
                         <Button
                           variant="outline"
-                          size="sm"
-                          className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                          size="icon-sm"
+                          className="text-destructive hover:text-destructive"
+                          aria-label={t("devices.deactivate")}
                           onClick={() => {
                             setSelectedDevice(device);
                             setIsDeleteDialogOpen(true);
                           }}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 />
                         </Button>
                       </div>
                     )}
@@ -393,9 +400,8 @@ export default function DeviceSettings() {
             <DialogDescription>{t("devices.addDeviceDesc")}</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCreate}>
-            <div className="py-4 space-y-3">
-              <div className="space-y-2">
-                <Label htmlFor="device-name">{t("devices.deviceName")}</Label>
+            <div className="space-y-3 pb-4">
+              <Field label={t("devices.deviceName")} htmlFor="device-name">
                 <Input
                   id="device-name"
                   placeholder={t("devices.deviceNamePlaceholder")}
@@ -403,14 +409,14 @@ export default function DeviceSettings() {
                   onChange={(e) => setDeviceName(e.target.value)}
                   required
                 />
-              </div>
+              </Field>
             </div>
             <DialogFooter>
               <Button variant="outline" type="button" onClick={() => setIsCreateOpen(false)}>
                 {t("common.cancel")}
               </Button>
               <Button type="submit" disabled={creating || !deviceName.trim()}>
-                <Plus className="h-4 w-4 mr-2" />
+                <Plus />
                 {creating ? t("common.loading") : t("common.create")}
               </Button>
             </DialogFooter>
@@ -432,7 +438,7 @@ export default function DeviceSettings() {
             <DialogDescription>{t("devices.apiKeyWarning")}</DialogDescription>
           </DialogHeader>
           {createdDevice?.api_key && (
-            <div className="py-4">
+            <div>
               <div className="p-3 bg-muted rounded-lg space-y-3">
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">{t("devices.deviceName")}</p>
@@ -441,33 +447,35 @@ export default function DeviceSettings() {
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">API Key</p>
                   <div className="flex items-center gap-2">
-                    <code className="text-xs bg-background px-2 py-1.5 rounded border flex-1 break-all">
+                    <code className="flex-1 break-all rounded-md border bg-background px-2 py-1.5 text-xs">
                       {showKey ? createdDevice.api_key : "••••••••••••••••" + createdDevice.api_key.slice(-4)}
                     </code>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 w-8 p-0 shrink-0"
+                      className="w-9 shrink-0 px-0"
+                      aria-label={showKey ? t("devices.hideKey") : t("devices.showKey")}
                       onClick={() => setShowKey(!showKey)}
                     >
-                      {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      {showKey ? <EyeOff /> : <Eye />}
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 w-8 p-0 shrink-0"
+                      className="w-9 shrink-0 px-0"
+                      aria-label={t("devices.copyKey")}
                       onClick={() => copyToClipboard(createdDevice.api_key!, createdDevice.id)}
                     >
                       {copiedId === createdDevice.id ? (
-                        <Check className="h-3.5 w-3.5 text-success" />
+                        <Check className="text-success" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5" />
+                        <Copy />
                       )}
                     </Button>
                   </div>
                 </div>
               </div>
-              <div className="mt-3 p-2 border border-warning/25 bg-warning/10 rounded text-xs text-warning dark:text-warning">
+              <div className="mt-3 rounded-lg border border-warning/25 bg-warning/10 p-2 text-xs text-warning-strong">
                 {t("devices.apiKeyCopyReminder")}
               </div>
             </div>
@@ -492,12 +500,12 @@ export default function DeviceSettings() {
             <DialogDescription>{t("devices.regenerateKeyDesc")}</DialogDescription>
           </DialogHeader>
           {selectedDevice && (
-            <div className="py-4">
+            <div>
               <div className="p-3 bg-muted rounded-lg">
                 <p className="font-medium text-sm">{selectedDevice.name}</p>
                 <p className="text-xs text-muted-foreground mt-1">{t("devices.currentKey")}: {selectedDevice.api_key_masked}</p>
               </div>
-              <div className="mt-3 p-2 border border-warning/25 bg-warning/10 rounded text-xs text-warning dark:text-warning">
+              <div className="mt-3 rounded-lg border border-warning/25 bg-warning/10 p-2 text-xs text-warning-strong">
                 {t("devices.regenerateWarning")}
               </div>
             </div>
@@ -507,7 +515,7 @@ export default function DeviceSettings() {
               {t("common.cancel")}
             </Button>
             <Button onClick={handleRegenerate} disabled={regenerating}>
-              <RefreshCw className="h-4 w-4 mr-2" />
+              <RefreshCw />
               {regenerating ? t("common.loading") : t("devices.regenerateKey")}
             </Button>
           </DialogFooter>
@@ -522,7 +530,7 @@ export default function DeviceSettings() {
             <DialogDescription>{t("devices.deactivateDeviceDesc")}</DialogDescription>
           </DialogHeader>
           {selectedDevice && (
-            <div className="py-4">
+            <div>
               <div className="p-3 bg-muted rounded-lg">
                 <p className="font-medium text-sm">{selectedDevice.name}</p>
                 <p className="text-xs text-muted-foreground mt-1">
@@ -536,7 +544,7 @@ export default function DeviceSettings() {
               {t("common.cancel")}
             </Button>
             <Button variant="destructive" onClick={handleDeactivate} disabled={deactivating}>
-              <Trash2 className="h-4 w-4 mr-2" />
+              <Trash2 />
               {deactivating ? t("common.loading") : t("devices.deactivate")}
             </Button>
           </DialogFooter>
@@ -558,7 +566,7 @@ export default function DeviceSettings() {
             <DialogDescription>{t("devices.enterPinOnDevice")}</DialogDescription>
           </DialogHeader>
           {activePinData && (
-            <div className="py-4 space-y-4">
+            <div className="space-y-4">
               {/* Device name */}
               <div className="p-3 bg-muted rounded-lg">
                 <p className="text-xs text-muted-foreground mb-1">{t("devices.deviceName")}</p>
@@ -580,11 +588,11 @@ export default function DeviceSettings() {
                         onClick={() => copyToClipboard(activePinData.pin, "pin")}
                       >
                         {copiedId === "pin" ? (
-                          <Check className="h-3.5 w-3.5 mr-1 text-success" />
+                          <Check className="text-success" />
                         ) : (
-                          <Copy className="h-3.5 w-3.5 mr-1" />
+                          <Copy />
                         )}
-                        {copiedId === "pin" ? "Copiado" : "Copiar PIN"}
+                        {copiedId === "pin" ? t("devices.copied") : t("devices.copyPin")}
                       </Button>
                     </div>
                     <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -602,9 +610,8 @@ export default function DeviceSettings() {
                       variant="outline"
                       size="sm"
                       onClick={handleRegeneratePin}
-                      disabled={generatingPin}
-                    >
-                      <RefreshCw className="h-3.5 w-3.5 mr-1" />
+                      disabled={generatingPin}>
+                      <RefreshCw />
                       {generatingPin ? t("common.loading") : t("devices.generateNewPin")}
                     </Button>
                   </>
@@ -617,9 +624,9 @@ export default function DeviceSettings() {
                   <CollapsibleTrigger asChild>
                     <Button variant="ghost" size="sm" className="w-full justify-start text-xs text-muted-foreground">
                       {isAdvancedOpen ? (
-                        <ChevronDown className="h-3.5 w-3.5 mr-1" />
+                        <ChevronDown />
                       ) : (
-                        <ChevronRight className="h-3.5 w-3.5 mr-1" />
+                        <ChevronRight />
                       )}
                       {t("devices.advancedApiKey")}
                     </Button>
@@ -628,31 +635,33 @@ export default function DeviceSettings() {
                     <div className="mt-2 p-3 bg-muted rounded-lg space-y-2">
                       <p className="text-xs text-muted-foreground">API Key</p>
                       <div className="flex items-center gap-2">
-                        <code className="text-xs bg-background px-2 py-1.5 rounded border flex-1 break-all">
+                        <code className="flex-1 break-all rounded-md border bg-background px-2 py-1.5 text-xs">
                           {showKey ? activePinData.apiKey : "••••••••••••••••" + activePinData.apiKey.slice(-4)}
                         </code>
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-8 w-8 p-0 shrink-0"
+                          className="w-9 shrink-0 px-0"
+                          aria-label={showKey ? t("devices.hideKey") : t("devices.showKey")}
                           onClick={() => setShowKey(!showKey)}
                         >
-                          {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                          {showKey ? <EyeOff /> : <Eye />}
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-8 w-8 p-0 shrink-0"
+                          className="w-9 shrink-0 px-0"
+                          aria-label={t("devices.copyKey")}
                           onClick={() => copyToClipboard(activePinData.apiKey!, "apikey")}
                         >
                           {copiedId === "apikey" ? (
-                            <Check className="h-3.5 w-3.5 text-success" />
+                            <Check className="text-success" />
                           ) : (
-                            <Copy className="h-3.5 w-3.5" />
+                            <Copy />
                           )}
                         </Button>
                       </div>
-                      <div className="mt-2 p-2 border border-warning/25 bg-warning/10 rounded text-xs text-warning dark:text-warning">
+                      <div className="mt-2 rounded-lg border border-warning/25 bg-warning/10 p-2 text-xs text-warning-strong">
                         {t("devices.apiKeyCopyReminder")}
                       </div>
                     </div>

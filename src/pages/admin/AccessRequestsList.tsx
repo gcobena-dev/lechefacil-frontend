@@ -4,6 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Page, PageHeader } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Inbox } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { listAccessRequests } from "@/services/accessRequests";
 import type { AccessRequestStatus } from "@/services/types";
@@ -16,9 +20,9 @@ const TAB_LABELS: { value: AccessRequestStatus; labelKey: string }[] = [
   { value: "rejected", labelKey: "accessRequests.tabRejected" },
 ];
 
-const statusVariant: Record<AccessRequestStatus, "default" | "secondary" | "destructive"> = {
-  pending: "default",
-  approved: "secondary",
+const statusVariant: Record<AccessRequestStatus, "warning" | "success" | "destructive"> = {
+  pending: "warning",
+  approved: "success",
   rejected: "destructive",
 };
 
@@ -31,11 +35,8 @@ export default function AccessRequestsList() {
   });
 
   return (
-    <div className="p-4 md:p-6 space-y-4 max-w-5xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold">{t("accessRequests.title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("accessRequests.subtitle")}</p>
-      </div>
+    <Page width="default">
+      <PageHeader title={t("accessRequests.title")} description={t("accessRequests.subtitle")} />
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as AccessRequestStatus)}>
         <TabsList>
@@ -47,17 +48,25 @@ export default function AccessRequestsList() {
         </TabsList>
       </Tabs>
 
-      {isLoading && <div className="text-sm text-muted-foreground">{t("common.loading")}</div>}
+      {isLoading && (
+        <div className="grid gap-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-40 w-full rounded-xl" />
+          ))}
+        </div>
+      )}
       {!isLoading && data && data.items.length === 0 && (
-        <div className="text-sm text-muted-foreground">{t("accessRequests.empty")}</div>
+        <Card>
+          <EmptyState size="sm" icon={Inbox} title={t("accessRequests.empty")} />
+        </Card>
       )}
 
       <div className="grid gap-3">
         {data?.items.map((req) => (
           <Card key={req.id}>
-            <CardHeader className="pb-2">
+            <CardHeader className="pb-3">
               <div className="flex items-start justify-between gap-2">
-                <CardTitle className="text-base">
+                <CardTitle>
                   {req.full_name} — {req.farm_name}
                 </CardTitle>
                 <Badge variant={statusVariant[req.status]}>{t(`accessRequests.status_${req.status}`)}</Badge>
@@ -90,6 +99,6 @@ export default function AccessRequestsList() {
           </Card>
         ))}
       </div>
-    </div>
+    </Page>
   );
 }

@@ -5,6 +5,8 @@ import { createHealthRecord } from "@/services/healthRecords";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
+import { DateInput } from "@/components/ui/date-input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -90,8 +92,7 @@ export default function VaccinationForm({ animalId, redirectTo }: VaccinationFor
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="occurred_at">{t("health.dateAndTime")} *</Label>
+          <Field label={t("health.dateAndTime")} htmlFor="occurred_at" required>
             <Input
               type="datetime-local"
               id="occurred_at"
@@ -100,10 +101,9 @@ export default function VaccinationForm({ animalId, redirectTo }: VaccinationFor
               onChange={handleChange}
               required
             />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="vaccine_name">{t("health.vaccineName")} *</Label>
+          <Field label={t("health.vaccineName")} htmlFor="vaccine_name" required>
             <Input
               type="text"
               id="vaccine_name"
@@ -113,7 +113,7 @@ export default function VaccinationForm({ animalId, redirectTo }: VaccinationFor
               onChange={handleChange}
               required
             />
-          </div>
+          </Field>
 
           <div className="flex items-center space-x-2">
             <Checkbox
@@ -132,20 +132,17 @@ export default function VaccinationForm({ animalId, redirectTo }: VaccinationFor
           </div>
 
           {formData.has_next_dose && (
-            <div className="space-y-2">
-              <Label htmlFor="next_dose_date">{t("health.nextDoseDate")}</Label>
-              <Input
-                type="date"
+            <Field label={t("health.nextDoseDate")} htmlFor="next_dose_date">
+              <DateInput
                 id="next_dose_date"
                 name="next_dose_date"
                 value={formData.next_dose_date}
                 onChange={handleChange}
               />
-            </div>
+            </Field>
           )}
 
-          <div className="space-y-2">
-            <Label htmlFor="veterinarian">{t("health.veterinarian")}</Label>
+          <Field label={t("health.veterinarian")} htmlFor="veterinarian">
             <Input
               type="text"
               id="veterinarian"
@@ -154,10 +151,9 @@ export default function VaccinationForm({ animalId, redirectTo }: VaccinationFor
               value={formData.veterinarian}
               onChange={handleChange}
             />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="notes">{t("health.notes")}</Label>
+          <Field label={t("health.notes")} htmlFor="notes">
             <Textarea
               id="notes"
               name="notes"
@@ -166,10 +162,9 @@ export default function VaccinationForm({ animalId, redirectTo }: VaccinationFor
               onChange={handleChange}
               rows={4}
             />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="cost">{t("health.cost")}</Label>
+          <Field label={t("health.cost")} htmlFor="cost">
             <Input
               type="text"
               inputMode="decimal"
@@ -179,19 +174,14 @@ export default function VaccinationForm({ animalId, redirectTo }: VaccinationFor
               value={formData.cost}
               onChange={handleChange}
             />
-          </div>
+          </Field>
 
-          <div className="flex flex-col sm:flex-row gap-2 pt-4">
-            <Button type="submit" disabled={createMutation.isPending} className="w-full sm:w-auto">
-              {createMutation.isPending ? t("health.saving") : t("health.saveVaccination")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => navigate(backTo)}
-              className="w-full sm:w-auto"
-            >
+          <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
+            <Button type="button" variant="outline" onClick={() => navigate(backTo)}>
               {t("health.cancel")}
+            </Button>
+            <Button type="submit" disabled={createMutation.isPending}>
+              {createMutation.isPending ? t("health.saving") : t("health.saveVaccination")}
             </Button>
           </div>
         </form>

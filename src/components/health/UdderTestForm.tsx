@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DateInput } from "@/components/ui/date-input";
+import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
@@ -91,21 +93,18 @@ export default function UdderTestForm({ animalId, onDone }: Props) {
   return (
     <form onSubmit={submit} className="space-y-4 rounded-lg border p-3 sm:p-4" aria-label={t("udder.registerTest")}>
       <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1.5">
-          <Label htmlFor="udder-date">{t("udder.testedOn")}</Label>
-          <Input
+        <Field label={t("udder.testedOn")} htmlFor="udder-date">
+          <DateInput
             id="udder-date"
-            type="date"
             value={testedOn}
             max={getTodayLocalDateString()}
             onChange={(e) => setTestedOn(e.target.value)}
             required
           />
-        </div>
-        <div className="space-y-1.5">
-          <Label>{t("udder.method")}</Label>
+        </Field>
+        <Field label={t("udder.method")} htmlFor="udder-method">
           <Select value={method} onValueChange={(v) => setMethod(v as UdderMethod)}>
-            <SelectTrigger aria-label={t("udder.method")}>
+            <SelectTrigger id="udder-method" aria-label={t("udder.method")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -113,7 +112,7 @@ export default function UdderTestForm({ animalId, onDone }: Props) {
               <SelectItem value="CCS">{t("udder.methodCCS")}</SelectItem>
             </SelectContent>
           </Select>
-        </div>
+        </Field>
       </div>
 
       {method === "CMT" && (
@@ -124,7 +123,7 @@ export default function UdderTestForm({ animalId, onDone }: Props) {
               type="button"
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-xs"
+              className="px-2 text-xs"
               onClick={() => setQuarters({ AI: "N", AD: "N", PI: "N", PD: "N" })}
             >
               {t("udder.allNegative")}
@@ -165,8 +164,7 @@ export default function UdderTestForm({ animalId, onDone }: Props) {
         </div>
       )}
 
-      <div className="space-y-1.5">
-        <Label htmlFor="udder-scc">{method === "CCS" ? t("udder.scc") : t("udder.sccOptional")}</Label>
+      <Field label={method === "CCS" ? t("udder.scc") : t("udder.sccOptional")} htmlFor="udder-scc">
         <Input
           id="udder-scc"
           type="text"
@@ -176,14 +174,13 @@ export default function UdderTestForm({ animalId, onDone }: Props) {
           onChange={(e) => setScc(e.target.value.replace(/[^\d]/g, ""))}
           placeholder="200"
         />
-      </div>
+      </Field>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="udder-notes">{t("udder.notes")}</Label>
+      <Field label={t("udder.notes")} htmlFor="udder-notes">
         <Textarea id="udder-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
-      </div>
+      </Field>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <p className="text-sm font-medium text-destructive">{error}</p>}
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {onDone && (

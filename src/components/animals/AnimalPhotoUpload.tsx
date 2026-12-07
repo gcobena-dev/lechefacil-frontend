@@ -87,7 +87,7 @@ export function AnimalPhotoUpload({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={`
-            border-2 border-dashed rounded-lg p-8 text-center cursor-pointer
+            border-2 border-dashed rounded-xl p-8 text-center cursor-pointer
             transition-colors duration-200
             ${
               isDragging
@@ -140,8 +140,11 @@ export function AnimalPhotoUpload({
                 </button>
                 <button
                   onClick={() => handleRemovePhoto(photo.id)}
-                  className="absolute top-2 right-2 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                  // Always visible: phones have no hover
+                  className="absolute top-2 right-2 rounded-full bg-destructive p-1.5 text-destructive-foreground shadow-lg"
                   type="button"
+                  aria-label={t('animals.removePhoto')}
+                  title={t('animals.removePhoto')}
                 >
                   <X className="h-4 w-4" />
                 </button>

@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, RefreshCw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
+import { FilterBar } from "@/components/ui/page";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -22,14 +24,13 @@ import { createHealthRecordsBulk } from "@/services/healthRecords";
 import { formatDateOnly } from "@/utils/format";
 import { toLocalOffsetISO } from "@/utils/dateUtils";
 import { getApiErrorMessage } from "@/utils/errors";
-import { statusTone } from "@/utils/status-colors";
 import { invalidateProtocolQueries } from "@/lib/queryInvalidation";
 import { cn } from "@/lib/utils";
 
-const STATUS_TONE: Record<ProtocolDueStatus, string> = {
-  OVERDUE: statusTone.destructive,
-  DUE: statusTone.warning,
-  UPCOMING: statusTone.neutral,
+const STATUS_VARIANT: Record<ProtocolDueStatus, "destructive" | "warning" | "muted"> = {
+  OVERDUE: "destructive",
+  DUE: "warning",
+  UPCOMING: "muted",
 };
 
 const keyOf = (i: ProtocolDueItem) => `${i.protocol_id}:${i.animal.id}`;
@@ -113,9 +114,9 @@ export default function ProtocolsDuePanel() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+      <FilterBar>
         <Select value={within} onValueChange={(v) => { setWithin(v); setSelected([]); }}>
-          <SelectTrigger className="sm:w-[180px]" aria-label={t("protocols.withinDays")}>
+          <SelectTrigger size="sm" className="sm:w-44" aria-label={t("protocols.withinDays")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -125,7 +126,7 @@ export default function ProtocolsDuePanel() {
           </SelectContent>
         </Select>
         <Select value={protocolId} onValueChange={(v) => { setProtocolId(v); setSelected([]); }}>
-          <SelectTrigger className="sm:w-[220px]" aria-label={t("protocols.allProtocols")}>
+          <SelectTrigger size="sm" className="sm:w-56" aria-label={t("protocols.allProtocols")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -139,7 +140,7 @@ export default function ProtocolsDuePanel() {
         </Select>
         {perms.writeHealth && items.length > 0 && (
           <Button
-            className="col-span-2 sm:ml-auto"
+            className="sm:ml-auto"
             size="sm"
             disabled={apply.isPending}
             onClick={() => setConfirming(selectedItems.length ? selectedItems : items)}
@@ -149,7 +150,7 @@ export default function ProtocolsDuePanel() {
               : t("protocols.applyAll", { count: items.length })}
           </Button>
         )}
-      </div>
+      </FilterBar>
 
       {isLoading ? (
         <div className="space-y-2">
@@ -157,19 +158,19 @@ export default function ProtocolsDuePanel() {
           <Skeleton className="h-14 w-full" />
         </div>
       ) : error ? (
-        <div className="space-y-2 py-6 text-center">
-          <p className="text-sm text-destructive">{getApiErrorMessage(error, t("protocols.loadError"))}</p>
-          <Button variant="outline" size="sm" onClick={() => refetch()}>
-            <RefreshCw className="mr-2 h-4 w-4" />
-            {t("common.retry")}
-          </Button>
-        </div>
+        <EmptyState
+          size="sm"
+          icon={AlertTriangle}
+          title={getApiErrorMessage(error, t("protocols.loadError"))}
+          action={
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              <RefreshCw />
+              {t("common.retry")}
+            </Button>
+          }
+        />
       ) : items.length === 0 ? (
-        <div className="py-10 text-center">
-          <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-success" />
-          <p className="font-medium">{t("protocols.noneDue")}</p>
-          <p className="text-sm text-muted-foreground">{t("protocols.noneDueHint")}</p>
-        </div>
+        <EmptyState size="sm" icon={CheckCircle2} title={t("protocols.noneDue")} description={t("protocols.noneDueHint")} />
       ) : (
         <div className="rounded-lg border">
           {perms.writeHealth && (
@@ -200,7 +201,7 @@ export default function ProtocolsDuePanel() {
                         {i.animal.tag}
                         {i.animal.name ? ` · ${i.animal.name}` : ""}
                       </Link>
-                      <Badge variant="outline" className={cn("text-[11px]", STATUS_TONE[i.status])}>
+                      <Badge variant={STATUS_VARIANT[i.status]}>
                         {t(`protocols.status.${i.status}`)}
                       </Badge>
                     </div>
@@ -212,7 +213,7 @@ export default function ProtocolsDuePanel() {
                   </div>
                   {perms.writeHealth && (
                     <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center">
-                      <Button size="sm" className="h-8" disabled={apply.isPending} onClick={() => apply.mutate([i])}>
+                      <Button size="sm" disabled={apply.isPending} onClick={() => apply.mutate([i])}>
                         {t("protocols.apply")}
                       </Button>
                       <Link

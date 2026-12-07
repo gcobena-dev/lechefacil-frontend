@@ -11,10 +11,10 @@ interface InseminationCardProps {
   onClick?: () => void;
 }
 
-const STATUS_VARIANTS: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
-  PENDING: "secondary",
-  CONFIRMED: "default",
-  OPEN: "outline",
+const STATUS_VARIANTS: Record<string, "info" | "success" | "warning" | "destructive" | "muted"> = {
+  PENDING: "info",
+  CONFIRMED: "success",
+  OPEN: "warning",
   LOST: "destructive",
 };
 
@@ -62,7 +62,7 @@ export function InseminationCard({
             )}
           </div>
           <div className="flex flex-col items-end gap-1">
-            <Badge variant={STATUS_VARIANTS[insemination.pregnancy_status] || "secondary"}>
+            <Badge variant={STATUS_VARIANTS[insemination.pregnancy_status] || "muted"}>
               {statusLabel}
             </Badge>
             <span className="text-xs text-muted-foreground">

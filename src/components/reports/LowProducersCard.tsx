@@ -4,6 +4,7 @@ import { ChevronRight, TrendingDown } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ReproStatusBadge } from "@/components/animals/ReproStatusBadge";
 import type { ReproStatus } from "@/services/types";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -38,9 +39,9 @@ export default function LowProducersCard() {
         ) : error ? (
           <p className="text-sm text-destructive">{getApiErrorMessage(error, t("reports.lowProducers.loadError"))}</p>
         ) : !data || data.items.length === 0 ? (
-          <p className="py-4 text-center text-sm text-muted-foreground">{t("reports.lowProducers.empty")}</p>
+          <EmptyState size="sm" icon={TrendingDown} title={t("reports.lowProducers.empty")} />
         ) : (
-          <ul className="divide-y rounded-md border">
+          <ul className="divide-y rounded-lg border">
             {data.items.map((c) => (
               <li key={c.animal_id}>
                 <Link
@@ -61,7 +62,7 @@ export default function LowProducersCard() {
                     <p className="text-sm text-muted-foreground leading-relaxed">{c.reason}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
-                    <Badge variant="outline" className="border-destructive/40 text-destructive tabular-nums">
+                    <Badge variant="destructive" className="tabular-nums">
                       {c.change_pct > 0 ? "+" : ""}
                       {c.change_pct}%
                     </Badge>

@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 
 interface EditProductionDialogProps {
@@ -116,8 +116,11 @@ export default function EditProductionDialog({
           </div>
 
           {/* Input quantity */}
-          <div className="space-y-2">
-            <Label htmlFor="edit-input-quantity">{t("milk.newQuantity")}</Label>
+          <Field
+            label={t("milk.newQuantity")}
+            htmlFor="edit-input-quantity"
+            hint={`${t("milk.currentValue")}: ${production.input_quantity} ${production.input_unit.toUpperCase()}`}
+          >
             <div className="flex items-center gap-2">
               <Input
                 id="edit-input-quantity"
@@ -132,27 +135,23 @@ export default function EditProductionDialog({
                 {production.input_unit.toUpperCase()}
               </span>
             </div>
-            <p className="text-xs text-muted-foreground">
-              {t("milk.currentValue")}: {production.input_quantity} {production.input_unit.toUpperCase()}
-            </p>
-          </div>
+          </Field>
 
           {/* Notes */}
-          <div className="space-y-2">
-            <Label htmlFor="edit-notes">{t("milk.notes")}</Label>
+          <Field label={t("milk.notes")} htmlFor="edit-notes">
             <Textarea
               id="edit-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
             />
-          </div>
+          </Field>
         </div>
 
-        <DialogFooter className="gap-2 sm:justify-between">
+        <DialogFooter className="sm:justify-between">
           {perms.deleteMilk ? (
             <Button variant="ghost" className="text-destructive hover:text-destructive sm:mr-auto" onClick={() => setConfirmDelete(true)}>
-              <Trash2 className="h-4 w-4 mr-2" />
+              <Trash2 />
               {t("common.delete")}
             </Button>
           ) : <span />}

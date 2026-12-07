@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { controlVariants, floatingItem } from "@/components/ui/control";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Check, ChevronsUpDown, Search } from "lucide-react";
@@ -14,6 +14,8 @@ interface SearchableAnimalSelectProps {
   onValueChange: (value: string) => void;
   placeholder?: string;
   statusCodes?: string;
+  /** `sm` en barras de filtros (ver control.ts) */
+  size?: "default" | "sm";
 }
 
 export default function SearchableAnimalSelect({
@@ -21,6 +23,7 @@ export default function SearchableAnimalSelect({
   onValueChange,
   placeholder = "Seleccionar animal...",
   statusCodes = "LACTATING",
+  size = "default",
 }: SearchableAnimalSelectProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -93,25 +96,26 @@ export default function SearchableAnimalSelect({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
-          variant="outline"
+        <button
+          type="button"
           role="combobox"
           aria-expanded={open}
-          className="w-full justify-between"
+          className={cn(controlVariants({ size }), "justify-between gap-2 text-left")}
         >
-          <span className="truncate">
+          <span className={cn("truncate", !selectedAnimal && "text-muted-foreground")}>
             {selectedAnimal
               ? [selectedAnimal.tag, selectedAnimal.name].filter(Boolean).join(" · ")
               : placeholder}
           </span>
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-        </Button>
+          <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+        </button>
       </PopoverTrigger>
       <PopoverContent className="w-[min(400px,calc(100vw-2rem))] p-0" align="start">
         <div className="p-2">
           <div className="relative">
-            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+              size="sm"
               placeholder={t("common.searchByNameOrTag")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -122,7 +126,7 @@ export default function SearchableAnimalSelect({
         </div>
         <div ref={listRef} className="max-h-60 overflow-y-auto" onScroll={onScroll}>
           {items.length === 0 && !loading ? (
-            <div className="p-4 text-center text-muted-foreground">
+            <div className="p-4 text-center text-sm text-muted-foreground">
               {searchQuery ? t("common.noResults") : t("common.noAnimalsAvailable")}
             </div>
           ) : (
@@ -131,7 +135,8 @@ export default function SearchableAnimalSelect({
                 <div
                   key={animal.id}
                   className={cn(
-                    "flex items-center space-x-2 rounded-md px-2 py-2 cursor-pointer hover:bg-accent",
+                    floatingItem,
+                    "cursor-pointer hover:bg-accent",
                     value === animal.id && "bg-accent"
                   )}
                   onClick={() => {

@@ -7,9 +7,12 @@ import {
   Clock,
   RefreshCw,
   Trash2,
+  Wifi,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Page, PageHeader } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -68,20 +71,20 @@ export default function PendingSync() {
   const statusBadge = (op: OutboxOp) => {
     if (op.status === "conflict")
       return (
-        <Badge variant="destructive" className="gap-1">
+        <Badge variant="destructive">
           <AlertTriangle className="h-3 w-3" />
           {t("offline.statusConflict")}
         </Badge>
       );
     if (op.status === "failed")
       return (
-        <Badge variant="destructive" className="gap-1">
+        <Badge variant="destructive">
           <AlertTriangle className="h-3 w-3" />
           {t("offline.statusFailed")}
         </Badge>
       );
     return (
-      <Badge variant="secondary" className="gap-1">
+      <Badge variant="info">
         <Clock className="h-3 w-3" />
         {t("offline.statusPending")}
       </Badge>
@@ -89,49 +92,43 @@ export default function PendingSync() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 px-4">
-      <div className="text-center">
-        <div className="mx-auto w-12 h-12 sm:w-16 sm:h-16 bg-primary rounded-full flex items-center justify-center mb-4">
-          <CloudOff className="w-6 h-6 sm:w-8 sm:h-8 text-primary-foreground" />
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
-          {t("offline.pendingTitle")}
-        </h1>
-        <p className="text-muted-foreground text-sm sm:text-base">
-          {t("offline.pendingSubtitle")}
-        </p>
-      </div>
+    <Page width="default">
+      <PageHeader
+        title={t("offline.pendingTitle")}
+        description={t("offline.pendingSubtitle")}
+        actions={
+          <Button onClick={handleSync} disabled={syncing || ops.length === 0}>
+            <RefreshCw className={syncing ? "animate-spin" : ""} />
+            {t("offline.syncNow")}
+          </Button>
+        }
+      />
 
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="text-sm text-muted-foreground">
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        {online ? <Wifi className="h-4 w-4 shrink-0" /> : <CloudOff className="h-4 w-4 shrink-0" />}
+        <span>
           {online ? t("offline.connected") : t("offline.noConnection")}
           {pending > 0 && ` · ${t("offline.pendingCount", { count: pending })}`}
           {needsAttention > 0 &&
             ` · ${t("offline.needsAttention", { count: needsAttention })}`}
-        </div>
-        <Button onClick={handleSync} disabled={syncing || ops.length === 0}>
-          <RefreshCw className={`h-4 w-4 mr-2 ${syncing ? "animate-spin" : ""}`} />
-          {t("offline.syncNow")}
-        </Button>
+        </span>
       </div>
 
       {ops.length === 0 && (
         <Card>
-          <CardContent className="py-12 text-center space-y-2">
-            <CheckCircle2 className="h-10 w-10 mx-auto text-primary" />
-            <p className="font-medium">{t("offline.allSynced")}</p>
-            <p className="text-sm text-muted-foreground">
-              {t("offline.allSyncedDesc")}
-            </p>
-          </CardContent>
+          <EmptyState
+            icon={CheckCircle2}
+            title={t("offline.allSynced")}
+            description={t("offline.allSyncedDesc")}
+          />
         </Card>
       )}
 
       {ops.map((op) => (
         <Card key={op.id}>
-          <CardHeader className="pb-3">
+          <CardHeader>
             <div className="flex items-start justify-between gap-3 flex-wrap">
-              <CardTitle className="text-base">{kindLabel(op)}</CardTitle>
+              <CardTitle>{kindLabel(op)}</CardTitle>
               {statusBadge(op)}
             </div>
             <p className="text-xs text-muted-foreground">
@@ -155,14 +152,14 @@ export default function PendingSync() {
             )}
 
             {op.meta.entries && op.meta.entries.length > 0 && (
-              <div className="rounded-md border border-border divide-y divide-border max-h-56 overflow-y-auto">
+              <div className="max-h-56 divide-y divide-border overflow-y-auto rounded-lg border border-border">
                 {op.meta.entries.map((e) => (
                   <div
                     key={e.animalId}
                     className="flex items-center justify-between px-3 py-2 text-sm"
                   >
                     <span className="truncate">{animalName(e.animalId)}</span>
-                    <span className="font-mono shrink-0">
+                    <span className="shrink-0 tabular-nums">
                       {e.volumeL.toFixed(1)} L
                     </span>
                   </div>
@@ -171,7 +168,7 @@ export default function PendingSync() {
             )}
 
             {op.lastError && (
-              <div className="rounded-md bg-destructive/10 border border-destructive/20 p-3 space-y-2">
+              <div className="space-y-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3">
                 <p className="text-sm text-foreground">{op.lastError.message}</p>
                 {op.lastError.conflicts?.map((c, i) => (
                   <p key={i} className="text-xs text-muted-foreground">
@@ -192,20 +189,20 @@ export default function PendingSync() {
               </div>
             )}
 
-            <div className="flex items-center gap-2 justify-end">
+            <div className="flex items-center justify-end gap-2">
               {op.status !== "pending" && (
                 <Button variant="outline" size="sm" onClick={() => retry(op.id)}>
-                  <RefreshCw className="h-3.5 w-3.5 mr-1" />
+                  <RefreshCw />
                   {t("offline.retry")}
                 </Button>
               )}
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-destructive"
+                className="text-destructive hover:text-destructive"
                 onClick={() => setToDiscard(op)}
               >
-                <Trash2 className="h-3.5 w-3.5 mr-1" />
+                <Trash2 />
                 {t("offline.discard")}
               </Button>
             </div>
@@ -220,7 +217,7 @@ export default function PendingSync() {
             <DialogTitle>{t("offline.discardTitle")}</DialogTitle>
             <DialogDescription>{t("offline.discardWarning")}</DialogDescription>
           </DialogHeader>
-          <DialogFooter className="gap-2">
+          <DialogFooter>
             <Button variant="outline" onClick={() => setToDiscard(null)}>
               {t("common.cancel")}
             </Button>
@@ -236,6 +233,6 @@ export default function PendingSync() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </Page>
   );
 }

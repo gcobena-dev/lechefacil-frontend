@@ -9,9 +9,10 @@ export const HEALTH_TYPE_KEYS: Record<HealthEventType, string> = {
   EMERGENCY: "health.emergency",
 };
 
-export const HEALTH_TYPE_BADGE: Record<HealthEventType, string> = {
-  VACCINATION: "bg-info/10 text-info border-info/20",
-  TREATMENT: "bg-warning/15 text-warning border-warning/25",
-  VET_OBSERVATION: "bg-muted text-foreground border-border",
-  EMERGENCY: "bg-destructive/10 text-destructive border-destructive/20",
+/** Badge variant per event type (see Badge in ui/badge). */
+export const HEALTH_TYPE_BADGE: Record<HealthEventType, "info" | "warning" | "muted" | "destructive"> = {
+  VACCINATION: "info",
+  TREATMENT: "warning",
+  VET_OBSERVATION: "muted",
+  EMERGENCY: "destructive",
 };

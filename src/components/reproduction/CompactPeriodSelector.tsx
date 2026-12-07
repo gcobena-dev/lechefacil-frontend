@@ -1,3 +1,4 @@
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getLocalDateString } from "@/utils/dateUtils";
 
@@ -14,26 +15,17 @@ export default function CompactPeriodSelector({ value, onChange }: Props) {
     { id: "12m", label: t("reproduction.period12Months") },
     { id: "year", label: t("reproduction.periodYear") },
   ];
+  // Control segmentado: misma superficie que TabsList, sin paneles.
   return (
-    <div className="inline-flex items-center rounded-md border bg-card p-1">
-      {options.map((o) => {
-        const isActive = value === o.id;
-        return (
-          <button
-            key={o.id}
-            type="button"
-            onClick={() => onChange(o.id)}
-            className={`px-3 py-1 text-xs rounded transition-colors ${
-              isActive
-                ? "bg-muted text-foreground font-medium"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
+    <Tabs value={value} onValueChange={(v) => onChange(v as Props["value"])}>
+      <TabsList aria-label={t("reproduction.period")}>
+        {options.map((o) => (
+          <TabsTrigger key={o.id} value={o.id}>
             {o.label}
-          </button>
-        );
-      })}
-    </div>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 }
 

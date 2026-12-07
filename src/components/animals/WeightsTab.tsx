@@ -6,7 +6,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { DateInput } from "@/components/ui/date-input";
+import { Field } from "@/components/ui/field";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -80,21 +82,18 @@ export default function WeightsTab({ animalId }: { animalId: string }) {
         </h3>
         {perms.recordWeight && (
           <Button size="sm" onClick={() => setDialog({ weight: null })}>
-            <Plus className="mr-1 h-4 w-4" />
+            <Plus />
             {t("animals.weights.add")}
           </Button>
         )}
       </div>
 
       {error ? (
-        <p className="text-sm text-destructive">{getApiErrorMessage(error, t("animals.weights.loadError"))}</p>
+        <p className="text-sm font-medium text-destructive">{getApiErrorMessage(error, t("animals.weights.loadError"))}</p>
       ) : isLoading ? (
         <Skeleton className="h-40 w-full" />
       ) : items.length === 0 ? (
-        <div className="rounded-md border border-dashed py-10 text-center text-muted-foreground">
-          <Scale className="mx-auto mb-3 h-10 w-10 opacity-50" />
-          <p className="text-sm">{t("animals.weights.empty")}</p>
-        </div>
+        <EmptyState size="sm" icon={Scale} title={t("animals.weights.empty")} />
       ) : (
         <>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -164,12 +163,12 @@ export default function WeightsTab({ animalId }: { animalId: string }) {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold tabular-nums">{formatNumber(w.weight_kg)} kg</span>
                       {diff != null && (
-                        <span className={cn("text-xs tabular-nums", diff < 0 ? "text-destructive" : "text-success")}>
+                        <span className={cn("text-xs tabular-nums", diff < 0 ? "text-destructive" : "text-success-strong")}>
                           {diff > 0 ? "+" : ""}
                           {formatNumber(diff)} kg
                         </span>
                       )}
-                      <Badge variant="outline" className="text-xs">
+                      <Badge variant="outline">
                         {t(`animals.weights.method.${w.method}`)}
                       </Badge>
                     </div>
@@ -181,23 +180,23 @@ export default function WeightsTab({ animalId }: { animalId: string }) {
                   {perms.recordWeight && (
                     <Button
                       variant="ghost"
-                      size="icon"
-                      className="h-8 w-8"
+                      size="icon-sm"
+                      
                       aria-label={t("common.edit")}
                       onClick={() => setDialog({ weight: w })}
                     >
-                      <Pencil className="h-3.5 w-3.5" />
+                      <Pencil />
                     </Button>
                   )}
                   {perms.deleteWeight && (
                     <Button
                       variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-destructive hover:text-destructive"
+                      size="icon-sm"
+                      className="text-destructive hover:text-destructive"
                       aria-label={t("common.delete")}
                       onClick={() => setDeleting(w)}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 />
                     </Button>
                   )}
                 </li>
@@ -280,12 +279,10 @@ function WeightDialog({
         </DialogHeader>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="weight-date">{t("animals.weights.date")}</Label>
-              <Input id="weight-date" type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="weight-kg">{t("animals.weights.kg")}</Label>
+            <Field label={t("animals.weights.date")} htmlFor="weight-date">
+              <DateInput id="weight-date" value={date} max={today} onChange={(e) => setDate(e.target.value)} />
+            </Field>
+            <Field label={t("animals.weights.kg")} htmlFor="weight-kg">
               <Input
                 id="weight-kg"
                 inputMode="decimal"
@@ -295,10 +292,9 @@ function WeightDialog({
                 aria-invalid={!!kg && invalid}
                 onChange={(e) => setKg(normalizeDecimalInput(e.target.value))}
               />
-            </div>
+            </Field>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="weight-method">{t("animals.weights.methodLabel")}</Label>
+          <Field label={t("animals.weights.methodLabel")} htmlFor="weight-method">
             <Select value={method} onValueChange={(v) => setMethod(v as WeightMethod)}>
               <SelectTrigger id="weight-method">
                 <SelectValue />
@@ -314,13 +310,12 @@ function WeightDialog({
                 ))}
               </SelectContent>
             </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="weight-notes">{t("animals.weights.notes")}</Label>
+          </Field>
+          <Field label={t("animals.weights.notes")} htmlFor="weight-notes">
             <Textarea id="weight-notes" rows={2} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} />
-          </div>
+          </Field>
         </div>
-        <DialogFooter className="gap-2">
+        <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>

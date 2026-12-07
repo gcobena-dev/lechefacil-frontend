@@ -14,6 +14,9 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { Switch } from "@/components/ui/switch";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
+import { BarChart3 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -85,15 +88,15 @@ export default function SirePerformanceChart({
   const chartConfig: ChartConfig = {
     total_inseminations: {
       label: t("reproduction.totalInseminations"),
-      color: "hsl(220 70% 50%)",
+      color: "hsl(var(--chart-1))",
     },
     straws_in_stock: {
       label: t("reproduction.strawsInStock"),
-      color: "hsl(200 65% 55%)",
+      color: "hsl(var(--chart-3))",
     },
     conception_rate: {
       label: t("reproduction.conceptionRate"),
-      color: "hsl(142 71% 45%)",
+      color: "hsl(var(--chart-6))",
     },
   };
 
@@ -119,7 +122,7 @@ export default function SirePerformanceChart({
               {t("reproduction.showLabel")}
             </Label>
             <Select value={topN} onValueChange={(v) => setTopN(v as TopN)}>
-              <SelectTrigger className="h-8 w-[110px] text-xs">
+              <SelectTrigger size="sm" className="w-[120px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -148,13 +151,9 @@ export default function SirePerformanceChart({
       )}
 
       {isLoading ? (
-        <div className="flex items-center justify-center h-[280px] sm:h-[340px] text-muted-foreground text-sm">
-          {t("reproduction.loading")}
-        </div>
+        <Skeleton className="h-[280px] w-full sm:h-[340px]" />
       ) : chartData.length === 0 ? (
-        <div className="flex items-center justify-center h-[280px] sm:h-[340px] text-muted-foreground text-sm">
-          {t("reproduction.noData")}
-        </div>
+        <EmptyState size="sm" icon={BarChart3} title={t("reproduction.noData")} className="h-[280px] sm:h-[340px]" />
       ) : (
         <div className="w-full overflow-x-auto">
           <ChartContainer
@@ -213,7 +212,7 @@ export default function SirePerformanceChart({
                           value: row.total_inseminations,
                         };
                   return (
-                    <div className="rounded-lg border bg-background p-2 shadow-md text-xs">
+                    <div className="rounded-lg border bg-popover p-2 text-xs text-popover-foreground shadow-medium">
                       <div className="font-medium mb-1">{title}</div>
                       <div className="space-y-0.5">
                         <div className="flex justify-between gap-4">
@@ -253,14 +252,14 @@ export default function SirePerformanceChart({
                 <Bar
                   yAxisId="counts"
                   dataKey="straws_in_stock"
-                  fill="hsl(200 65% 55%)"
+                  fill="hsl(var(--chart-3))"
                   radius={[4, 4, 0, 0]}
                 />
               ) : (
                 <Bar
                   yAxisId="counts"
                   dataKey="total_inseminations"
-                  fill="hsl(220 70% 50%)"
+                  fill="hsl(var(--chart-1))"
                   radius={[4, 4, 0, 0]}
                 />
               )}
@@ -268,7 +267,7 @@ export default function SirePerformanceChart({
                 yAxisId="rate"
                 type="monotone"
                 dataKey="conception_rate"
-                stroke="hsl(142 71% 45%)"
+                stroke="hsl(var(--chart-6))"
                 strokeWidth={2.5}
                 dot={{ r: 3 }}
                 connectNulls

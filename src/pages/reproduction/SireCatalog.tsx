@@ -17,15 +17,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ArrowLeft, ChevronLeft, ChevronRight, Plus, Search, Heart, Download } from "lucide-react";
+import { Plus, Search, Heart, Download } from "lucide-react";
 import ImportHerdSiresDialog from "@/components/reproduction/ImportHerdSiresDialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Page, PageHeader, FilterBar } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
+import TablePagination from "@/components/ui/table-pagination";
 
 export default function SireCatalog() {
   const { t } = useTranslation();
@@ -65,84 +62,68 @@ export default function SireCatalog() {
   };
 
   return (
-    <div className="space-y-4 p-4 md:p-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/reproduction")} aria-label={t("common.back")}>
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="text-xl font-bold">{t("reproduction.sireCatalog")}</h1>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setImportOpen(true)}>
-            <Download className="h-4 w-4 sm:mr-2" />
-            <span className="hidden sm:inline">{t("reproduction.importFromHerd")}</span>
-          </Button>
-          <Button onClick={() => navigate("/reproduction/sires/new")}>
-            <Plus className="h-4 w-4 sm:mr-2" />
-            <span className="hidden sm:inline">{t("reproduction.newSire")}</span>
-          </Button>
-        </div>
-      </div>
+    <Page>
+      <PageHeader
+        title={t("reproduction.sireCatalog")}
+        back="/reproduction"
+        backLabel={t("common.back")}
+        actions={
+          <>
+            <Button variant="outline" onClick={() => setImportOpen(true)}>
+              <Download />
+              {t("reproduction.importFromHerd")}
+            </Button>
+            <Button onClick={() => navigate("/reproduction/sires/new")}>
+              <Plus />
+              {t("reproduction.newSire")}
+            </Button>
+          </>
+        }
+      />
 
       <ImportHerdSiresDialog open={importOpen} onOpenChange={setImportOpen} />
 
       {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder={t("reproduction.search")}
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-          className="pl-9"
-        />
-      </div>
+      <FilterBar>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            size="sm"
+            placeholder={t("reproduction.search")}
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(0); }}
+            className="pl-8"
+          />
+        </div>
+      </FilterBar>
 
       {isLoading ? (
-        <div className="text-center py-8 text-muted-foreground">
-          {t("reproduction.loading")}
-        </div>
+        <Card>
+          <div className="space-y-2 p-[var(--card-p)]">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-12 w-full" />
+            ))}
+          </div>
+        </Card>
       ) : items.length === 0 ? (
-        <div className="text-center py-12 text-muted-foreground">
-          <Heart className="h-12 w-12 mx-auto mb-3 opacity-20" />
-          <p>{t("reproduction.noSires")}</p>
-          <p className="text-sm mt-1">{t("reproduction.addFirstSire")}</p>
-        </div>
+        <Card>
+          <EmptyState
+            size="sm"
+            icon={Heart}
+            title={t("reproduction.noSires")}
+            description={t("reproduction.addFirstSire")}
+            action={
+              <Button size="sm" onClick={() => navigate("/reproduction/sires/new")}>
+                <Plus />
+                {t("reproduction.newSire")}
+              </Button>
+            }
+          />
+        </Card>
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block">
-            {/* Pagination Controls - Desktop */}
-            <div className="flex items-center justify-between border-b pb-4 mb-4">
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">{t("common.showingRange", { from: items.length === 0 ? 0 : (page * pageSize) + 1, to: Math.min((page + 1) * pageSize, total), total })}</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground">{t("common.perPage")}</span>
-                  <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(parseInt(v, 10)); setPage(0); }}>
-                    <SelectTrigger className="w-[100px]">
-                      <SelectValue placeholder="20" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="10">10</SelectItem>
-                      <SelectItem value="20">20</SelectItem>
-                      <SelectItem value="30">30</SelectItem>
-                      <SelectItem value="50">50</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
-                    <ChevronLeft className="h-4 w-4" />
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => setPage((p) => ((p + 1) * pageSize < total ? p + 1 : p))} disabled={(page + 1) * pageSize >= total}>
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-
+          <Card className="hidden md:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -177,7 +158,7 @@ export default function SireCatalog() {
                     <TableCell>{sire.registry_code || "-"}</TableCell>
                     <TableCell>{sire.registry_name || "-"}</TableCell>
                     <TableCell>
-                      <Badge variant={sire.is_active ? "default" : "secondary"}>
+                      <Badge variant={sire.is_active ? "success" : "muted"}>
                         {sire.is_active ? t("reproduction.active") : t("reproduction.inactive")}
                       </Badge>
                     </TableCell>
@@ -193,7 +174,7 @@ export default function SireCatalog() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-destructive"
+                          className="text-destructive hover:text-destructive"
                           onClick={() => handleDelete(sire.id)}
                         >
                           {t("reproduction.delete")}
@@ -204,55 +185,27 @@ export default function SireCatalog() {
                 ))}
               </TableBody>
             </Table>
-          </div>
+            <TablePagination
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => { setPageSize(size); setPage(0); }}
+            />
+          </Card>
 
           {/* Mobile Cards */}
-          <div className="md:hidden space-y-3">
-            {/* Pagination Controls - Mobile */}
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">{t("common.showingRange", { from: items.length === 0 ? 0 : (page * pageSize) + 1, to: Math.min((page + 1) * pageSize, total), total })}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-muted-foreground">{t("common.perPage")}</span>
-                      <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(parseInt(v, 10)); setPage(0); }}>
-                        <SelectTrigger className="w-[100px]">
-                          <SelectValue placeholder="20" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="10">10</SelectItem>
-                          <SelectItem value="20">20</SelectItem>
-                          <SelectItem value="30">30</SelectItem>
-                          <SelectItem value="50">50</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
-                        <ChevronLeft className="h-4 w-4" />
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => setPage((p) => ((p + 1) * pageSize < total ? p + 1 : p))} disabled={(page + 1) * pageSize >= total}>
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
+          <div className="space-y-3 md:hidden">
             {items.map((sire) => (
               <Card
                 key={sire.id}
-                className="cursor-pointer hover:shadow-md transition-shadow"
+                className="cursor-pointer transition-colors hover:border-primary/50"
                 onClick={() => navigate(`/reproduction/sires/${sire.id}`)}
               >
-                <CardContent className="p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="space-y-1">
-                      <p className="font-semibold">
+                <CardContent className="pt-[var(--card-p)]">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 space-y-1">
+                      <div className="font-semibold">
                         {sire.name}
                         {sire.animal_id && (
                         <Badge
@@ -263,7 +216,7 @@ export default function SireCatalog() {
                           {t("reproduction.fromHerd")}
                         </Badge>
                       )}
-                      </p>
+                      </div>
                       {sire.short_code && (
                         <p className="text-sm text-muted-foreground">{sire.short_code}</p>
                       )}
@@ -274,13 +227,22 @@ export default function SireCatalog() {
                         </p>
                       )}
                     </div>
-                    <Badge variant={sire.is_active ? "default" : "secondary"}>
+                    <Badge variant={sire.is_active ? "success" : "muted"}>
                       {sire.is_active ? t("reproduction.active") : t("reproduction.inactive")}
                     </Badge>
                   </div>
                 </CardContent>
               </Card>
             ))}
+            <Card>
+              <TablePagination
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => { setPageSize(size); setPage(0); }}
+            />
+            </Card>
           </div>
         </>
       )}
@@ -291,6 +253,6 @@ export default function SireCatalog() {
         description={t("reproduction.confirmDeleteSire")}
         onConfirm={confirmDelete}
       />
-    </div>
+    </Page>
   );
 }

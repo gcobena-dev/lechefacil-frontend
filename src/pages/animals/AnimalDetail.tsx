@@ -2,6 +2,10 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Page, PageHeader } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
+import { StatCard } from "@/components/ui/stat-card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency as formatMoney } from "@/utils/format";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -27,7 +31,6 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import {
-  ArrowLeft,
   Edit,
   Pencil,
   Milk,
@@ -53,6 +56,7 @@ import {
   Droplets
 } from "lucide-react";
 import { formatDateOnly } from "@/utils/format";
+import { getStatusKeyFromCode } from "@/utils/animals";
 import CowSummaryCard from "@/components/animals/CowSummaryCard";
 import WeightsTab from "@/components/animals/WeightsTab";
 import { Scale } from "lucide-react";
@@ -168,14 +172,20 @@ export default function AnimalDetail() {
   });
 
   if (isLoading) {
-    return <div className="text-center py-8">{t('animals.loading')}</div>;
+    return (
+      <Page width="default" aria-busy="true" aria-label={t('animals.loading')}>
+        <Skeleton className="h-9 w-64" />
+        <Skeleton className="h-40 w-full rounded-xl" />
+        <Skeleton className="h-64 w-full rounded-xl" />
+      </Page>
+    );
   }
 
   if (error || !animalData) {
     return (
-      <div className="text-center py-8">
-        <p className="text-muted-foreground">{t('animals.animalNotFound')}</p>
-      </div>
+      <Page width="default">
+        <EmptyState icon={AlertCircle} title={t('animals.animalNotFound')} />
+      </Page>
     );
   }
 
@@ -266,15 +276,16 @@ export default function AnimalDetail() {
     }
   };
 
-  const getStatusBadge = (status?: string | null) => {
-    const s = (status ?? "").toLowerCase();
+  const getStatusBadge = (status?: string | null, code?: string | null) => {
+    // The catalog code decides the color; the catalog name is the text
+    const s = getStatusKeyFromCode(code ?? "") || (status ?? "").toLowerCase();
     // No classification (e.g. after voiding the only calving): no empty pill
     if (!s) return <span className="text-muted-foreground">-</span>;
     const variants = {
-      active: 'default',
-      sold: 'secondary',
+      active: 'success',
+      sold: 'muted',
       dead: 'destructive',
-      culled: 'outline'
+      culled: 'muted'
     } as const;
 
     const labels = {
@@ -286,38 +297,27 @@ export default function AnimalDetail() {
 
     return (
       <Badge variant={variants[s as keyof typeof variants] ?? 'outline'}>
-        {labels[s as keyof typeof labels] ?? s}
+        {status ?? labels[s as keyof typeof labels] ?? s}
       </Badge>
     );
   };
 
   return (
-    <div className="space-y-6 overflow-x-hidden">
-      {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <Button variant="ghost" size="icon" aria-label={t("common.back")} onClick={() => window.history.back()}>
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <div className="flex-1 min-w-0">
-            <h1
-              className="text-2xl sm:text-3xl font-bold text-foreground whitespace-normal wrap-break-word"
-              style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
-            >
-              {animal.name ?? '-'}
-            </h1>
-            <p className="text-muted-foreground whitespace-normal wrap-break-word">{t('animals.tagLabel', { tag: animal.tag })} • {animal.breed ?? '-'}</p>
-          </div>
-        </div>
-        <div className="sm:ml-auto">
-          <Button className="flex items-center gap-2 w-full sm:w-auto justify-center" asChild>
+    <Page width="default" className="overflow-x-hidden">
+      <PageHeader
+        back
+        backLabel={t("common.back")}
+        title={<span className="line-clamp-2 wrap-break-word">{animal.name ?? '-'}</span>}
+        description={<span className="wrap-break-word">{t('animals.tagLabel', { tag: animal.tag })} • {animal.breed ?? '-'}</span>}
+        actions={
+          <Button asChild>
             <Link to={`/animals/${(animal as any).id}/edit`}>
-              <Edit className="h-4 w-4" />
+              <Edit />
               <span>{t('animals.edit')}</span>
             </Link>
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {isDisposed && (
         <Alert>
@@ -341,7 +341,7 @@ export default function AnimalDetail() {
       {/* Photo Carousel */}
       {sortedPhotos.length > 0 && (
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="pt-[var(--card-p)]">
             <Carousel className="w-full max-w-lg mx-auto">
               <CarouselContent>
                 {sortedPhotos.map((photo, index) => (
@@ -384,33 +384,41 @@ export default function AnimalDetail() {
       {/* Fullscreen Photo Viewer */}
       {fullscreenOpen && sortedPhotos[fullscreenIndex] && (
         <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center" onClick={closeFullscreen}>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('common.close')}
             onClick={closeFullscreen}
-            className="absolute top-4 right-4 text-white hover:text-white/70 z-50 p-2 rounded-full hover:bg-white/10 transition-colors"
-          >
-            <X className="h-8 w-8" />
-          </button>
+            className="absolute top-4 right-4 z-50 rounded-full text-white hover:bg-white/10 hover:text-white [&_svg]:size-8">
+            <X />
+          </Button>
 
           {sortedPhotos.length > 1 && (
             <>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('common.previous')}
                 onClick={(e) => {
                   e.stopPropagation();
                   prevPhoto();
                 }}
-                className="absolute left-4 text-white hover:text-white/70 z-50 p-3 rounded-full hover:bg-white/10 transition-colors"
+                className="absolute left-4 z-50 h-14 w-14 rounded-full text-white hover:bg-white/10 hover:text-white [&_svg]:size-10"
               >
-                <ChevronLeft className="h-10 w-10" />
-              </button>
-              <button
+                <ChevronLeft />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('common.next')}
                 onClick={(e) => {
                   e.stopPropagation();
                   nextPhoto();
                 }}
-                className="absolute right-4 text-white hover:text-white/70 z-50 p-3 rounded-full hover:bg-white/10 transition-colors"
+                className="absolute right-4 z-50 h-14 w-14 rounded-full text-white hover:bg-white/10 hover:text-white [&_svg]:size-10"
               >
-                <ChevronRight className="h-10 w-10" />
-              </button>
+                <ChevronRight />
+              </Button>
             </>
           )}
 
@@ -449,7 +457,7 @@ export default function AnimalDetail() {
             <div className="space-y-2">
               <p className="text-sm font-medium text-muted-foreground">{t('animals.status')}</p>
               <div className="flex flex-wrap items-center gap-1">
-                {getStatusBadge((animal as any).status)}
+                {getStatusBadge((animal as any).status, animal.status_code)}
                 <WithdrawalBadge inWithdrawal={animal.in_milk_withdrawal} until={animal.withdrawal_until} />
               </div>
             </div>
@@ -498,73 +506,40 @@ export default function AnimalDetail() {
       {showProduction && (
       <>
       {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <Milk className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{productionSummary.totalLiters.toFixed(1)}L</p>
-                <p className="text-sm text-muted-foreground">{t('animals.total90Days')}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-success/10 rounded-lg">
-                <TrendingUp className="h-5 w-5 text-success" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{productionSummary.avgDaily.toFixed(1)}L</p>
-                <p className="text-sm text-muted-foreground">{t('animals.dailyAverage')}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-info/10 rounded-lg">
-                <Heart className="h-5 w-5 text-info" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{formatCurrency(productionSummary.totalEarnings)}</p>
-                <p className="text-sm text-muted-foreground">{t('animals.earnings90Days')}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-chart-7/10 rounded-lg">
-                <BarChart3 className="h-5 w-5 text-chart-7" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{total || productionSummary.recordsCount}</p>
-                <p className="text-sm text-muted-foreground">{t('animals.recordsIn90Days')}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard
+          label={t('animals.total90Days')}
+          value={productionSummary.totalLiters.toFixed(1)}
+          unit="L"
+          icon={Milk}
+        />
+        <StatCard
+          label={t('animals.dailyAverage')}
+          value={productionSummary.avgDaily.toFixed(1)}
+          unit="L"
+          icon={TrendingUp}
+        />
+        <StatCard
+          label={t('animals.earnings90Days')}
+          value={formatCurrency(productionSummary.totalEarnings)}
+          icon={Heart}
+        />
+        <StatCard
+          label={t('animals.recordsIn90Days')}
+          value={total || productionSummary.recordsCount}
+          icon={BarChart3}
+        />
       </div>
 
       {/* Last 90 Days Production Summary + Chart */}
       <Card>
-        <CardHeader className="px-2 sm:px-6">
+        <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Clock className="h-5 w-5" />
             {t('animals.last90DaysProduction')}
           </CardTitle>
         </CardHeader>
-        <CardContent className="px-2 sm:px-6">
+        <CardContent>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <p className="text-sm text-muted-foreground">
               {t('animals.daysWithRecords').replace('{days}', String(productionSummary.daysWithRecords))}
@@ -608,8 +583,8 @@ export default function AnimalDetail() {
 
                   if (last30Avg > productionSummary.avgDaily) {
                     return (
-                      <Badge variant="default" className="bg-success/10 text-success border-success/20">
-                        <TrendingUp className="h-3 w-3 mr-1" />
+                      <Badge variant="success">
+                        <TrendingUp />
                         {t('animals.highPerformer')}
                       </Badge>
                     );
@@ -621,7 +596,7 @@ export default function AnimalDetail() {
                     );
                   } else {
                     return (
-                      <Badge variant="secondary">
+                      <Badge variant="muted">
                         {t('animals.averagePerformer')}
                       </Badge>
                     );
@@ -669,43 +644,43 @@ export default function AnimalDetail() {
       <Card id="animal-tabs" className="scroll-mt-20">
         <Tabs value={currentTab} onValueChange={setSelectedTab} className="w-full">
           <CardHeader>
-            <TabsList className="w-full flex-nowrap justify-start overflow-x-auto whitespace-nowrap h-auto">
+            <TabsList>
               {showProduction && (
-                <TabsTrigger value="production" className="flex shrink-0 items-center gap-1.5">
-                  <Milk className="h-4 w-4" />
+                <TabsTrigger value="production">
+                  <Milk />
                   <span>{t('animals.production')}</span>
                 </TabsTrigger>
               )}
               {showLactations && (
-                <TabsTrigger value="lactations" className="flex shrink-0 items-center gap-1.5">
-                  <Baby className="h-4 w-4" />
+                <TabsTrigger value="lactations">
+                  <Baby />
                   <span>{t('animals.lactations')}</span>
                 </TabsTrigger>
               )}
-              <TabsTrigger value="events" className="flex shrink-0 items-center gap-1.5">
-                <Calendar className="h-4 w-4" />
+              <TabsTrigger value="events">
+                <Calendar />
                 <span>{t('animals.events')}</span>
               </TabsTrigger>
-              <TabsTrigger value="health" className="flex shrink-0 items-center gap-1.5">
-                <Stethoscope className="h-4 w-4" />
+              <TabsTrigger value="health">
+                <Stethoscope />
                 <span>{t('animals.health')}</span>
               </TabsTrigger>
               {showUdder && (
-                <TabsTrigger value="udder" className="flex shrink-0 items-center gap-1.5">
-                  <Droplets className="h-4 w-4" />
+                <TabsTrigger value="udder">
+                  <Droplets />
                   <span>{t('udder.tab')}</span>
                 </TabsTrigger>
               )}
-              <TabsTrigger value="weights" className="flex shrink-0 items-center gap-1.5">
-                <Scale className="h-4 w-4" />
+              <TabsTrigger value="weights">
+                <Scale />
                 <span>{t('animals.weights.tab')}</span>
               </TabsTrigger>
-              <TabsTrigger value="genealogy" className="flex shrink-0 items-center gap-1.5">
-                <GitBranch className="h-4 w-4" />
+              <TabsTrigger value="genealogy">
+                <GitBranch />
                 <span>{t('animals.genealogy')}</span>
               </TabsTrigger>
-              <TabsTrigger value="certificate" className="flex shrink-0 items-center gap-1.5">
-                <FileText className="h-4 w-4" />
+              <TabsTrigger value="certificate">
+                <FileText />
                 <span>{t('animals.certificate')}</span>
               </TabsTrigger>
             </TabsList>
@@ -732,7 +707,7 @@ export default function AnimalDetail() {
                       <div className="flex flex-wrap items-center gap-2 justify-end">
                         <span className="text-sm">{t('common.perPage')}</span>
                         <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(parseInt(v, 10)); setPage(0); }}>
-                          <SelectTrigger className="w-24">
+                          <SelectTrigger size="sm" className="w-24">
                             <SelectValue placeholder="10" />
                           </SelectTrigger>
                           <SelectContent>
@@ -789,9 +764,9 @@ export default function AnimalDetail() {
                                       <TableCell>
                                         <Button
                                           variant="ghost"
-                                          size="icon"
+                                          size="icon-sm"
                                           aria-label={t("common.edit")}
-                                          className="h-8 w-8"
+                                          
                                           onClick={() => setEditingProduction(record)}
                                         >
                                           <Pencil className="h-4 w-4" />
@@ -826,9 +801,9 @@ export default function AnimalDetail() {
                                   {canEditMilk && (
                                     <Button
                                       variant="ghost"
-                                      size="icon"
-                                          aria-label={t("common.edit")}
-                                      className="h-8 w-8"
+                                      size="icon-sm"
+                                      aria-label={t("common.edit")}
+                                      
                                       onClick={() => setEditingProduction(record)}
                                     >
                                       <Pencil className="h-4 w-4" />
@@ -856,9 +831,7 @@ export default function AnimalDetail() {
                     </div>
                   </div>
                 ) : (
-                  <p className="text-muted-foreground text-center py-8">
-                    {t('animals.noProductionRecords')}
-                  </p>
+                  <EmptyState size="sm" icon={Milk} title={t('animals.noProductionRecords')} />
                 )}
               </div>
             </TabsContent>
@@ -880,11 +853,12 @@ export default function AnimalDetail() {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-12">
-                    <Milk className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                    <p className="text-muted-foreground mb-2">{t('animals.noLactations')}</p>
-                    <p className="text-sm text-muted-foreground">{t('animals.noLactationsHint')}</p>
-                  </div>
+                  <EmptyState
+                    size="sm"
+                    icon={Milk}
+                    title={t('animals.noLactations')}
+                    description={t('animals.noLactationsHint')}
+                  />
                 )}
               </div>
             </TabsContent>
@@ -896,7 +870,7 @@ export default function AnimalDetail() {
                   <h3 className="text-lg font-semibold">{t('animals.events')}</h3>
                   {permissions.registerEvent && (
                     <Button onClick={() => setRegisterEventOpen(true)} size="sm">
-                      <Plus className="h-4 w-4 mr-2" />
+                      <Plus />
                       {t('animals.registerEvent')}
                     </Button>
                   )}
@@ -928,7 +902,7 @@ export default function AnimalDetail() {
                       <div className="flex flex-wrap items-center gap-2 justify-end">
                         <span className="text-sm">{t('common.perPage')}</span>
                         <Select value={String(eventsPageSize)} onValueChange={(v) => { setEventsPageSize(parseInt(v, 10)); setEventsPage(1); }}>
-                          <SelectTrigger className="w-24">
+                          <SelectTrigger size="sm" className="w-24">
                             <SelectValue placeholder="10" />
                           </SelectTrigger>
                           <SelectContent>
@@ -961,21 +935,20 @@ export default function AnimalDetail() {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-12">
-                    <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                    <p className="text-muted-foreground mb-2">
-                      {t('animals.noEventsRegistered')}
-                    </p>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      {t('animals.startRegisteringEvents')}
-                    </p>
-                    {permissions.registerEvent && (
-                      <Button onClick={() => setRegisterEventOpen(true)} variant="outline">
-                        <Plus className="h-4 w-4 mr-2" />
-                        {t('animals.registerFirstEvent')}
-                      </Button>
-                    )}
-                  </div>
+                  <EmptyState
+                    size="sm"
+                    icon={Calendar}
+                    title={t('animals.noEventsRegistered')}
+                    description={t('animals.startRegisteringEvents')}
+                    action={
+                      permissions.registerEvent && (
+                        <Button onClick={() => setRegisterEventOpen(true)} variant="outline">
+                          <Plus />
+                          {t('animals.registerFirstEvent')}
+                        </Button>
+                      )
+                    }
+                  />
                 )}
               </div>
             </TabsContent>
@@ -987,7 +960,7 @@ export default function AnimalDetail() {
                   {permissions.writeHealth && (
                     <Button asChild size="sm">
                       <Link to={`/animals/${id}/health/new`}>
-                        <Plus className="h-4 w-4 mr-2" />
+                        <Plus />
                         {t('health.newEvent')}
                       </Link>
                     </Button>
@@ -1128,10 +1101,7 @@ export default function AnimalDetail() {
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <FileText className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                    <p>{t('animals.noCertificateInfo')}</p>
-                  </div>
+                  <EmptyState size="sm" icon={FileText} title={t('animals.noCertificateInfo')} />
                 )}
                 <p className="text-sm text-muted-foreground mt-4">
                   {t('animals.editCertificateHint')}
@@ -1178,6 +1148,6 @@ export default function AnimalDetail() {
         event={voidingEvent}
         onOpenChange={(open) => !open && setVoidingEvent(null)}
       />
-    </div>
+    </Page>
   );
 }
