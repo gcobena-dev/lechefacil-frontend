@@ -372,7 +372,7 @@ export default {
     subtitle: "Del {{from}} al {{to}}. Toca el ícono ? para ver qué significa cada uno.",
     loadError: "No se pudieron cargar los indicadores",
     days: "días",
-    calvingInterval: "Intervalo entre partos",
+    calvingInterval: "Entre partos",
     calvingIntervalInfo:
       "Días que pasan, en promedio, entre un parto y el siguiente de la misma vaca. Lo ideal es cerca de 365 días (un ternero por año); más de 400 días significa que las vacas tardan en volver a preñarse.",
     calvingsCount_zero: "Sin partos con parto anterior",
@@ -384,19 +384,19 @@ export default {
     conceptionsCount_zero: "Sin preñeces en el período",
     conceptionsCount_one: "{{count}} preñez",
     conceptionsCount_other: "{{count}} preñeces",
-    servicesPerConception: "Servicios por preñez",
+    servicesPerConception: "Servicios/preñez",
     servicesPerConceptionInfo:
       "Cuántas inseminaciones o montas hacen falta, en promedio, para lograr una preñez. Menos de 2 es bueno; más de 3 indica problemas de celo, semen o técnica. Los servicios aún sin diagnóstico no cuentan.",
     servicesOf: "{{services}} servicios, {{conceptions}} preñeces",
-    conceptionRate: "Tasa de concepción",
+    conceptionRate: "Concepción",
     conceptionRateInfo:
       "De cada 100 servicios con diagnóstico, cuántos terminaron en preñez. Por encima de 40 % es bueno. Los servicios pendientes de diagnóstico no cuentan.",
     confirmedOf: "{{confirmed}} de {{services}} servicios",
-    heatDetection: "Detección de celos",
+    heatDetection: "Celos detectados",
     heatDetectionInfo:
       "De las vacas que podían servirse (en leche, con más de {{vwp}} días de paridas y sin preñar), cuántas se sirvieron en cada periodo de 21 días. Mide si se están viendo los celos: la meta es más de 60 %.",
     rateHint: "{{count}} de {{eligible}} en {{cycles}} ciclos de 21 días",
-    pregnancyRate: "Tasa de preñez (21 días)",
+    pregnancyRate: "Preñez 21 días",
     pregnancyRateInfo:
       "De las vacas que podían preñarse en cada periodo de 21 días, cuántas quedaron preñadas. Une la detección de celos con la concepción; más de 20 % es muy bueno. Solo cuenta periodos que terminaron hace más de 35 días, para tener el diagnóstico. Es una aproximación.",
     pregnantHint: "{{count}} preñadas de {{eligible}} en {{cycles}} ciclos",
@@ -404,9 +404,7 @@ export default {
     byTechnician: "Concepción por inseminador",
     sire: "Toro",
     technician: "Inseminador",
-    servicesCol: "Servicios",
-    pregnantCol: "Preñadas",
-    rateCol: "Tasa",
+    groupRow: "{{confirmed}} preñadas de {{services}} servicios",
     noServices: "Sin servicios con diagnóstico en el período",
   },
 };

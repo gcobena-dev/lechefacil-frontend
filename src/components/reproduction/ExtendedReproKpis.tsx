@@ -3,7 +3,6 @@ import { CalendarClock, CalendarRange, Eye, Repeat, Target, TrendingUp, UserRoun
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatCard } from "@/components/ui/stat-card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getExtendedReproductionKPIs, type ConceptionGroup } from "@/services/analysis";
 import { formatDateOnly, formatNumber } from "@/utils/format";
@@ -160,30 +159,25 @@ function GroupTable({
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("reproduction.ext.noServices")}</p>
       ) : (
-        <div className="rounded-md border overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{firstColumn}</TableHead>
-                <TableHead className="text-right">{t("reproduction.ext.servicesCol")}</TableHead>
-                <TableHead className="text-right">{t("reproduction.ext.pregnantCol")}</TableHead>
-                <TableHead className="text-right">{t("reproduction.ext.rateCol")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((r) => (
-                <TableRow key={r.key ?? "none"}>
-                  <TableCell className={cn("max-w-[10rem] truncate font-medium", r.key == null && "text-muted-foreground")}>
-                    {r.label}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{r.services}</TableCell>
-                  <TableCell className="text-right tabular-nums">{r.confirmed}</TableCell>
-                  <TableCell className="text-right tabular-nums font-medium">{pct(r.rate_pct)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        // A list, not a table: four columns did not fit at 390 px
+        <ul className="divide-y rounded-md border">
+          {rows.map((r) => (
+            <li key={r.key ?? "none"} className="flex items-center gap-3 px-3 py-2">
+              <div className="min-w-0 flex-1">
+                <p className={cn("truncate text-sm font-medium", r.key == null && "text-muted-foreground")}>{r.label}</p>
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  {t("reproduction.ext.groupRow", { confirmed: r.confirmed, services: r.services })}
+                </p>
+              </div>
+              <div className="flex w-24 shrink-0 items-center gap-2">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full bg-primary" style={{ width: `${Math.min(100, r.rate_pct ?? 0)}%` }} />
+                </div>
+                <span className="w-9 text-right text-sm font-semibold tabular-nums">{pct(r.rate_pct)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
