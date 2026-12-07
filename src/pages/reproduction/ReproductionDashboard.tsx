@@ -37,6 +37,7 @@ import CompactPeriodSelector, {
 } from "@/components/reproduction/CompactPeriodSelector";
 import CriticalAlertBanner from "@/components/reproduction/CriticalAlertBanner";
 import KpiCard from "@/components/reproduction/KpiCard";
+import ExtendedReproKpis from "@/components/reproduction/ExtendedReproKpis";
 import ReproductiveStatusTabs from "@/components/reproduction/ReproductiveStatusTabs";
 import ReproductiveAnimalsTable from "@/components/reproduction/ReproductiveAnimalsTable";
 import {
@@ -335,7 +336,10 @@ export default function ReproductionDashboard() {
         />
       </div>
 
-      {/* 6. Analysis accordion */}
+      {/* 6. Herd indicators for the period (calving interval, days open, rates) */}
+      <ExtendedReproKpis dateFrom={dateFrom} dateTo={dateTo} />
+
+      {/* 7. Analysis accordion */}
       {kpis && (
         <Accordion type="single" collapsible defaultValue="analysis">
           <AccordionItem value="analysis" className="border-none">
