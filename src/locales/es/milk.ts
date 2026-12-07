@@ -308,7 +308,7 @@ export default {
   editProductionTitle: "Editar registro de producción",
   editDeliveryTitle: "Editar registro de entrega",
   editProductionDescription: "Modifica la cantidad y las notas del registro.",
-  editDeliveryDescription: "Modifica el volumen y las notas de la entrega.",
+  editDeliveryDescription: "Modifica el volumen, los resultados de calidad y las notas de la entrega.",
   productionUpdated: "Producción actualizada",
   productionUpdatedDescription: "El registro se actualizó correctamente.",
   deliveryUpdated: "Entrega actualizada",
