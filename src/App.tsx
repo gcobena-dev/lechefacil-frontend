@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -25,8 +26,6 @@ import SetPassword from "./pages/auth/SetPassword";
 
 // Dashboard pages
 import Today from "./pages/dashboard/Today";
-import Reports from "./pages/dashboard/Reports";
-import Costs from "./pages/costs/Costs";
 
 // Animal pages
 import Animals from "./pages/animals/Animals";
@@ -74,6 +73,20 @@ import { useAndroidBackButton } from "./hooks/useAndroidBackButton";
 import { useOutboxAutoSync } from "./hooks/useOutboxAutoSync";
 import { initConnectivity } from "./services/connectivity";
 import { initOutbox } from "./services/outbox";
+
+// Reports and costs are split out of the main bundle (the service worker still
+// precaches them, so they open offline too).
+const Reports = lazy(() => import("./pages/dashboard/Reports"));
+const Costs = lazy(() => import("./pages/costs/Costs"));
+
+function PageFallback() {
+  return (
+    <div className="flex min-h-[300px] items-center justify-center">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+    </div>
+  );
+}
+
 
 // Start listening for connectivity changes and load the queued writes from disk
 // before anything renders, so the first screen already knows where it stands.
@@ -127,8 +140,8 @@ const App = () => (
             <Route path="reproduction/semen" element={<SemenInventory />} />
             <Route path="reproduction/semen/new" element={<SemenStockForm />} />
             <Route path="reproduction/semen/:id/edit" element={<SemenStockForm />} />
-            <Route path="reports" element={<Reports />} />
-            <Route path="costs" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER"]}><Costs /></RoleGuard>} />
+            <Route path="reports" element={<Suspense fallback={<PageFallback />}><Reports /></Suspense>} />
+            <Route path="costs" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER"]}><Suspense fallback={<PageFallback />}><Costs /></Suspense></RoleGuard>} />
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="account" element={<Account />} />
             <Route path="settings" element={<Settings />} />
