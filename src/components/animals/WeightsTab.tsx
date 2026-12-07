@@ -49,8 +49,8 @@ export default function WeightsTab({ animalId }: { animalId: string }) {
   const gain = data?.gain;
 
   const chartRows = useMemo(
-    () => [...items].reverse().map((w) => ({ date: w.date, kg: w.weight_kg })),
-    [items]
+    () => [...(data?.items ?? [])].reverse().map((w) => ({ date: w.date, kg: w.weight_kg })),
+    [data]
   );
 
   const refresh = () => {
