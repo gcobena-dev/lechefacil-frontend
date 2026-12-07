@@ -11,12 +11,13 @@ import { DollarSign, Plus, TrendingUp, TrendingDown } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { listMilkPrices } from "@/services/milkPrices";
 import { listBuyers } from "@/services/buyers";
-import { formatCurrency } from "@/lib/mock-data";
+import { useFormatCurrency } from "@/hooks/useFormatCurrency";
 import { formatDateOnly as formatDate } from "@/utils/format";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function MilkPrices() {
   const { t } = useTranslation();
+  const formatCurrency = useFormatCurrency();
   const { data: pricesData } = useQuery({
     queryKey: ["milk-prices"],
     queryFn: () => listMilkPrices(),

@@ -19,7 +19,7 @@ import {
   type UnmatchedDeviceRecord,
 } from "@/services/deviceSync";
 import { fetchAllLactatingAnimals } from "@/services/animals";
-import { convertToLiters } from "@/lib/mock-data";
+import { convertToLiters } from "@/utils/milk";
 
 interface OcrResult {
   animalId: string | null;

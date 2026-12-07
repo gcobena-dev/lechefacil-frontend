@@ -22,6 +22,9 @@ export default {
   loading: "Cargando...",
   refresh: "Actualizar",
   showingFiltered: "Mostrando {{shown}} de {{total}}",
+  showMore: "Ver más",
+  retry: "Reintentar",
+  processing: "Procesando...",
 
   // Estados comunes
   active: "Activo",

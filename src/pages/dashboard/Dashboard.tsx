@@ -19,7 +19,7 @@ import {
   Info
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { formatCurrency } from "@/lib/mock-data";
+import { useFormatCurrency } from "@/hooks/useFormatCurrency";
 import { RoleBasedSections } from "@/components/dashboard/RoleBasedSections";
 import { Link } from "react-router-dom";
 import { useDashboardData } from "@/hooks/useDashboard";
@@ -64,6 +64,7 @@ export default function Dashboard() {
     : userRoleRaw === 'VETERINARIAN' ? 'VET'
     : (userRoleRaw as 'ADMIN' | 'WORKER' | 'VET') || 'ADMIN';
   const userId = useUserId();
+  const formatCurrency = useFormatCurrency();
 
   // Get notifications
   const { notifications, markAsRead } = useNotifications();

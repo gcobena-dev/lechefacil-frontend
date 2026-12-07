@@ -12,7 +12,7 @@ import { getTodayLocalDateString } from "@/utils/dateUtils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { convertToLiters } from "@/lib/mock-data";
+import { convertToLiters } from "@/utils/milk";
 import { useConnectivity } from "@/hooks/useConnectivity";
 import { CloudOff } from "lucide-react";
 import { formatLocalDateShort, formatLocalTime } from "@/utils/dateUtils";

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Check, Search, X } from "lucide-react";
-import { convertToLiters } from "@/lib/mock-data";
+import { convertToLiters } from "@/utils/milk";
 import { useTranslation } from "@/hooks/useTranslation";
 
 interface Animal {

@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Calculator, CheckCircle, ChevronDown, SlidersHorizontal } from "lucide-react";
-import { convertToLiters } from "@/lib/mock-data";
+import { convertToLiters } from "@/utils/milk";
 import { getTodayLocalDateString } from "@/utils/dateUtils";
 import { useTranslation } from "@/hooks/useTranslation";
 import BulkAnimalSelection from "./BulkAnimalSelection";

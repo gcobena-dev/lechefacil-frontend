@@ -18,7 +18,7 @@ import {
   getPendingProductionEntries,
   type OutboxMeta,
 } from "@/services/outbox";
-import { convertToLiters } from "@/lib/mock-data";
+import { convertToLiters } from "@/utils/milk";
 import { uuid } from "@/utils/uuid";
 import type {
   MilkCollectionFormData,
