@@ -6,6 +6,11 @@ export interface CreateMilkDeliveryPayload {
   volume_l: number;
   buyer_id: string;
   notes?: string;
+  /** Optional lab results; scc and bacteria_ufc in thousands/mL. */
+  fat_pct?: number;
+  protein_pct?: number;
+  scc?: number;
+  bacteria_ufc?: number;
   /**
    * Device-generated UUID, required for safe offline replay. Unlike productions,
    * deliveries have no natural key — the same buyer can receive several loads on
@@ -45,7 +50,16 @@ export async function createMilkDelivery(
 
 export async function updateMilkDelivery(
   id: string,
-  payload: { version: number; volume_l?: number; notes?: string }
+  payload: {
+    version: number;
+    volume_l?: number;
+    notes?: string;
+    /** null clears a result. */
+    fat_pct?: number | null;
+    protein_pct?: number | null;
+    scc?: number | null;
+    bacteria_ufc?: number | null;
+  }
 ) {
   return apiFetch<MilkDeliveryResponse>(`/api/v1/milk-deliveries/${id}`, {
     method: "PUT",
@@ -74,6 +88,10 @@ export interface ReconciliationRow {
   delivered: Liters;
   /** sellable − delivered: above 0 is sellable milk that was not delivered. */
   difference: Liters;
+  /** Money ($ decimal strings): delivered, quality bonus/penalty, and both. */
+  delivered_amount?: Liters;
+  quality_adjustment?: Liters;
+  delivered_amount_with_quality?: Liters;
 }
 
 export interface ReconciliationResponse {

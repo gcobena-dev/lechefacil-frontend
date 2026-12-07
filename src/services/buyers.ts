@@ -1,5 +1,5 @@
 import { apiFetch } from "./client";
-import { BuyerResponse } from "./types";
+import type { BuyerResponse, QualityRules } from "./types";
 
 /**
  * Buyers of the farm. By default only the active ones, which is what every
@@ -23,6 +23,8 @@ export async function updateBuyer(
     code?: string | null;
     contact?: string | null;
     is_active?: boolean;
+    /** null removes the rules. */
+    quality_rules?: QualityRules | null;
   }
 ) {
   return apiFetch<BuyerResponse>(`/api/v1/buyers/${id}`, {

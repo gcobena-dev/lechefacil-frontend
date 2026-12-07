@@ -14,6 +14,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import QualityRulesEditor, {
+  EMPTY_RULES_FORM,
+  formToRules,
+  rulesError,
+  rulesToForm,
+  type QualityRulesForm,
+} from "./QualityRulesEditor";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { updateBuyer } from "@/services/buyers";
 import type { BuyerResponse } from "@/services/types";
@@ -35,6 +42,8 @@ export default function BuyersCard({ buyers, canManage }: BuyersCardProps) {
   const [showInactive, setShowInactive] = useState(false);
   const [editing, setEditing] = useState<BuyerResponse | null>(null);
   const [form, setForm] = useState({ name: "", code: "", contact: "" });
+  const [qualityOn, setQualityOn] = useState(false);
+  const [rules, setRules] = useState<QualityRulesForm>(EMPTY_RULES_FORM);
   const [toggling, setToggling] = useState<BuyerResponse | null>(null);
 
   const inactiveCount = buyers.filter((b) => b.is_active === false).length;
@@ -48,6 +57,8 @@ export default function BuyersCard({ buyers, canManage }: BuyersCardProps) {
 
   const openEdit = (b: BuyerResponse) => {
     setForm({ name: b.name, code: b.code ?? "", contact: b.contact ?? "" });
+    setQualityOn(!!b.quality_rules);
+    setRules(rulesToForm(b.quality_rules));
     setEditing(b);
   };
 
@@ -60,6 +71,7 @@ export default function BuyersCard({ buyers, canManage }: BuyersCardProps) {
           name: form.name.trim(),
           code: form.code.trim() || null,
           contact: form.contact.trim() || null,
+          quality_rules: qualityOn ? formToRules(rules) : null,
         },
       });
       toast({ title: t("milk.buyerUpdated") });
@@ -119,6 +131,9 @@ export default function BuyersCard({ buyers, canManage }: BuyersCardProps) {
                     {buyer.code && <span className="ml-2 text-xs text-muted-foreground">{buyer.code}</span>}
                   </p>
                   {buyer.contact && <p className="text-xs text-muted-foreground truncate">{buyer.contact}</p>}
+                  {buyer.quality_rules && (
+                    <p className="text-xs text-primary">{t("milk.qualityRules.badge")}</p>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={active ? "default" : "secondary"}>
@@ -147,7 +162,7 @@ export default function BuyersCard({ buyers, canManage }: BuyersCardProps) {
       </CardContent>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t("milk.editBuyer")}</DialogTitle>
           </DialogHeader>
@@ -180,12 +195,24 @@ export default function BuyersCard({ buyers, canManage }: BuyersCardProps) {
                 />
               </div>
             </div>
+            <div className="rounded-md border p-3 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <Label htmlFor="buyer-quality-on" className="text-sm font-medium">
+                    {t("milk.qualityRules.title")}
+                  </Label>
+                  <p className="text-xs text-muted-foreground">{t("milk.qualityRules.toggleHint")}</p>
+                </div>
+                <Switch id="buyer-quality-on" checked={qualityOn} onCheckedChange={setQualityOn} />
+              </div>
+              {qualityOn && <QualityRulesEditor value={rules} onChange={setRules} />}
+            </div>
           </div>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setEditing(null)}>
               {t("common.cancel")}
             </Button>
-            <Button onClick={handleSave} disabled={!form.name.trim() || saveMutation.isPending}>
+            <Button onClick={handleSave} disabled={!form.name.trim() || (qualityOn && !!rulesError(rules)) || saveMutation.isPending}>
               {saveMutation.isPending ? t("milk.saving") : t("common.save")}
             </Button>
           </DialogFooter>

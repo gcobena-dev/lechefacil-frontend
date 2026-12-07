@@ -183,8 +183,27 @@ export interface BuyerResponse {
   code?: string | null;
   contact?: string | null;
   is_active: boolean;
+  /** How this buyer pays for quality (null: plain price per litre). */
+  quality_rules?: QualityRules | null;
   created_at: string;
   updated_at: string;
+}
+
+/** One step of an SCC or UFC table: values up to `max` (thousands/mL) get the adjustment. */
+export interface QualityTier {
+  /** Inclusive upper limit; null = no limit (everything above the other tiers). */
+  max: number | null;
+  /** $/L, negative for a penalty. */
+  adjustment_per_liter: number;
+}
+
+export interface QualityRules {
+  fat_base_pct?: number | null;
+  fat_bonus_per_tenth?: number | null;
+  protein_base_pct?: number | null;
+  protein_bonus_per_tenth?: number | null;
+  scc_tiers: QualityTier[];
+  ufc_tiers: QualityTier[];
 }
 
 export interface MilkPriceResponse {
@@ -208,6 +227,16 @@ export interface MilkDeliveryResponse {
   currency?: string;
   amount?: string;
   notes?: string | null;
+  /** Lab results (all optional); scc and bacteria_ufc in thousands/mL. */
+  fat_pct?: string | number | null;
+  protein_pct?: string | number | null;
+  scc?: number | null;
+  bacteria_ufc?: number | null;
+  /** Computed live from the buyer's quality rules ($ as decimal strings). */
+  quality_adjustment_per_liter?: string | number;
+  quality_adjustment_total?: string | number;
+  amount_with_quality?: string | number | null;
+  quality_adjustment_detail?: { fat: string | number; protein: string | number; scc: string | number; ufc: string | number } | null;
   created_at: string;
   updated_at: string;
   version: number;

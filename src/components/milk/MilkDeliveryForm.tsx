@@ -4,7 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Truck } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, FlaskConical, Truck } from "lucide-react";
+import QualityResultsFields from "./QualityResultsFields";
 import { useTranslation } from "@/hooks/useTranslation";
 import ConfigurationInfo from "./ConfigurationInfo";
 import { getLocalDateTimeInputValue } from "@/utils/dateUtils";
@@ -34,6 +36,8 @@ export default function MilkDeliveryForm({
 }: MilkDeliveryFormProps) {
   const { t } = useTranslation();
   const maxDateTime = getLocalDateTimeInputValue();
+  const filledQuality = Object.values(deliveryFormData.quality).filter((v) => v.trim()).length;
+  const [showQuality, setShowQuality] = useState(filledQuality > 0);
 
   return (
     <Card>
@@ -87,6 +91,37 @@ export default function MilkDeliveryForm({
                 </p>
               </div>
             </div>
+          </div>
+
+          {/* Quality results (optional, usually from the buyer's lab) */}
+          <div className="rounded-md border">
+            <button
+              type="button"
+              className="flex w-full items-center justify-between gap-2 p-3 text-left"
+              aria-expanded={showQuality}
+              onClick={() => setShowQuality((v) => !v)}
+            >
+              <span className="min-w-0">
+                <span className="flex items-center gap-2 text-sm font-medium">
+                  <FlaskConical className="h-4 w-4 shrink-0" />
+                  {t("milk.lab.sectionTitle")}
+                  {filledQuality > 0 && (
+                    <span className="rounded-full bg-primary/10 px-2 text-xs text-primary">{filledQuality}</span>
+                  )}
+                </span>
+                <span className="block text-xs text-muted-foreground">{t("milk.lab.sectionHint")}</span>
+              </span>
+              <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${showQuality ? "rotate-180" : ""}`} />
+            </button>
+            {showQuality && (
+              <div className="border-t p-3">
+                <QualityResultsFields
+                  idPrefix="delivery-quality"
+                  value={deliveryFormData.quality}
+                  onChange={(quality) => onFormDataChange({ quality })}
+                />
+              </div>
+            )}
           </div>
 
           {/* Configuration info */}

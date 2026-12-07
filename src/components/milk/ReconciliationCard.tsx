@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useFormatCurrency } from "@/hooks/useFormatCurrency";
 import { getMilkReconciliation } from "@/services/milkDeliveries";
 import { getTodayLocalDateString, getTodayPlusDaysLocalDateString } from "@/utils/dateUtils";
 import { formatDateOnly, formatNumber } from "@/utils/format";
@@ -28,6 +29,7 @@ function range(period: Period) {
  */
 export default function ReconciliationCard() {
   const { t } = useTranslation();
+  const formatCurrency = useFormatCurrency();
   const [period, setPeriod] = useState<Period>("7");
   const [showDays, setShowDays] = useState(false);
   const params = range(period);
@@ -41,6 +43,9 @@ export default function ReconciliationCard() {
   const totals = data?.totals;
   const days = (data?.days ?? []).filter((d) => n(d.produced) > 0 || n(d.delivered) > 0).reverse();
   const diff = n(totals?.difference);
+  const deliveredAmount = n(totals?.delivered_amount);
+  const qualityAdj = n(totals?.quality_adjustment);
+  const signed = (v: number) => `${v > 0 ? "+" : ""}${formatCurrency(v)}`;
 
   const tiles = totals
     ? [
@@ -101,6 +106,24 @@ export default function ReconciliationCard() {
                 </div>
               ))}
             </dl>
+            {deliveredAmount > 0 && (
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-lg border bg-muted/30 p-3 text-sm" data-testid="reconciliation-money">
+                <span>
+                  <span className="text-muted-foreground">{t("milk.lab.deliveredAmount")}: </span>
+                  <span className="font-medium tabular-nums">{formatCurrency(deliveredAmount)}</span>
+                </span>
+                <span>
+                  <span className="text-muted-foreground">{t("milk.lab.adjustment")}: </span>
+                  <span className={cn("font-medium tabular-nums", qualityAdj > 0 ? "text-success" : qualityAdj < 0 ? "text-destructive" : "")}>
+                    {qualityAdj === 0 ? formatCurrency(0) : signed(qualityAdj)}
+                  </span>
+                </span>
+                <span>
+                  <span className="text-muted-foreground">{t("milk.lab.amountWithQuality")}: </span>
+                  <span className="font-semibold tabular-nums">{formatCurrency(n(totals?.delivered_amount_with_quality))}</span>
+                </span>
+              </div>
+            )}
             {days.length === 0 ? (
               <p className="text-center text-sm text-muted-foreground">{t("milk.reconciliation.noData")}</p>
             ) : (
@@ -118,6 +141,7 @@ export default function ReconciliationCard() {
                           <TableHead className="text-right">{t("milk.reconciliation.discarded")}</TableHead>
                           <TableHead className="text-right">{t("milk.reconciliation.delivered")}</TableHead>
                           <TableHead className="text-right">{t("milk.reconciliation.difference")}</TableHead>
+                          {qualityAdj !== 0 && <TableHead className="text-right">{t("milk.lab.adjustment")}</TableHead>}
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -132,6 +156,11 @@ export default function ReconciliationCard() {
                             <TableCell className={cn("text-right tabular-nums font-medium", n(d.difference) > 0.05 ? "text-warning" : n(d.difference) < -0.05 ? "text-destructive" : "")}>
                               {formatNumber(n(d.difference))}
                             </TableCell>
+                            {qualityAdj !== 0 && (
+                              <TableCell className={cn("text-right tabular-nums", n(d.quality_adjustment) > 0 ? "text-success" : n(d.quality_adjustment) < 0 ? "text-destructive" : "")}>
+                                {n(d.quality_adjustment) === 0 ? "—" : signed(n(d.quality_adjustment))}
+                              </TableCell>
+                            )}
                           </TableRow>
                         ))}
                       </TableBody>

@@ -1,3 +1,4 @@
+import { EMPTY_QUALITY, type QualityResultsValue } from "@/components/milk/QualityResultsFields";
 import { useState, useEffect } from "react";
 import { getPref, setPref } from "@/utils/prefs";
 import {
@@ -21,6 +22,8 @@ export interface DeliveryFormData {
   volumeL: string;
   buyerId: string;
   notes: string;
+  /** Optional lab results of the load. */
+  quality: QualityResultsValue;
 }
 
 const SHIFT_PREF = "prefs:milk:lastShift";
@@ -68,6 +71,7 @@ export function useMilkCollectionForm(
     volumeL: "",
     buyerId: "",
     notes: "",
+    quality: EMPTY_QUALITY,
   });
 
   const [isBulkMode, setIsBulkMode] = useState(true);
@@ -130,6 +134,7 @@ export function useMilkCollectionForm(
       volumeL: "",
       buyerId: billing?.default_buyer_id ?? "",
       notes: "",
+      quality: EMPTY_QUALITY,
     });
   };
 

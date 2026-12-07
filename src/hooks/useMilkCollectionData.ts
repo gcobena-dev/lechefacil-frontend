@@ -263,10 +263,13 @@ export function useMilkCollectionData(formData: {
           (billing?.default_price_per_l
             ? parseFloat(String(billing.default_price_per_l))
             : undefined);
+        // What the buyer pays, quality bonus or penalty included
         const amountValue =
-          pricePerL !== undefined
-            ? parseFloat(String(d.volume_l)) * pricePerL
-            : undefined;
+          d.amount_with_quality != null
+            ? Number(d.amount_with_quality)
+            : pricePerL !== undefined
+              ? parseFloat(String(d.volume_l)) * pricePerL
+              : undefined;
         return {
           id: d.id,
           version: d.version,
@@ -281,6 +284,10 @@ export function useMilkCollectionData(formData: {
           buyer_id: d.buyer_id,
           buyer_name: d.buyer_name,
           price_snapshot: d.price_snapshot,
+          /** Quality bonus (+) or penalty (−) of this load, computed by the API. */
+          qualityAdjustment: Number(d.quality_adjustment_total ?? 0) || 0,
+          hasQuality: d.fat_pct != null || d.protein_pct != null || d.scc != null || d.bacteria_ufc != null,
+          raw: d,
         };
       });
     return items;

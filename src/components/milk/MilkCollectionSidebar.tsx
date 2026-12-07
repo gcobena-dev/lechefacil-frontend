@@ -43,6 +43,10 @@ interface RecentDelivery {
   buyer_id: string;
   buyer_name?: string;
   price_snapshot?: string;
+  qualityAdjustment?: number;
+  hasQuality?: boolean;
+  /** The delivery as the API sent it (quality results included), for editing. */
+  raw?: MilkDeliveryResponse;
 }
 
 interface Production {
@@ -501,7 +505,7 @@ export default function MilkCollectionSidebar({
                           aria-label={t("common.edit")}
                           onClick={() => {
                             setEditingDeliveryBuyerName(delivery.buyer);
-                            setEditingDelivery({
+                            setEditingDelivery(delivery.raw ?? {
                               id: delivery.id,
                               date_time: delivery.date_time,
                               volume_l: delivery.volume_l,
@@ -525,7 +529,26 @@ export default function MilkCollectionSidebar({
                     </div>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-xs text-muted-foreground flex-1 min-w-0">{delivery.time}</p>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs text-muted-foreground">{delivery.time}</p>
+                      {delivery.hasQuality && (
+                        <p
+                          className={`text-xs ${
+                            (delivery.qualityAdjustment ?? 0) > 0
+                              ? "text-success"
+                              : (delivery.qualityAdjustment ?? 0) < 0
+                                ? "text-destructive"
+                                : "text-muted-foreground"
+                          }`}
+                        >
+                          {delivery.qualityAdjustment
+                            ? t("milk.lab.adjustmentShort", {
+                                amount: `${delivery.qualityAdjustment > 0 ? "+" : ""}${formatCurrency(delivery.qualityAdjustment, delivery.currency)}`,
+                              })
+                            : t("milk.lab.noAdjustment")}
+                        </p>
+                      )}
+                    </div>
                     {delivery.amountValue !== undefined ? (
                       <Badge variant="secondary" className="shrink-0">
                         {formatCurrency(delivery.amountValue, delivery.currency)}

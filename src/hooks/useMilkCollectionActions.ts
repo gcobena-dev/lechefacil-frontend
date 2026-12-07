@@ -1,3 +1,4 @@
+import { qualityErrors, qualityPayload } from "@/components/milk/QualityResultsFields";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -458,8 +459,18 @@ export function useMilkCollectionActions(
       return;
     }
 
+    if (Object.keys(qualityErrors(deliveryFormData.quality)).length > 0) {
+      toast({
+        title: t("common.error"),
+        description: t("milk.lab.outOfRange"),
+        variant: "destructive",
+      });
+      return;
+    }
+
     const volumeL = parseFloat(deliveryFormData.volumeL);
     const payload = {
+      ...qualityPayload(deliveryFormData.quality, undefined),
       client_request_id: uuid(),
       date_time: toLocalOffsetISO(new Date(deliveryFormData.dateTime)),
       volume_l: volumeL,

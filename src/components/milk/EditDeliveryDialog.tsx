@@ -8,6 +8,14 @@ import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { getApiErrorMessage } from "@/utils/errors";
 import { parseDecimal } from "@/utils/format";
 import { Trash2 } from "lucide-react";
+import { useFormatCurrency } from "@/hooks/useFormatCurrency";
+import QualityResultsFields, {
+  EMPTY_QUALITY,
+  qualityErrors,
+  qualityFromDelivery,
+  qualityPayload,
+  type QualityResultsValue,
+} from "./QualityResultsFields";
 import type { MilkDeliveryResponse } from "@/services/types";
 import {
   Dialog,
@@ -41,20 +49,24 @@ export default function EditDeliveryDialog({
   const { t } = useTranslation();
   const { toast } = useToast();
   const perms = usePermissions();
+  const formatCurrency = useFormatCurrency();
+  const formatSignedMoney = (n: number) => `${n > 0 ? "+" : ""}${formatCurrency(n)}`;
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const [volumeL, setVolumeL] = useState("");
   const [notes, setNotes] = useState("");
+  const [quality, setQuality] = useState<QualityResultsValue>(EMPTY_QUALITY);
 
   useEffect(() => {
     if (delivery && open) {
       setVolumeL(String(delivery.volume_l));
       setNotes(delivery.notes ?? "");
+      setQuality(qualityFromDelivery(delivery));
     }
   }, [delivery, open]);
 
   const mutation = useMutation({
-    mutationFn: (payload: { version: number; volume_l?: number; notes?: string }) =>
+    mutationFn: (payload: Parameters<typeof updateMilkDelivery>[1]) =>
       updateMilkDelivery(delivery!.id, payload),
   });
 
@@ -62,6 +74,7 @@ export default function EditDeliveryDialog({
 
   const parsed = parseDecimal(volumeL);
   const volumeInvalid = !Number.isFinite(parsed) || parsed <= 0;
+  const qualityInvalid = Object.keys(qualityErrors(quality)).length > 0;
 
   const handleDelete = async () => {
     try {
@@ -80,13 +93,14 @@ export default function EditDeliveryDialog({
   };
 
   const handleSubmit = async () => {
-    if (volumeInvalid) return;
+    if (volumeInvalid || qualityInvalid) return;
 
     try {
       await mutation.mutateAsync({
         version: delivery.version,
         volume_l: parsed,
         notes: notes || undefined,
+        ...qualityPayload(quality, null),
       });
       toast({
         title: t("milk.deliveryUpdated"),
@@ -106,7 +120,7 @@ export default function EditDeliveryDialog({
   return (
     <>
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("milk.editDeliveryTitle")}</DialogTitle>
           <DialogDescription>{t("milk.editDeliveryDescription")}</DialogDescription>
@@ -136,6 +150,19 @@ export default function EditDeliveryDialog({
             </p>
           </div>
 
+          {/* Quality results: they usually arrive days later from the lab */}
+          <div className="space-y-2">
+            <p className="text-sm font-medium">{t("milk.lab.sectionTitle")}</p>
+            <QualityResultsFields idPrefix="edit-delivery-quality" value={quality} onChange={setQuality} />
+            {Number(delivery.quality_adjustment_total ?? 0) !== 0 && (
+              <p className="text-xs text-muted-foreground">
+                {t("milk.lab.currentAdjustment", {
+                  amount: formatSignedMoney(Number(delivery.quality_adjustment_total)),
+                })}
+              </p>
+            )}
+          </div>
+
           {/* Notes */}
           <div className="space-y-2">
             <Label htmlFor="edit-delivery-notes">{t("milk.notes")}</Label>
@@ -159,7 +186,7 @@ export default function EditDeliveryDialog({
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               {t("milk.cancelLabel")}
             </Button>
-            <Button onClick={handleSubmit} disabled={volumeInvalid || mutation.isPending}>
+            <Button onClick={handleSubmit} disabled={volumeInvalid || qualityInvalid || mutation.isPending}>
               {mutation.isPending ? t("milk.saving") : t("milk.save")}
             </Button>
           </div>
