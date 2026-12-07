@@ -59,7 +59,7 @@ export default function ImportHerdSiresDialog({ open, onOpenChange }: ImportHerd
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] flex flex-col">
+      <DialogContent className="sm:max-w-lg flex flex-col">
         <DialogHeader>
           <DialogTitle>{t("reproduction.importFromHerd")}</DialogTitle>
           <DialogDescription>{t("reproduction.importFromHerdDesc")}</DialogDescription>

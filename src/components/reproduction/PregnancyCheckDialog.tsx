@@ -66,7 +66,7 @@ export function PregnancyCheckDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-[calc(100%-2rem)] max-w-md rounded-lg px-6 py-6">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("reproduction.recordCheck")}</DialogTitle>
         </DialogHeader>

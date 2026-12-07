@@ -1,6 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { queryClient, persistOptions } from "@/lib/queryClient";
@@ -78,6 +77,7 @@ import { initOutbox } from "./services/outbox";
 // precaches them, so they open offline too).
 const Reports = lazy(() => import("./pages/dashboard/Reports"));
 const Costs = lazy(() => import("./pages/costs/Costs"));
+const DesignSystem = lazy(() => import("./pages/design/DesignSystem"));
 
 function PageFallback() {
   return (
@@ -101,7 +101,6 @@ const App = () => (
       <ThemeProvider defaultTheme="system" storageKey="lechefacil-ui-theme">
         <TooltipProvider>
           <Toaster />
-          <Sonner />
           <UpdateChecker />
           {/** Activate silent refresh globally */}
           <SilentRefreshActivator />
@@ -145,6 +144,7 @@ const App = () => (
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="account" element={<Account />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="design-system" element={<Suspense fallback={<PageFallback />}><DesignSystem /></Suspense>} />
             <Route
               path="admin/requests"
               element={

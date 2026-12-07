@@ -81,7 +81,7 @@ export default function FarmCostDialog({ open, onOpenChange, cost }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{cost ? t("costs.editTitle") : t("costs.newTitle")}</DialogTitle>
           <DialogDescription>{t("costs.dialogDescription")}</DialogDescription>

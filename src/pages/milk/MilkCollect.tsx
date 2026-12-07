@@ -348,7 +348,7 @@ export default function MilkCollect() {
 
       {/* Bulk conflicts dialog */}
       <Dialog open={conflictsOpen} onOpenChange={setConflictsOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle className="text-destructive">{conflictsHeader}</DialogTitle>
           </DialogHeader>

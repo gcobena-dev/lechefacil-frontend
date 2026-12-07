@@ -121,7 +121,7 @@ export default function EditDeliveryDialog({
   return (
     <>
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("milk.editDeliveryTitle")}</DialogTitle>
           <DialogDescription>{t("milk.editDeliveryDescription")}</DialogDescription>

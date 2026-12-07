@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { controlVariants, floatingItem, floatingSurface } from '@/components/ui/control';
 import { useTranslation } from '@/hooks/useTranslation';
 
 interface TagInputProps {
@@ -155,11 +156,11 @@ export function TagInput({
 
   return (
     <div ref={containerRef} className={cn('relative', className)}>
-      <div className="flex flex-wrap gap-2 p-3 border rounded-md bg-background min-h-10 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
+      <div className={cn(controlVariants({ size: "auto" }), "flex-wrap gap-1.5 px-2 py-1.5 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2")}>
         {value.map((tag, index) => (
           <span
             key={index}
-            className="inline-flex items-center gap-1 px-2 py-1 text-sm bg-primary/10 text-primary rounded-full"
+            className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-sm font-medium text-accent-foreground"
           >
             {tag}
             <button
@@ -181,19 +182,19 @@ export function TagInput({
           onFocus={() => inputValue && setShowSuggestions(true)}
           placeholder={value.length === 0 ? (placeholder || t('common.addLabels')) : ''}
           disabled={value.length >= maxTags}
-          className="flex-1 min-w-[120px] outline-hidden bg-transparent text-sm disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-w-[120px] flex-1 bg-transparent px-1 text-base outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
         />
       </div>
 
       {/* Suggestions dropdown */}
       {showSuggestions && filteredSuggestions.length > 0 && (
-        <div className="absolute z-10 w-full mt-1 bg-popover border rounded-md shadow-lg max-h-60 overflow-auto">
+        <div className={cn(floatingSurface, "absolute mt-1 max-h-60 w-full overflow-auto p-1")}>
           {filteredSuggestions.slice(0, 10).map((suggestion, index) => (
             <button
               key={index}
               type="button"
               onClick={() => handleSuggestionClick(suggestion)}
-              className="w-full px-3 py-2 text-left text-sm hover:bg-accent transition-colors"
+              className={cn(floatingItem, "cursor-pointer text-left hover:bg-accent hover:text-accent-foreground")}
             >
               {suggestion}
             </button>

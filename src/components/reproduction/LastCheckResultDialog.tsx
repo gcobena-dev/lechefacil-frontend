@@ -47,7 +47,7 @@ export default function LastCheckResultDialog({ inseminationId, isOpen, onClose 
   return (
     <>
       <Dialog open={isOpen && !editOpen} onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{t("reproduction.lastCheckTitle")}</DialogTitle>
           </DialogHeader>

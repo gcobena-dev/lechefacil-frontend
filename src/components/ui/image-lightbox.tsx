@@ -46,7 +46,7 @@ export function ImageLightbox({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-3xl p-0 overflow-hidden"
+        className="sm:max-w-3xl p-0 sm:p-0 overflow-hidden"
         onInteractOutside={(e) => {
           // Stopped so the dialog never closes a parent link/row underneath.
           e.preventDefault();

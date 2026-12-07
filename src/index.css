@@ -48,6 +48,12 @@
   --color-info: hsl(var(--info));
   --color-info-foreground: hsl(var(--info-foreground));
 
+  /* Texto de estado sobre fondo tonal (Badge, avisos): contraste AA en claro y oscuro */
+  --color-success-strong: hsl(var(--success-strong));
+  --color-warning-strong: hsl(var(--warning-strong));
+  --color-destructive-strong: hsl(var(--destructive-strong));
+  --color-info-strong: hsl(var(--info-strong));
+
   --color-chart-1: hsl(var(--chart-1));
   --color-chart-2: hsl(var(--chart-2));
   --color-chart-3: hsl(var(--chart-3));
@@ -261,6 +267,10 @@
     --destructive-foreground: 60 20% 98%;
     --info: 205 70% 40%;
     --info-foreground: 60 20% 98%;
+    --success-strong: 152 60% 24%;
+    --warning-strong: 30 90% 28%;
+    --destructive-strong: 4 75% 38%;
+    --info-strong: 205 75% 32%;
 
     /* Borders and inputs */
     --border: 60 8% 88%;
@@ -343,6 +353,10 @@
     --destructive-foreground: 155 30% 8%;
     --info: 205 65% 60%;
     --info-foreground: 155 30% 8%;
+    --success-strong: 152 50% 65%;
+    --warning-strong: 38 90% 66%;
+    --destructive-strong: 4 80% 72%;
+    --info-strong: 205 75% 72%;
 
     --border: 155 12% 20%;
     --input: 155 12% 22%;

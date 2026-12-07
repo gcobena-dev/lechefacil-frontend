@@ -103,7 +103,7 @@ export default function ProtocolFormDialog({ protocol, open, onOpenChange }: Pro
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{protocol ? t("protocols.editProtocol") : t("protocols.newProtocol")}</DialogTitle>
         </DialogHeader>

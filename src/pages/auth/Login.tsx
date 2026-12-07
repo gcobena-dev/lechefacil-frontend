@@ -379,7 +379,7 @@ export default function Login() {
 
       {/* Biometric Prompt Dialog */}
       <Dialog open={biometricPromptDialog} onOpenChange={setBiometricPromptDialog}>
-        <DialogContent className="sm:max-w-md mx-4">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <div className="flex justify-center mb-4">
               <Fingerprint className="h-12 w-12 text-primary" />

@@ -163,7 +163,7 @@ export default function BuyersCard({ buyers, canManage }: BuyersCardProps) {
       </CardContent>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{t("milk.editBuyer")}</DialogTitle>
           </DialogHeader>
