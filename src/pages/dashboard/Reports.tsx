@@ -1,19 +1,28 @@
 import { useStickyState } from "@/hooks/useStickyState";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { RefreshCw, AlertTriangle, BarChart3, Users } from "lucide-react";
+import { RefreshCw, AlertTriangle, BarChart3, Users, DollarSign, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useReportDefinitions } from "@/hooks/useReports";
 import ProductionReport from "@/components/reports/ProductionReport";
 import AnimalsReport from "@/components/reports/AnimalsReport";
+import FinancialReport from "@/components/reports/FinancialReport";
+import HealthReport from "@/components/reports/HealthReport";
+
+const TABS = [
+  { id: "production", icon: BarChart3, shortKey: "reports.tabProduction" },
+  { id: "financial", icon: DollarSign, shortKey: "reports.tabFinancial" },
+  { id: "health", icon: Stethoscope, shortKey: "reports.tabHealth" },
+  { id: "animals", icon: Users, shortKey: "reports.tabAnimals" },
+] as const;
 
 export default function Reports() {
   const { t } = useTranslation();
   // La pestaña elegida se conserva al entrar a un detalle y volver.
   const [activeTab, setActiveTab] = useStickyState("prefs:reports:tab", "production");
 
-  const { data: definitions, isLoading, error } = useReportDefinitions();
+  const { isLoading, error, refetch, isFetching } = useReportDefinitions();
 
   if (isLoading) {
     return (
@@ -32,8 +41,8 @@ export default function Reports() {
         <div className="text-center">
           <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
           <h2 className="text-lg font-semibold mb-2">{t("reports.errorLoadingDefinitions")}</h2>
-          <Button onClick={() => window.location.reload()}>
-            <RefreshCw className="h-4 w-4 mr-2" />
+          <Button onClick={() => refetch()} disabled={isFetching}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? "animate-spin" : ""}`} />
             {t("dashboard.retry")}
           </Button>
         </div>
@@ -51,15 +60,13 @@ export default function Reports() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="production" className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4" />
-            {t("reports.productionReport")}
-          </TabsTrigger>
-          <TabsTrigger value="animals" className="flex items-center gap-2">
-            <Users className="h-4 w-4" />
-            {t("reports.animalsReport")}
-          </TabsTrigger>
+        <TabsList className="w-full flex-nowrap justify-start sm:justify-center overflow-x-auto h-auto p-1">
+          {TABS.map((tab) => (
+            <TabsTrigger key={tab.id} value={tab.id} className="flex shrink-0 items-center gap-1.5 px-3 py-2">
+              <tab.icon className="h-4 w-4" />
+              {t(tab.shortKey)}
+            </TabsTrigger>
+          ))}
         </TabsList>
 
         <TabsContent value="production" className="space-y-6">
@@ -72,6 +79,34 @@ export default function Reports() {
             </CardHeader>
             <CardContent>
               <ProductionReport />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="financial" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <DollarSign className="h-5 w-5" />
+                {t("reports.financialReport")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <FinancialReport />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="health" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Stethoscope className="h-5 w-5" />
+                {t("reports.healthReport")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <HealthReport />
             </CardContent>
           </Card>
         </TabsContent>

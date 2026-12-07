@@ -1,3 +1,4 @@
+import { quickRange } from "./ReportDateRange";
 import { APP_LOCALE } from "@/utils/format";
 import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -83,11 +84,12 @@ export default function AnimalsReport() {
 
   // Default filters - today
   const [filters, setFilters] = useState<AnimalsFilters>(() => {
-    const today = new Date();
+    // Opens on the last month: a single day is rarely what anyone wants to read
+    const range = quickRange("lastMonth");
 
     return {
-      date_from: getLocalDateString(today),
-      date_to: getLocalDateString(today),
+      date_from: range.date_from,
+      date_to: range.date_to,
       include_inactive: false,
       animal_ids: [],
       labels: [],

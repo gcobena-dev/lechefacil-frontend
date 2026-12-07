@@ -1,5 +1,7 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useTranslation } from "@/hooks/useTranslation";
+import { getApiErrorMessage } from "@/utils/errors";
 import {
   getReportDefinitions,
   generateProductionReport,
@@ -23,60 +25,60 @@ export function useReportDefinitions() {
 }
 
 export function useGenerateReport() {
-  const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const productionMutation = useMutation({
     mutationFn: generateProductionReport,
     onSuccess: (report: ReportResponse) => {
-      toast.success("Reporte de producción generado exitosamente");
+      toast.success(t("reports.productionReportSuccess"));
       downloadPDFReport(report);
     },
     onError: (error: any) => {
-      toast.error(`Error al generar reporte de producción: ${error.message}`);
+      toast.error(getApiErrorMessage(error, t("reports.productionReportError")));
     },
   });
 
   const financialMutation = useMutation({
     mutationFn: generateFinancialReport,
     onSuccess: (report: ReportResponse) => {
-      toast.success("Reporte financiero generado exitosamente");
+      toast.success(t("reports.financialReportSuccess"));
       downloadPDFReport(report);
     },
     onError: (error: any) => {
-      toast.error(`Error al generar reporte financiero: ${error.message}`);
+      toast.error(getApiErrorMessage(error, t("reports.financialReportError")));
     },
   });
 
   const animalsMutation = useMutation({
     mutationFn: generateAnimalsReport,
     onSuccess: (report: ReportResponse) => {
-      toast.success("Reporte de animales generado exitosamente");
+      toast.success(t("reports.animalsReportSuccess"));
       downloadPDFReport(report);
     },
     onError: (error: any) => {
-      toast.error(`Error al generar reporte de animales: ${error.message}`);
+      toast.error(getApiErrorMessage(error, t("reports.animalsReportError")));
     },
   });
 
   const healthMutation = useMutation({
     mutationFn: generateHealthReport,
     onSuccess: (report: ReportResponse) => {
-      toast.success("Reporte de salud generado exitosamente");
+      toast.success(t("reports.healthReportSuccess"));
       downloadPDFReport(report);
     },
     onError: (error: any) => {
-      toast.error(`Error al generar reporte de salud: ${error.message}`);
+      toast.error(getApiErrorMessage(error, t("reports.healthReportError")));
     },
   });
 
   const exportAllMutation = useMutation({
     mutationFn: exportAllReports,
     onSuccess: (reports: ReportResponse[]) => {
-      toast.success(`Se generaron ${reports.length} reportes exitosamente`);
+      toast.success(t("reports.reportsGenerated", { count: reports.length }));
       downloadMultipleReports(reports);
     },
     onError: (error: any) => {
-      toast.error(`Error al exportar reportes: ${error.message}`);
+      toast.error(getApiErrorMessage(error, t("reports.exportAllError")));
     },
   });
 
