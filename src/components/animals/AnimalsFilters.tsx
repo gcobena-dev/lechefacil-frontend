@@ -13,6 +13,7 @@ import { getLabelSuggestions } from "@/services/animals";
 import { useAnimalStatuses, activeStatusCodes } from "@/hooks/useAnimalStatuses";
 import { getLots } from "@/services/lots";
 import { getBreeds } from "@/services/breeds";
+import { REPRO_STATUSES } from "@/utils/repro";
 
 /**
  * Filter state for the animals list. Every filter is a string array so the
@@ -26,6 +27,7 @@ export interface AnimalFilterState {
   in_milk_withdrawal: string[];
   lot: string[]; // lot ids
   breed: string[]; // breed ids
+  repro: string[]; // reproductive statuses (computed live by the API)
 }
 
 export const EMPTY_ANIMAL_FILTERS: AnimalFilterState = {
@@ -35,21 +37,27 @@ export const EMPTY_ANIMAL_FILTERS: AnimalFilterState = {
   in_milk_withdrawal: [],
   lot: [],
   breed: [],
+  repro: [],
 };
+
+/** Filters saved by an older version may lack newer keys. */
+export function normalizeAnimalFilters(f: Partial<AnimalFilterState> | null | undefined): AnimalFilterState {
+  return { ...EMPTY_ANIMAL_FILTERS, ...(f ?? {}) };
+}
 
 type FilterKey = keyof AnimalFilterState;
 
 /** Number of filters with at least one value selected. */
 export function countActiveAnimalFilters(f: AnimalFilterState): number {
   return (Object.keys(f) as FilterKey[]).reduce(
-    (n, k) => n + (f[k].length > 0 ? 1 : 0),
+    (n, k) => n + ((f[k]?.length ?? 0) > 0 ? 1 : 0),
     0,
   );
 }
 
 // Lot is part of the day-to-day workflow, so it stays in the visible row;
 // milk withdrawal is a rare lookup and lives under "más filtros".
-const DEFAULT_KEYS: FilterKey[] = ["status", "sex", "labels", "lot"];
+const DEFAULT_KEYS: FilterKey[] = ["status", "repro", "sex", "labels", "lot"];
 const MORE_KEYS: FilterKey[] = ["breed", "in_milk_withdrawal"];
 
 /** Lifecycle order for the status options; anything else goes after these. */
@@ -119,6 +127,8 @@ export default function AnimalsFilters({ filters, onChange }: Props) {
         return t("animals.filterLot");
       case "breed":
         return t("animals.filterBreed");
+      case "repro":
+        return t("animals.filterRepro");
     }
   };
 
@@ -161,11 +171,13 @@ export default function AnimalsFilters({ filters, onChange }: Props) {
         return lots.map((l) => ({ value: l.id, label: l.name }));
       case "breed":
         return breeds.map((b) => ({ value: b.id, label: b.name }));
+      case "repro":
+        return REPRO_STATUSES.map((r) => ({ value: r, label: t(`animals.reproStatus.${r}`) }));
     }
   };
 
   const renderDropdown = (key: FilterKey) => {
-    const selected = filters[key];
+    const selected = filters[key] ?? [];
     const options = optionsFor(key);
     const toggle = (value: string) => {
       setKey(

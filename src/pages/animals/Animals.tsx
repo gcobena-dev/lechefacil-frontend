@@ -35,8 +35,10 @@ import { getAnimalImageUrl, getStatusKeyFromCode } from "@/utils/animals";
 import { AnimalPhotoLightbox } from "@/components/animals/AnimalPhotoLightbox";
 import AnimalsFilters, {
   EMPTY_ANIMAL_FILTERS,
+  normalizeAnimalFilters,
   type AnimalFilterState,
 } from "@/components/animals/AnimalsFilters";
+import { ReproStatusBadge } from "@/components/animals/ReproStatusBadge";
 import { getPref, setPref, hasPref } from "@/utils/prefs";
 import {
   useAnimalStatuses,
@@ -51,7 +53,7 @@ export default function Animals() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState(() => getPref<string>('prefs:animals:search', '', { session: true }));
   const [filters, setFilters] = useState<AnimalFilterState>(() =>
-    getPref<AnimalFilterState>(FILTERS_PREF_KEY, EMPTY_ANIMAL_FILTERS, { session: true }),
+    normalizeAnimalFilters(getPref<AnimalFilterState>(FILTERS_PREF_KEY, EMPTY_ANIMAL_FILTERS, { session: true })),
   );
   // Until the default status filter is resolved we don't query or persist,
   // so the list never flashes sold/dead animals on first load.
@@ -110,6 +112,7 @@ export default function Animals() {
         filters.in_milk_withdrawal.length === 1
           ? filters.in_milk_withdrawal[0] === 'true'
           : undefined,
+      repro_status: filters.repro.length ? filters.repro : undefined,
     }),
   });
 
@@ -350,6 +353,7 @@ export default function Animals() {
               <SelectItem value="age">{t('animals.sortAge')}</SelectItem>
               <SelectItem value="lot">{t('animals.sortLot')}</SelectItem>
               <SelectItem value="classification">{t('animals.sortClassification')}</SelectItem>
+              <SelectItem value="days_in_milk">{t('animals.sortDim')}</SelectItem>
             </SelectContent>
           </Select>
           <Button
@@ -416,6 +420,8 @@ export default function Animals() {
                     <TableHead>{renderHeader(t('animals.age'), 'age')}</TableHead>
                     <TableHead>{renderHeader(t('animals.lot'), 'lot')}</TableHead>
                   <TableHead>{renderHeader(t('animals.status'), 'classification')}</TableHead>
+                  <TableHead className="whitespace-nowrap">{t('animals.filterRepro')}</TableHead>
+                  <TableHead className="text-right" title={t('animals.dimLong')}>{renderHeader(t('animals.dim'), 'days_in_milk')}</TableHead>
                   <TableHead>{t('common.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -439,6 +445,12 @@ export default function Animals() {
                       </div>
                     </TableCell>
                     <TableCell>
+                      {animal.repro_status ? <ReproStatusBadge status={animal.repro_status} /> : <span className="text-muted-foreground">-</span>}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {animal.days_in_milk != null ? animal.days_in_milk : <span className="text-muted-foreground">-</span>}
+                    </TableCell>
+                    <TableCell>
                       <div className="flex items-center gap-2">
                         <Button
                           variant="ghost"
@@ -456,7 +468,7 @@ export default function Animals() {
                 ))}
                 {items.length === 0 && !isPending && (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={10} className="text-center py-8 text-muted-foreground">
                       {t('animals.noAnimalsFound')}
                     </TableCell>
                   </TableRow>
@@ -517,6 +529,16 @@ export default function Animals() {
                         <WithdrawalBadge inWithdrawal={animal.in_milk_withdrawal} until={animal.withdrawal_until} />
                       </div>
                       <h3 className="font-medium">{animal.name}</h3>
+                      {(animal.repro_status || animal.days_in_milk != null) && (
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          <ReproStatusBadge status={animal.repro_status} />
+                          {animal.days_in_milk != null && (
+                            <span className="text-xs font-medium text-muted-foreground" title={t('animals.dimLong')}>
+                              {t('animals.dimValue', { days: animal.days_in_milk })}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </Link>
