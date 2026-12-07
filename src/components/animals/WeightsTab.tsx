@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { Pencil, Plus, Scale, Trash2 } from "lucide-react";
@@ -207,13 +207,15 @@ export default function WeightsTab({ animalId }: { animalId: string }) {
         </>
       )}
 
+      {dialog && (
       <WeightDialog
         animalId={animalId}
-        open={!!dialog}
+        open
         weight={dialog?.weight ?? null}
         onOpenChange={(o) => !o && setDialog(null)}
         onSaved={refresh}
       />
+      )}
       <ConfirmDialog
         open={!!deleting}
         onOpenChange={(o) => !o && setDeleting(null)}
@@ -249,18 +251,11 @@ function WeightDialog({
 }) {
   const { t } = useTranslation();
   const today = getTodayLocalDateString();
-  const [date, setDate] = useState(today);
-  const [kg, setKg] = useState("");
-  const [method, setMethod] = useState<WeightMethod>("BALANZA");
-  const [notes, setNotes] = useState("");
-
-  useEffect(() => {
-    if (!open) return;
-    setDate(weight?.date ?? today);
-    setKg(weight ? String(weight.weight_kg) : "");
-    setMethod(weight?.method ?? "BALANZA");
-    setNotes(weight?.notes ?? "");
-  }, [open, weight, today]);
+  // Mounted only while open, so the fields start from the weight being edited
+  const [date, setDate] = useState(weight?.date ?? today);
+  const [kg, setKg] = useState(weight ? String(weight.weight_kg) : "");
+  const [method, setMethod] = useState<WeightMethod>(weight?.method ?? "BALANZA");
+  const [notes, setNotes] = useState(weight?.notes ?? "");
 
   const parsed = parseDecimal(kg);
   const invalid = !kg.trim() || !Number.isFinite(parsed) || parsed <= 0 || parsed > 2000;

@@ -1,4 +1,4 @@
-import { EMPTY_QUALITY, type QualityResultsValue } from "@/components/milk/QualityResultsFields";
+import { EMPTY_QUALITY, type QualityResultsValue } from "@/utils/milkQuality";
 import { useState, useEffect } from "react";
 import { getPref, setPref } from "@/utils/prefs";
 import {

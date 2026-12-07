@@ -1,47 +1,8 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTranslation } from "@/hooks/useTranslation";
-import { normalizeDecimalInput, parseDecimal } from "@/utils/format";
-
-/** Lab results of a delivery as typed (strings; empty = not measured). */
-export interface QualityResultsValue {
-  fatPct: string;
-  proteinPct: string;
-  scc: string;
-  ufc: string;
-}
-
-export const EMPTY_QUALITY: QualityResultsValue = { fatPct: "", proteinPct: "", scc: "", ufc: "" };
-
-const LIMITS = { fatPct: 20, proteinPct: 20, scc: 100000, ufc: 100000 } as const;
-
-/** Range problems per field (fat/protein 0–20 %, SCC/UFC whole 0–100000). */
-export function qualityErrors(v: QualityResultsValue): Partial<Record<keyof QualityResultsValue, boolean>> {
-  const out: Partial<Record<keyof QualityResultsValue, boolean>> = {};
-  (Object.keys(LIMITS) as (keyof QualityResultsValue)[]).forEach((k) => {
-    if (!v[k].trim()) return;
-    const n = parseDecimal(v[k]);
-    const whole = k === "scc" || k === "ufc";
-    if (!Number.isFinite(n) || n < 0 || n > LIMITS[k] || (whole && !Number.isInteger(n))) out[k] = true;
-  });
-  return out;
-}
-
-/** For the API: numbers, and `emptyAs` (undefined on create, null on edit) for blanks. */
-export function qualityPayload<E extends undefined | null>(v: QualityResultsValue, emptyAs: E) {
-  const num = (s: string) => (s.trim() ? parseDecimal(s) : emptyAs);
-  return { fat_pct: num(v.fatPct), protein_pct: num(v.proteinPct), scc: num(v.scc), bacteria_ufc: num(v.ufc) };
-}
-
-export function qualityFromDelivery(d: {
-  fat_pct?: string | number | null;
-  protein_pct?: string | number | null;
-  scc?: number | null;
-  bacteria_ufc?: number | null;
-}): QualityResultsValue {
-  const s = (x: string | number | null | undefined) => (x == null ? "" : String(Number(x)));
-  return { fatPct: s(d.fat_pct), proteinPct: s(d.protein_pct), scc: s(d.scc), ufc: s(d.bacteria_ufc) };
-}
+import { normalizeDecimalInput } from "@/utils/format";
+import { qualityErrors, type QualityResultsValue } from "@/utils/milkQuality";
 
 interface Props {
   value: QualityResultsValue;

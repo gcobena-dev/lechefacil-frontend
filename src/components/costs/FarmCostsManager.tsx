@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 const PAGE = 50;
 const ALL_LOTS = "__all__";
 
-export const CATEGORY_TONE: Record<CostCategory, string> = {
+const CATEGORY_TONE: Record<CostCategory, string> = {
   ALIMENTO: "border-chart-1/40 text-chart-1",
   VETERINARIO: "border-chart-5/40 text-chart-5",
   MANO_DE_OBRA: "border-chart-3/40 text-chart-3",
@@ -238,7 +238,7 @@ export default function FarmCostsManager() {
         </div>
       )}
 
-      <FarmCostDialog open={dialogOpen} onOpenChange={setDialogOpen} cost={editing} />
+      {dialogOpen && <FarmCostDialog open onOpenChange={setDialogOpen} cost={editing} />}
       <ConfirmDialog
         open={!!deleting}
         onOpenChange={(o) => !o && setDeleting(null)}

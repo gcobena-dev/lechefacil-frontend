@@ -14,13 +14,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import QualityRulesEditor, {
+import QualityRulesEditor from "./QualityRulesEditor";
+import {
   EMPTY_RULES_FORM,
   formToRules,
   rulesError,
   rulesToForm,
   type QualityRulesForm,
-} from "./QualityRulesEditor";
+} from "@/utils/milkQuality";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { updateBuyer } from "@/services/buyers";
 import type { BuyerResponse } from "@/services/types";

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -35,26 +35,18 @@ export default function FarmCostDialog({ open, onOpenChange, cost }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const today = getTodayLocalDateString();
-  const [date, setDate] = useState(today);
-  const [category, setCategory] = useState<CostCategory>("ALIMENTO");
-  const [amount, setAmount] = useState("");
-  const [lotId, setLotId] = useState(NO_LOT);
-  const [description, setDescription] = useState("");
+  // Mounted only while open (see FarmCostsManager), so the fields start from the cost
+  const [date, setDate] = useState(cost?.date ?? today);
+  const [category, setCategory] = useState<CostCategory>(cost?.category ?? "ALIMENTO");
+  const [amount, setAmount] = useState(cost ? String(Number(cost.amount)) : "");
+  const [lotId, setLotId] = useState(cost?.lot_id ?? NO_LOT);
+  const [description, setDescription] = useState(cost?.description ?? "");
 
   const { data: lots = [] } = useQuery({
     queryKey: ["lots", { active: true }],
     queryFn: () => getLots({ active: true }),
     staleTime: 5 * 60 * 1000,
   });
-
-  useEffect(() => {
-    if (!open) return;
-    setDate(cost?.date ?? today);
-    setCategory(cost?.category ?? "ALIMENTO");
-    setAmount(cost ? String(Number(cost.amount)) : "");
-    setLotId(cost?.lot_id ?? NO_LOT);
-    setDescription(cost?.description ?? "");
-  }, [open, cost, today]);
 
   const parsed = parseDecimal(amount);
   const amountInvalid = !amount.trim() || !Number.isFinite(parsed) || parsed < 0;

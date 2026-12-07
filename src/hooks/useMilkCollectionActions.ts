@@ -1,4 +1,4 @@
-import { qualityErrors, qualityPayload } from "@/components/milk/QualityResultsFields";
+import { qualityErrors, qualityPayload } from "@/utils/milkQuality";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";

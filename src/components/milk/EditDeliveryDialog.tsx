@@ -9,13 +9,14 @@ import { getApiErrorMessage } from "@/utils/errors";
 import { parseDecimal } from "@/utils/format";
 import { Trash2 } from "lucide-react";
 import { useFormatCurrency } from "@/hooks/useFormatCurrency";
-import QualityResultsFields, {
+import QualityResultsFields from "./QualityResultsFields";
+import {
   EMPTY_QUALITY,
   qualityErrors,
   qualityFromDelivery,
   qualityPayload,
   type QualityResultsValue,
-} from "./QualityResultsFields";
+} from "@/utils/milkQuality";
 import type { MilkDeliveryResponse } from "@/services/types";
 import {
   Dialog,
