@@ -10,14 +10,19 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/useTranslation";
+import { getApiErrorMessage } from "@/utils/errors";
+import { parseDecimal } from "@/utils/format";
 import { invalidateHealthQueries } from "@/lib/queryInvalidation";
 import { getLocalDateTimeInputValue, toLocalOffsetISO } from "@/utils/dateUtils";
 
 interface VaccinationFormProps {
   animalId: string;
+  /** Where to go after saving or cancelling (default: the animal's health tab). */
+  redirectTo?: string;
 }
 
-export default function VaccinationForm({ animalId }: VaccinationFormProps) {
+export default function VaccinationForm({ animalId, redirectTo }: VaccinationFormProps) {
+  const backTo = redirectTo ?? `/animals/${animalId}?tab=health`;
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -44,13 +49,13 @@ export default function VaccinationForm({ animalId }: VaccinationFormProps) {
         title: t("health.vaccinationRegistered"),
         description: t("health.vaccinationSavedSuccess"),
       });
-      navigate(`/animals/${animalId}?tab=health`);
+      navigate(backTo);
     },
     onError: (error: Error) => {
       toast({
         variant: "destructive",
         title: t("health.error"),
-        description: error.message || t("health.errorSavingVaccination"),
+        description: getApiErrorMessage(error, t("health.errorSavingVaccination")),
       });
     },
   });
@@ -64,7 +69,7 @@ export default function VaccinationForm({ animalId }: VaccinationFormProps) {
       vaccine_name: formData.vaccine_name,
       veterinarian: formData.veterinarian || undefined,
       notes: formData.notes || undefined,
-      cost: formData.cost ? parseFloat(formData.cost) : undefined,
+      cost: Number.isFinite(parseDecimal(formData.cost)) ? parseDecimal(formData.cost) : undefined,
       next_dose_date: formData.has_next_dose ? formData.next_dose_date : undefined,
     });
   };
@@ -166,12 +171,11 @@ export default function VaccinationForm({ animalId }: VaccinationFormProps) {
           <div className="space-y-2">
             <Label htmlFor="cost">{t("health.cost")}</Label>
             <Input
-              type="number"
+              type="text"
+              inputMode="decimal"
               id="cost"
               name="cost"
-              placeholder="0.00"
-              step="0.01"
-              min="0"
+              placeholder="0,00"
               value={formData.cost}
               onChange={handleChange}
             />
@@ -184,7 +188,7 @@ export default function VaccinationForm({ animalId }: VaccinationFormProps) {
             <Button
               type="button"
               variant="outline"
-              onClick={() => navigate(`/animals/${animalId}?tab=health`)}
+              onClick={() => navigate(backTo)}
               className="w-full sm:w-auto"
             >
               {t("health.cancel")}

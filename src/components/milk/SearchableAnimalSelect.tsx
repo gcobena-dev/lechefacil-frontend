@@ -5,7 +5,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Check, ChevronsUpDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/hooks/useTranslation";
-import { listAnimals } from "@/services/animals";
+import { getAnimal, listAnimals } from "@/services/animals";
+import { useQuery } from "@tanstack/react-query";
 import type { AnimalResponse } from "@/services/types";
 
 interface SearchableAnimalSelectProps {
@@ -30,7 +31,16 @@ export default function SearchableAnimalSelect({
   const [loading, setLoading] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
 
-  const selectedAnimal = items.find(animal => animal.id === value);
+  // The chosen animal may not be in the loaded page (preselected from the URL,
+  // or the search was cleared): fetch it so the button still names it.
+  const { data: fetchedSelected } = useQuery({
+    queryKey: ["animal", value],
+    queryFn: () => getAnimal(value),
+    enabled: !!value && !items.some((a) => a.id === value),
+    staleTime: 5 * 60 * 1000,
+  });
+  const selectedAnimal =
+    items.find((animal) => animal.id === value) ?? (fetchedSelected?.id === value ? fetchedSelected : undefined);
 
   const resetAndLoad = async (q: string) => {
     setLoading(true);
@@ -89,13 +99,15 @@ export default function SearchableAnimalSelect({
           aria-expanded={open}
           className="w-full justify-between"
         >
-          {selectedAnimal
-            ? `${selectedAnimal.tag} - ${selectedAnimal.name}`
-            : placeholder}
+          <span className="truncate">
+            {selectedAnimal
+              ? [selectedAnimal.tag, selectedAnimal.name].filter(Boolean).join(" · ")
+              : placeholder}
+          </span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[400px] p-0">
+      <PopoverContent className="w-[min(400px,calc(100vw-2rem))] p-0" align="start">
         <div className="p-2">
           <div className="relative">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -104,6 +116,7 @@ export default function SearchableAnimalSelect({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-8"
+              autoFocus
             />
           </div>
         </div>
@@ -141,7 +154,7 @@ export default function SearchableAnimalSelect({
               ))}
               {loading && (
                 <div className="p-2 text-center text-muted-foreground text-sm">
-                  {t('common.loading')}...
+                  {t('common.loading')}
                 </div>
               )}
             </div>

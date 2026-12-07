@@ -12,14 +12,19 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/useTranslation";
+import { getApiErrorMessage } from "@/utils/errors";
+import { formatDateOnly, parseDecimal } from "@/utils/format";
 import { invalidateHealthQueries } from "@/lib/queryInvalidation";
 import { getLocalDateTimeInputValue, toLocalOffsetISO } from "@/utils/dateUtils";
 
 interface TreatmentFormProps {
   animalId: string;
+  /** Where to go after saving or cancelling (default: the animal's health tab). */
+  redirectTo?: string;
 }
 
-export default function TreatmentForm({ animalId }: TreatmentFormProps) {
+export default function TreatmentForm({ animalId, redirectTo }: TreatmentFormProps) {
+  const backTo = redirectTo ?? `/animals/${animalId}?tab=health`;
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -53,7 +58,7 @@ export default function TreatmentForm({ animalId }: TreatmentFormProps) {
       endWithdrawal.setDate(
         endWithdrawal.getDate() + parseInt(formData.withdrawal_days)
       );
-      setWithdrawalUntil(endWithdrawal.toLocaleDateString("es-ES"));
+      setWithdrawalUntil(formatDateOnly(endWithdrawal));
     } else {
       setWithdrawalUntil("");
     }
@@ -75,13 +80,13 @@ export default function TreatmentForm({ animalId }: TreatmentFormProps) {
         title: t("health.treatmentRegistered"),
         description: t("health.treatmentSavedSuccess"),
       });
-      navigate(`/animals/${animalId}?tab=health`);
+      navigate(backTo);
     },
     onError: (error: Error) => {
       toast({
         variant: "destructive",
         title: t("health.error"),
-        description: error.message || t("health.errorSavingTreatment"),
+        description: getApiErrorMessage(error, t("health.errorSavingTreatment")),
       });
     },
   });
@@ -99,7 +104,7 @@ export default function TreatmentForm({ animalId }: TreatmentFormProps) {
         : undefined,
       veterinarian: formData.veterinarian || undefined,
       notes: formData.notes || undefined,
-      cost: formData.cost ? parseFloat(formData.cost) : undefined,
+      cost: Number.isFinite(parseDecimal(formData.cost)) ? parseDecimal(formData.cost) : undefined,
     });
   };
 
@@ -148,6 +153,7 @@ export default function TreatmentForm({ animalId }: TreatmentFormProps) {
             <Label htmlFor="duration_days">{t("health.treatmentDuration")} *</Label>
             <Input
               type="number"
+              inputMode="numeric"
               id="duration_days"
               name="duration_days"
               placeholder={t("health.durationPlaceholder")}
@@ -182,6 +188,7 @@ export default function TreatmentForm({ animalId }: TreatmentFormProps) {
                 </Label>
                 <Input
                   type="number"
+                  inputMode="numeric"
                   id="withdrawal_days"
                   name="withdrawal_days"
                   placeholder={t("health.withdrawalDaysPlaceholder")}
@@ -235,12 +242,11 @@ export default function TreatmentForm({ animalId }: TreatmentFormProps) {
           <div className="space-y-2">
             <Label htmlFor="cost">{t("health.cost")}</Label>
             <Input
-              type="number"
+              type="text"
+              inputMode="decimal"
               id="cost"
               name="cost"
-              placeholder="0.00"
-              step="0.01"
-              min="0"
+              placeholder="0,00"
               value={formData.cost}
               onChange={handleChange}
             />
@@ -253,7 +259,7 @@ export default function TreatmentForm({ animalId }: TreatmentFormProps) {
             <Button
               type="button"
               variant="outline"
-              onClick={() => navigate(`/animals/${animalId}?tab=health`)}
+              onClick={() => navigate(backTo)}
               className="w-full sm:w-auto"
             >
               {t("health.cancel")}
