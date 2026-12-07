@@ -1,3 +1,4 @@
+import { formatDateOnly } from "@/utils/format";
 import { useTranslation } from "@/hooks/useTranslation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -45,7 +46,7 @@ export function InseminationCard({
               <p className="font-semibold text-sm">{animalTag}</p>
             )}
             <p className="text-sm text-muted-foreground">
-              {new Date(insemination.service_date).toLocaleDateString()}
+              {formatDateOnly(insemination.service_date)}
               {" - "}
               {methodLabel}
             </p>

@@ -1,3 +1,4 @@
+import { APP_LOCALE } from "@/utils/format";
 import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -52,7 +53,7 @@ interface ProductionFilters {
 }
 
 export default function ProductionReport() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { data: tenantSettings } = useTenantSettings();
   const [activeTab, setActiveTab] = useState("detalle");
   const [reportData, setReportData] = useState<ProductionReportData | null>(null);
@@ -189,12 +190,12 @@ export default function ProductionReport() {
       }
 
       return {
-        formatted: date.toLocaleDateString(i18n.language || 'es-EC', {
+        formatted: date.toLocaleDateString(APP_LOCALE, {
           year: 'numeric',
           month: '2-digit',
           day: '2-digit'
         }),
-        dayName: date.toLocaleDateString(i18n.language || 'es-EC', { weekday: 'long' })
+        dayName: date.toLocaleDateString(APP_LOCALE, { weekday: 'long' })
       };
     } catch (error) {
       return { formatted: t('forms.invalidDate'), dayName: '' };
@@ -208,7 +209,7 @@ export default function ProductionReport() {
 
   const formatCurrency = (amount: number): string => {
     const currency = tenantSettings?.default_currency || 'USD';
-    return new Intl.NumberFormat(i18n.language || 'es-EC', {
+    return new Intl.NumberFormat(APP_LOCALE, {
       style: 'currency',
       currency: currency
     }).format(amount);
@@ -487,7 +488,7 @@ export default function ProductionReport() {
               <div className="mt-4 space-y-4 border rounded-lg p-4 bg-muted/30">
                 {/* Animals Multi-Select */}
                 <div className="space-y-2">
-                  <Label>Animales Específicos</Label>
+                  <Label>{t("reports.selectAnimals")}</Label>
                   <Select
                     value=""
                     onValueChange={(value) => {
@@ -497,7 +498,7 @@ export default function ProductionReport() {
                     }}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Seleccionar animal..." />
+                      <SelectValue placeholder={t("reports.selectAnimalPlaceholder")} />
                     </SelectTrigger>
                     <SelectContent>
                       {animals.map((a: any) => (
@@ -524,7 +525,7 @@ export default function ProductionReport() {
 
                 {/* Labels Multi-Select */}
                 <div className="space-y-2">
-                  <Label>Etiquetas</Label>
+                  <Label>{t("reports.filterLabels")}</Label>
                   <Select
                     value=""
                     onValueChange={(value) => {
@@ -534,7 +535,7 @@ export default function ProductionReport() {
                     }}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Seleccionar etiqueta..." />
+                      <SelectValue placeholder={t("reports.selectLabelPlaceholder")} />
                     </SelectTrigger>
                     <SelectContent>
                       {allLabels.map((label: string) => (
@@ -565,7 +566,7 @@ export default function ProductionReport() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Breeds */}
                   <div className="space-y-2">
-                    <Label>Razas</Label>
+                    <Label>{t("reports.filterBreeds")}</Label>
                     <Select
                       value=""
                       onValueChange={(value) => {
@@ -575,7 +576,7 @@ export default function ProductionReport() {
                       }}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar..." />
+                        <SelectValue placeholder={t("reports.selectPlaceholder")} />
                       </SelectTrigger>
                       <SelectContent>
                         {breeds.map((breed: any) => (
@@ -602,7 +603,7 @@ export default function ProductionReport() {
 
                   {/* Lots */}
                   <div className="space-y-2">
-                    <Label>Lotes</Label>
+                    <Label>{t("reports.filterLots")}</Label>
                     <Select
                       value=""
                       onValueChange={(value) => {
@@ -612,7 +613,7 @@ export default function ProductionReport() {
                       }}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar..." />
+                        <SelectValue placeholder={t("reports.selectPlaceholder")} />
                       </SelectTrigger>
                       <SelectContent>
                         {lots.map((lot: any) => (
@@ -639,7 +640,7 @@ export default function ProductionReport() {
 
                   {/* Status */}
                   <div className="space-y-2">
-                    <Label>Estados</Label>
+                    <Label>{t("reports.filterStatuses")}</Label>
                     <Select
                       value=""
                       onValueChange={(value) => {
@@ -649,7 +650,7 @@ export default function ProductionReport() {
                       }}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar..." />
+                        <SelectValue placeholder={t("reports.selectPlaceholder")} />
                       </SelectTrigger>
                       <SelectContent>
                         {statuses.map((status: any) => (
@@ -723,7 +724,7 @@ export default function ProductionReport() {
                       <BarChart3 className="h-5 w-5 text-info" />
                       <div>
                         <p className="text-sm text-muted-foreground">{t("reports.litersProduced")}</p>
-                        <p className="text-2xl font-bold">{reportData.summary.total_liters_produced.toLocaleString()}L</p>
+                        <p className="text-2xl font-bold">{reportData.summary.total_liters_produced.toLocaleString(APP_LOCALE)}L</p>
                       </div>
                     </div>
                   </CardContent>
@@ -735,7 +736,7 @@ export default function ProductionReport() {
                       <TrendingUp className="h-5 w-5 text-success" />
                       <div>
                         <p className="text-sm text-muted-foreground">{t("reports.litersDelivered")}</p>
-                        <p className="text-2xl font-bold">{reportData.summary.total_liters_delivered.toLocaleString()}L</p>
+                        <p className="text-2xl font-bold">{reportData.summary.total_liters_delivered.toLocaleString(APP_LOCALE)}L</p>
                       </div>
                     </div>
                   </CardContent>
@@ -816,7 +817,7 @@ export default function ProductionReport() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold">{animal.total_liters.toLocaleString()}L</p>
+                        <p className="font-semibold">{animal.total_liters.toLocaleString(APP_LOCALE)}L</p>
                         <p className="text-sm text-muted-foreground">{animal.avg_per_day.toFixed(1)}L/{t('reports.dayOfWeek').toLowerCase()}</p>
                       </div>
                     </div>
@@ -891,8 +892,8 @@ export default function ProductionReport() {
                           />
                           <Tooltip
                             formatter={(value: number, name: string) => {
-                              if (name === 'producidos') return [`${value.toLocaleString()}L`, t("reports.litersProduced")];
-                              if (name === 'entregados') return [`${value.toLocaleString()}L`, t("reports.litersDelivered")];
+                              if (name === 'producidos') return [`${value.toLocaleString(APP_LOCALE)}L`, t("reports.litersProduced")];
+                              if (name === 'entregados') return [`${value.toLocaleString(APP_LOCALE)}L`, t("reports.litersDelivered")];
                               if (name === 'ingresos') return [formatCurrency(value), t("reports.totalRevenue")];
                               return [value, name];
                             }}
@@ -970,8 +971,8 @@ export default function ProductionReport() {
                           />
                           <Tooltip
                             formatter={(value: number, name: string) => {
-                              if (name === 'producidos') return [`${value.toLocaleString()}L`, t("reports.litersProduced")];
-                              if (name === 'entregados') return [`${value.toLocaleString()}L`, t("reports.litersDelivered")];
+                              if (name === 'producidos') return [`${value.toLocaleString(APP_LOCALE)}L`, t("reports.litersProduced")];
+                              if (name === 'entregados') return [`${value.toLocaleString(APP_LOCALE)}L`, t("reports.litersDelivered")];
                               if (name === 'ingresos') return [formatCurrency(value), t("reports.totalRevenue")];
                               return [value, name];
                             }}
@@ -1080,10 +1081,10 @@ export default function ProductionReport() {
                               <td className="border border-border p-2">{row.date}</td>
                               <td className="border border-border p-2 text-muted-foreground capitalize">{row.dayName}</td>
                               <td className="border border-border p-2 text-right font-medium text-info">
-                                {row.producidos > 0 ? `${row.producidos.toLocaleString()}L` : '-'}
+                                {row.producidos > 0 ? `${row.producidos.toLocaleString(APP_LOCALE)}L` : '-'}
                               </td>
                               <td className="border border-border p-2 text-right font-medium text-success">
-                                {row.entregados > 0 ? `${row.entregados.toLocaleString()}L` : '-'}
+                                {row.entregados > 0 ? `${row.entregados.toLocaleString(APP_LOCALE)}L` : '-'}
                               </td>
                               <td className="border border-border p-2 text-right font-medium text-info">
                                 {row.producidos > 0 ? formatCurrency((row as any).ingresos_producidos) : '-'}
@@ -1101,10 +1102,10 @@ export default function ProductionReport() {
                             {calculateTableTotals().recordCount} {t("reports.records")}
                           </td>
                           <td className="border border-border p-2 text-right font-bold text-info">
-                            {calculateTableTotals().totalProduced > 0 ? `${calculateTableTotals().totalProduced.toLocaleString()}L` : '-'}
+                            {calculateTableTotals().totalProduced > 0 ? `${calculateTableTotals().totalProduced.toLocaleString(APP_LOCALE)}L` : '-'}
                           </td>
                           <td className="border border-border p-2 text-right font-bold text-success">
-                            {calculateTableTotals().totalDelivered > 0 ? `${calculateTableTotals().totalDelivered.toLocaleString()}L` : '-'}
+                            {calculateTableTotals().totalDelivered > 0 ? `${calculateTableTotals().totalDelivered.toLocaleString(APP_LOCALE)}L` : '-'}
                           </td>
                           <td className="border border-border p-2 text-right font-bold text-info">
                             {calculateTableTotals().totalRevenueProduced > 0 ? formatCurrency(calculateTableTotals().totalRevenueProduced) : '-'}
@@ -1134,7 +1135,7 @@ export default function ProductionReport() {
                           <span className="text-muted-foreground text-xs">{t("reports.produced")}: </span>
                           <span className="font-bold text-info">
                             {calculateTableTotals().totalProduced > 0
-                              ? `(${calculateTableTotals().totalProduced.toLocaleString()}L) ${formatCurrency(calculateTableTotals().totalRevenueProduced)}`
+                              ? `(${calculateTableTotals().totalProduced.toLocaleString(APP_LOCALE)}L) ${formatCurrency(calculateTableTotals().totalRevenueProduced)}`
                               : '-'}
                           </span>
                         </div>
@@ -1142,7 +1143,7 @@ export default function ProductionReport() {
                           <span className="text-muted-foreground text-xs">{t("reports.delivered")}: </span>
                           <span className="font-bold text-success">
                             {calculateTableTotals().totalDelivered > 0
-                              ? `(${calculateTableTotals().totalDelivered.toLocaleString()}L) ${formatCurrency(calculateTableTotals().totalRevenue)}`
+                              ? `(${calculateTableTotals().totalDelivered.toLocaleString(APP_LOCALE)}L) ${formatCurrency(calculateTableTotals().totalRevenue)}`
                               : '-'}
                           </span>
                         </div>
@@ -1163,13 +1164,13 @@ export default function ProductionReport() {
                             <div>
                               <span className="text-muted-foreground text-xs">{t("reports.produced")}: </span>
                               <span className="font-medium text-info">
-                                {row.producidos > 0 ? `(${row.producidos.toLocaleString()}L) ${formatCurrency((row as any).ingresos_producidos)}` : '-'}
+                                {row.producidos > 0 ? `(${row.producidos.toLocaleString(APP_LOCALE)}L) ${formatCurrency((row as any).ingresos_producidos)}` : '-'}
                               </span>
                             </div>
                             <div>
                               <span className="text-muted-foreground text-xs">{t("reports.delivered")}: </span>
                               <span className="font-medium text-success">
-                                {row.entregados > 0 ? `(${row.entregados.toLocaleString()}L) ${formatCurrency(row.ingresos)}` : '-'}
+                                {row.entregados > 0 ? `(${row.entregados.toLocaleString(APP_LOCALE)}L) ${formatCurrency(row.ingresos)}` : '-'}
                               </span>
                             </div>
                           </div>

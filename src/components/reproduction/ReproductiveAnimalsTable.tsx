@@ -1,3 +1,4 @@
+import { formatDateOnly } from "@/utils/format";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -96,7 +97,7 @@ const ALERT_VARIANT: Record<string, "default" | "secondary" | "destructive" | "o
 
 function formatDate(s: string | null): string {
   if (!s) return "—";
-  return new Date(s).toLocaleDateString();
+  return formatDateOnly(s);
 }
 
 // Formats an ISO date (YYYY-MM-DD) as DD/MM/YY without timezone shifts.

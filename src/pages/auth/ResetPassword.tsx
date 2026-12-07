@@ -83,14 +83,14 @@ export default function ResetPassword() {
             <div className="flex justify-center mb-4">
               <CheckCircle2 className="h-12 w-12 text-success" />
             </div>
-            <DialogTitle className="text-center">{t("auth.passwordUpdated") || "Contraseña Actualizada"}</DialogTitle>
+            <DialogTitle className="text-center">{t("auth.passwordUpdated")}</DialogTitle>
             <DialogDescription className="text-center">
-              {t("auth.passwordUpdatedDescription") || "Tu contraseña ha sido actualizada exitosamente. Ya puedes iniciar sesión con tu nueva contraseña."}
+              {t("auth.passwordUpdatedDescription")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button onClick={handleSuccessClose} className="w-full">
-              {t("auth.goToLogin") || "Ir al Inicio de Sesión"}
+              {t("auth.goToLogin")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -103,14 +103,14 @@ export default function ResetPassword() {
             <div className="flex justify-center mb-4">
               <AlertCircle className="h-12 w-12 text-destructive" />
             </div>
-            <DialogTitle className="text-center">{t("common.error") || "Error"}</DialogTitle>
+            <DialogTitle className="text-center">{t("common.error")}</DialogTitle>
             <DialogDescription className="text-center">
               {errorDialog.message}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button onClick={() => setErrorDialog({ open: false, message: "" })} variant="outline" className="w-full">
-              {t("common.close") || "Cerrar"}
+              {t("common.close")}
             </Button>
           </DialogFooter>
         </DialogContent>

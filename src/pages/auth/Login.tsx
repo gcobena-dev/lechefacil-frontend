@@ -364,14 +364,14 @@ export default function Login() {
             <div className="flex justify-center mb-4">
               <AlertCircle className="h-12 w-12 text-destructive" />
             </div>
-            <DialogTitle className="text-center">{t("common.error") || "Error"}</DialogTitle>
+            <DialogTitle className="text-center">{t("common.error")}</DialogTitle>
             <DialogDescription className="text-center">
               {errorDialog.message}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button onClick={() => setErrorDialog({ open: false, message: "" })} variant="outline" className="w-full">
-              {t("common.close") || "Cerrar"}
+              {t("common.close")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -384,17 +384,17 @@ export default function Login() {
             <div className="flex justify-center mb-4">
               <Fingerprint className="h-12 w-12 text-primary" />
             </div>
-            <DialogTitle className="text-center">{t("auth.biometricEnableTitle") || "Habilitar Autenticación Biométrica"}</DialogTitle>
+            <DialogTitle className="text-center">{t("auth.biometricEnableTitle")}</DialogTitle>
             <DialogDescription className="text-center">
               {`${t("auth.biometricEnablePrompt")} ${biometricService.getBiometryTypeName(biometryType!)}?`}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-col sm:flex-row gap-2">
             <Button onClick={handleBiometricPromptDecline} variant="outline" className="w-full sm:w-auto">
-              {t("common.no") || "No"}
+              {t("common.no")}
             </Button>
             <Button onClick={handleBiometricPromptAccept} className="w-full sm:w-auto">
-              {t("common.yes") || "Sí"}
+              {t("common.yes")}
             </Button>
           </DialogFooter>
         </DialogContent>

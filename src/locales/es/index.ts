@@ -11,6 +11,7 @@ import notifications from "./notifications";
 import reproduction from "./reproduction";
 import devices from "./devices";
 import offline from "./offline";
+import accessRequests from "./accessRequests";
 
 export default {
   common,
@@ -26,4 +27,5 @@ export default {
   reproduction,
   devices,
   offline,
+  accessRequests,
 };

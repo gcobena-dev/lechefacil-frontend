@@ -1,3 +1,4 @@
+import { formatDateOnly } from "@/utils/format";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useSemenStock } from "@/hooks/useReproduction";
@@ -66,9 +67,7 @@ export function SireSemenStockCard({ sireId }: Props) {
                       batch.tank_id && `${t("reproduction.tankId")}: ${batch.tank_id}`,
                       batch.canister_position,
                       batch.expiry_date &&
-                        `${t("reproduction.expiryDate")}: ${new Date(
-                          batch.expiry_date,
-                        ).toLocaleDateString()}`,
+                        `${t("reproduction.expiryDate")}: ${formatDateOnly(batch.expiry_date)}`,
                     ]
                       .filter(Boolean)
                       .join(" · ") || "—"}

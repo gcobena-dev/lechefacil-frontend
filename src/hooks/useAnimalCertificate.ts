@@ -9,6 +9,7 @@ import {
 } from "@/services/animalCertificates";
 import { toast } from "sonner";
 import { useTranslation } from "@/hooks/useTranslation";
+import { getApiErrorMessage } from "@/utils/errors";
 
 /**
  * Hook to fetch animal certificate
@@ -39,7 +40,7 @@ export const useCreateCertificate = (animalId: string) => {
     },
     onError: (error: any) => {
       const message =
-        error.response?.data?.detail || t("animals.certificateCreateError");
+        getApiErrorMessage(error, t("animals.certificateCreateError"));
       toast.error(String(message));
     },
   });
@@ -62,7 +63,7 @@ export const useUpdateCertificate = (animalId: string) => {
     },
     onError: (error: any) => {
       const message =
-        error.response?.data?.detail || t("animals.certificateUpdateError");
+        getApiErrorMessage(error, t("animals.certificateUpdateError"));
       toast.error(String(message));
     },
   });
@@ -85,7 +86,7 @@ export const useDeleteCertificate = (animalId: string) => {
     },
     onError: (error: any) => {
       const message =
-        error.response?.data?.detail || t("animals.certificateDeleteError");
+        getApiErrorMessage(error, t("animals.certificateDeleteError"));
       toast.error(String(message));
     },
   });

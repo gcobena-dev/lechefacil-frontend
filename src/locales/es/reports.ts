@@ -44,6 +44,14 @@ export default {
   required: "Requerido",
   optional: "Opcional",
   selectOption: "Seleccione una opción",
+  filterLabels: "Etiquetas",
+  filterBreeds: "Razas",
+  filterLots: "Lotes",
+  filterStatuses: "Estados",
+  selectAnimalPlaceholder: "Seleccionar animal...",
+  selectLabelPlaceholder: "Seleccionar etiqueta...",
+  selectPlaceholder: "Seleccionar...",
+  tagColumn: "Arete",
 
   // Messages
   reportGeneratedSuccess: "Reporte generado exitosamente",

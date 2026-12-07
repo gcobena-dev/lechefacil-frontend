@@ -1,3 +1,4 @@
+import { APP_LOCALE } from "@/utils/format";
 import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,7 @@ interface DailyDetailReportProps {
 }
 
 export default function DailyDetailReport({ reportData }: DailyDetailReportProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { data: tenantSettings } = useTenantSettings();
   const [animalPage, setAnimalPage] = useState(0);
   const [animalsPerPage, setAnimalsPerPage] = useState(2);
@@ -42,7 +43,7 @@ export default function DailyDetailReport({ reportData }: DailyDetailReportProps
 
   const formatCurrency = (amount: number): string => {
     const currency = tenantSettings?.default_currency || 'USD';
-    return new Intl.NumberFormat(i18n.language || 'es-EC', {
+    return new Intl.NumberFormat(APP_LOCALE, {
       style: 'currency',
       currency: currency
     }).format(amount);
@@ -116,8 +117,8 @@ export default function DailyDetailReport({ reportData }: DailyDetailReportProps
   const formatDate = (dateKey: string) => {
     const date = parseDateKey(dateKey);
     const day = String(date.getDate());
-    const weekday = date.toLocaleDateString(i18n.language || 'es-EC', { weekday: 'short' });
-    const monthShort = date.toLocaleDateString(i18n.language || 'es-EC', { month: 'short' });
+    const weekday = date.toLocaleDateString(APP_LOCALE, { weekday: 'short' });
+    const monthShort = date.toLocaleDateString(APP_LOCALE, { month: 'short' });
     return `${weekday} ${day}/${monthShort}`;
   };
 

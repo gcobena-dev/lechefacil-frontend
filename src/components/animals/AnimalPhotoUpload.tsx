@@ -110,7 +110,7 @@ export function AnimalPhotoUpload({
               {t('animals.dragPhotosHere')}
             </p>
             <p className="text-xs text-muted-foreground">
-              {t('animals.maxPhotos').replace('{max}', String(maxPhotos)).replace('{current}', String(photos.length))}
+              {t('animals.maxPhotos', { max: maxPhotos, current: photos.length })}
             </p>
           </div>
         </div>

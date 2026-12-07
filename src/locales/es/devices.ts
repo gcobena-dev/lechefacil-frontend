@@ -1,5 +1,17 @@
 export default {
   title: "Dispositivos",
+  importFromScale: "Importar desde balanza",
+  importFromScaleDesc: "Importar registros pendientes desde la balanza",
+  syncFetchError: "Error al obtener registros",
+  syncLoading: "Obteniendo registros pendientes...",
+  syncEmpty: "No hay registros pendientes en la balanza.",
+  syncMatched_one: "{{count}} registro coincide con un animal",
+  syncMatched_other: "{{count}} registros coinciden con animales",
+  syncWeight: "Peso",
+  syncUnmatched_one: "{{count}} registro sin coincidencia:",
+  syncUnmatched_other: "{{count}} registros sin coincidencia:",
+  syncImport_one: "Importar {{count}} registro",
+  syncImport_other: "Importar {{count}} registros",
   titleShort: "Disp.",
   addDevice: "Agregar Dispositivo",
   addDeviceDesc:

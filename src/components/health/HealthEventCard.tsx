@@ -1,3 +1,5 @@
+import { formatDateLong } from "@/utils/format";
+import { useFormatCurrency } from "@/hooks/useFormatCurrency";
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -5,7 +7,6 @@ import { Badge } from "@/components/ui/badge";
 import { ChevronDown, ChevronUp, Edit } from "lucide-react";
 import type { HealthRecordResponse } from "@/services/healthRecords";
 import { useTranslation } from "@/hooks/useTranslation";
-import { toDate } from "@/utils/dateUtils";
 
 interface HealthEventCardProps {
   event: HealthRecordResponse;
@@ -42,21 +43,9 @@ export default function HealthEventCard({
     return labels[type as keyof typeof labels] || type;
   };
 
-  const formatDate = (dateString: string) => {
-    const date = toDate(dateString);
-    return date.toLocaleDateString("es-ES", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  };
+  const formatDate = (dateString: string) => formatDateLong(dateString);
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("es-ES", {
-      style: "currency",
-      currency: "USD",
-    }).format(amount);
-  };
+  const formatCurrency = useFormatCurrency();
 
   return (
     <Card>

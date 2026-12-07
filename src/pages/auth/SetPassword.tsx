@@ -38,7 +38,7 @@ export default function SetPassword() {
       // Si no hay token, redirigir al login
       setErrorDialog({
         open: true,
-        message: t("auth.invalidTokenMessage") || "Token inválido o faltante"
+        message: t("auth.invalidTokenMessage")
       });
       setTimeout(() => {
         navigate("/login", { replace: true });
@@ -58,7 +58,7 @@ export default function SetPassword() {
     if (password.length < 8) {
       setErrorDialog({
         open: true,
-        message: t("auth.passwordTooShort") || "La contraseña debe tener al menos 8 caracteres"
+        message: t("auth.passwordTooShort")
       });
       return;
     }
@@ -94,13 +94,13 @@ export default function SetPassword() {
             <div className="flex justify-center">
               <CheckCircle2 className="h-16 w-16 text-success" />
             </div>
-            <CardTitle className="text-2xl">{t("auth.passwordSetSuccessTitle") || "¡Contraseña Establecida!"}</CardTitle>
+            <CardTitle className="text-2xl">{t("auth.passwordSetSuccessTitle")}</CardTitle>
             <CardDescription>{successMessage}</CardDescription>
           </CardHeader>
           <CardContent>
             <Alert className="mb-4">
               <AlertDescription>
-                {t("auth.redirectingToLogin") || "Redirigiendo al inicio de sesión..."}
+                {t("auth.redirectingToLogin")}
               </AlertDescription>
             </Alert>
             <Button
@@ -112,7 +112,7 @@ export default function SetPassword() {
                 navigate("/login", { replace: true });
               }}
             >
-              {t("auth.goToLogin") || "Ir al Inicio de Sesión"}
+              {t("auth.goToLogin")}
             </Button>
           </CardContent>
         </Card>
@@ -125,10 +125,10 @@ export default function SetPassword() {
       <Card className="w-full max-w-md shadow-strong">
         <CardHeader className="text-center space-y-2">
           <CardTitle className="text-2xl">
-            {t("auth.setPasswordTitle") || "Establece tu Contraseña"}
+            {t("auth.setPasswordTitle")}
           </CardTitle>
           <CardDescription>
-            {t("auth.setPasswordDescription") || "Crea una contraseña segura para tu cuenta"}
+            {t("auth.setPasswordDescription")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -163,7 +163,7 @@ export default function SetPassword() {
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={t("auth.passwordPlaceholder") || "Mínimo 8 caracteres"}
+                  placeholder={t("auth.passwordPlaceholder")}
                   required
                   minLength={8}
                   className="pr-10"
@@ -191,7 +191,7 @@ export default function SetPassword() {
                   type={showConfirm ? "text" : "password"}
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
-                  placeholder={t("auth.passwordPlaceholder") || "Mínimo 8 caracteres"}
+                  placeholder={t("auth.passwordPlaceholder")}
                   required
                   minLength={8}
                   className="pr-10"
@@ -214,12 +214,12 @@ export default function SetPassword() {
 
             <Alert>
               <AlertDescription className="text-sm">
-                {t("auth.passwordRequirements") || "La contraseña debe tener al menos 8 caracteres."}
+                {t("auth.passwordRequirements")}
               </AlertDescription>
             </Alert>
 
             <Button type="submit" className="w-full" disabled={isPending}>
-              {isPending ? t("auth.saving") : (t("auth.setPasswordButton") || "Establecer Contraseña")}
+              {isPending ? t("auth.saving") : t("auth.setPasswordButton")}
             </Button>
 
             <Button
@@ -245,14 +245,14 @@ export default function SetPassword() {
             <div className="flex justify-center mb-4">
               <AlertCircle className="h-12 w-12 text-destructive" />
             </div>
-            <DialogTitle className="text-center">{t("common.error") || "Error"}</DialogTitle>
+            <DialogTitle className="text-center">{t("common.error")}</DialogTitle>
             <DialogDescription className="text-center">
               {errorDialog.message}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button onClick={() => setErrorDialog({ open: false, message: "" })} variant="outline" className="w-full">
-              {t("common.close") || "Cerrar"}
+              {t("common.close")}
             </Button>
           </DialogFooter>
         </DialogContent>

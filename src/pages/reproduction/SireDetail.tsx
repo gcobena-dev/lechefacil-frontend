@@ -1,3 +1,4 @@
+import { formatDateOnly } from "@/utils/format";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useSire, useSirePerformance, useInseminations } from "@/hooks/useReproduction";
@@ -118,7 +119,7 @@ export default function SireDetail() {
                       {ins.animal_tag || ins.animal_id.slice(0, 8)}{ins.animal_name ? ` - ${ins.animal_name}` : ""}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {new Date(ins.service_date).toLocaleDateString()} - {t(`reproduction.method${ins.method}`)}
+                      {formatDateOnly(ins.service_date)} - {t(`reproduction.method${ins.method}`)}
                     </p>
                     {ins.technician && (
                       <p className="text-xs text-muted-foreground">{ins.technician}</p>

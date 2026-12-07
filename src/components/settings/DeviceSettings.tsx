@@ -1,3 +1,4 @@
+import { formatDate as formatDateTime } from "@/utils/format";
 import { useState, useEffect, useCallback } from "react";
 import { Plus, Trash2, RefreshCw, Copy, Check, Smartphone, Wifi, WifiOff, Eye, EyeOff, Link, ChevronDown, ChevronRight, Timer } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -199,16 +200,7 @@ export default function DeviceSettings() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return "-";
-    return new Date(dateString).toLocaleDateString("es-ES", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
+  const formatDate = (dateString: string | null) => (dateString ? formatDateTime(dateString) : "-");
 
   return (
     <div className="space-y-6">

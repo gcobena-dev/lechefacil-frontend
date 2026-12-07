@@ -1,3 +1,4 @@
+import { formatCurrency as formatMoney } from "@/utils/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Clock, Truck, ChevronLeft, ChevronRight, ArrowUpDown, Pencil, CloudOff } from "lucide-react";
@@ -138,7 +139,7 @@ export default function MilkCollectionSidebar({
 
   const formatCurrency = (amount: number, currencyOverride?: string): string => {
     const currency = currencyOverride || tenantSettings?.default_currency || 'USD';
-    return new Intl.NumberFormat('es-ES', { style: 'currency', currency }).format(amount);
+    return formatMoney(amount, currency);
   };
 
   const priceFor = (p: Production) => {

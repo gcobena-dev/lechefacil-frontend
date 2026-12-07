@@ -2,6 +2,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatCurrency as formatMoney } from "@/utils/format";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -210,13 +211,8 @@ export default function AnimalDetail() {
     setFullscreenIndex((prev) => (prev - 1 + sortedPhotos.length) % sortedPhotos.length);
   };
 
-  const formatCurrency = (amount: number): string => {
-    const currency = tenantSettings?.default_currency || 'USD';
-    return new Intl.NumberFormat('es-ES', {
-      style: 'currency',
-      currency: currency
-    }).format(amount);
-  };
+  const formatCurrency = (amount: number): string =>
+    formatMoney(amount, tenantSettings?.default_currency || 'USD');
 
   const calculateAge = (birthDate?: string | null) => {
     if (!birthDate) return "-";
@@ -275,7 +271,7 @@ export default function AnimalDetail() {
             >
               {animal.name ?? '-'}
             </h1>
-            <p className="text-muted-foreground whitespace-normal wrap-break-word">Tag: {animal.tag} • {animal.breed ?? '-'}</p>
+            <p className="text-muted-foreground whitespace-normal wrap-break-word">{t('animals.tagLabel', { tag: animal.tag })} • {animal.breed ?? '-'}</p>
           </div>
         </div>
         <div className="sm:ml-auto">
@@ -629,32 +625,32 @@ export default function AnimalDetail() {
       <Card>
         <Tabs defaultValue={initialTab} className="w-full">
           <CardHeader>
-            <TabsList className="w-full overflow-x-auto whitespace-nowrap">
+            <TabsList className="w-full flex-nowrap justify-start overflow-x-auto whitespace-nowrap h-auto">
               {showProduction && (
-                <TabsTrigger value="production" className="flex items-center gap-1.5">
+                <TabsTrigger value="production" className="flex shrink-0 items-center gap-1.5">
                   <Milk className="h-4 w-4" />
                   <span>{t('animals.production')}</span>
                 </TabsTrigger>
               )}
               {showLactations && (
-                <TabsTrigger value="lactations" className="flex items-center gap-1.5">
+                <TabsTrigger value="lactations" className="flex shrink-0 items-center gap-1.5">
                   <Baby className="h-4 w-4" />
                   <span>{t('animals.lactations')}</span>
                 </TabsTrigger>
               )}
-              <TabsTrigger value="events" className="flex items-center gap-1.5">
+              <TabsTrigger value="events" className="flex shrink-0 items-center gap-1.5">
                 <Calendar className="h-4 w-4" />
                 <span>{t('animals.events')}</span>
               </TabsTrigger>
-              <TabsTrigger value="health" className="flex items-center gap-1.5">
+              <TabsTrigger value="health" className="flex shrink-0 items-center gap-1.5">
                 <Stethoscope className="h-4 w-4" />
                 <span>{t('animals.health')}</span>
               </TabsTrigger>
-              <TabsTrigger value="genealogy" className="flex items-center gap-1.5">
+              <TabsTrigger value="genealogy" className="flex shrink-0 items-center gap-1.5">
                 <GitBranch className="h-4 w-4" />
                 <span>{t('animals.genealogy')}</span>
               </TabsTrigger>
-              <TabsTrigger value="certificate" className="flex items-center gap-1.5">
+              <TabsTrigger value="certificate" className="flex shrink-0 items-center gap-1.5">
                 <FileText className="h-4 w-4" />
                 <span>{t('animals.certificate')}</span>
               </TabsTrigger>
@@ -669,10 +665,10 @@ export default function AnimalDetail() {
                   <div className="space-y-4">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                       <div className="text-sm text-muted-foreground">
-                        Mostrando {start}-{end} de {total}
+                        {t('common.showingRange', { from: start, to: end, total })}
                       </div>
                       <div className="flex flex-wrap items-center gap-2 justify-end">
-                        <span className="text-sm">Por página</span>
+                        <span className="text-sm">{t('common.perPage')}</span>
                         <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(parseInt(v, 10)); setPage(0); }}>
                           <SelectTrigger className="w-24">
                             <SelectValue placeholder="10" />
@@ -863,11 +859,14 @@ export default function AnimalDetail() {
                   <div className="space-y-3">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                       <div className="text-sm text-muted-foreground">
-                        Mostrando {Math.min((eventsPage - 1) * eventsPageSize + 1, eventsResp.total)}-
-                        {Math.min(eventsPage * eventsPageSize, eventsResp.total)} de {eventsResp.total}
+                        {t('common.showingRange', {
+                          from: Math.min((eventsPage - 1) * eventsPageSize + 1, eventsResp.total),
+                          to: Math.min(eventsPage * eventsPageSize, eventsResp.total),
+                          total: eventsResp.total,
+                        })}
                       </div>
                       <div className="flex flex-wrap items-center gap-2 justify-end">
-                        <span className="text-sm">Por página</span>
+                        <span className="text-sm">{t('common.perPage')}</span>
                         <Select value={String(eventsPageSize)} onValueChange={(v) => { setEventsPageSize(parseInt(v, 10)); setEventsPage(1); }}>
                           <SelectTrigger className="w-24">
                             <SelectValue placeholder="10" />

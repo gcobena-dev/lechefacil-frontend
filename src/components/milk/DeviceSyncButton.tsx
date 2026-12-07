@@ -41,7 +41,7 @@ export default function DeviceSyncButton({
         onClick={() => setWizardOpen(true)}
       >
         <Download className="h-4 w-4 mr-2" />
-        Importar desde Balanza
+        {t("devices.importFromScale")}
       </Button>
 
       <DeviceSyncWizard

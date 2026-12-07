@@ -1,3 +1,4 @@
+import { formatDateOnly } from "@/utils/format";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -139,7 +140,7 @@ const SelectFarm = () => {
                       {t('auth.lastAccess')}:
                     </span>
                     <span className="font-medium">
-                      {new Date(farm.lastAccess).toLocaleDateString()}
+                      {formatDateOnly(farm.lastAccess)}
                     </span>
                   </div>
                 </div>

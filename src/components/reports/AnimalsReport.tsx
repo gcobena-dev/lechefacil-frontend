@@ -1,3 +1,4 @@
+import { APP_LOCALE } from "@/utils/format";
 import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -405,7 +406,7 @@ export default function AnimalsReport() {
                     }
                   }}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Seleccionar animal..." />
+                      <SelectValue placeholder={t("reports.selectAnimalPlaceholder")} />
                     </SelectTrigger>
                     <SelectContent>
                       {animals.map((a: any) => (
@@ -430,14 +431,14 @@ export default function AnimalsReport() {
 
                 {/* Labels Multi-Select */}
                 <div className="space-y-2">
-                  <Label>Etiquetas</Label>
+                  <Label>{t("reports.filterLabels")}</Label>
                   <Select value="" onValueChange={(value) => {
                     if (!filters.labels?.includes(value)) {
                       setFilters(prev => ({ ...prev, labels: [...(prev.labels || []), value] }));
                     }
                   }}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Seleccionar etiqueta..." />
+                      <SelectValue placeholder={t("reports.selectLabelPlaceholder")} />
                     </SelectTrigger>
                     <SelectContent>
                       {allLabels.map((label: string) => (
@@ -466,14 +467,14 @@ export default function AnimalsReport() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Breeds */}
                   <div className="space-y-2">
-                    <Label>Razas</Label>
+                    <Label>{t("reports.filterBreeds")}</Label>
                     <Select value="" onValueChange={(value) => {
                       if (!filters.breed_ids?.includes(value)) {
                         setFilters(prev => ({ ...prev, breed_ids: [...(prev.breed_ids || []), value] }));
                       }
                     }}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar..." />
+                        <SelectValue placeholder={t("reports.selectPlaceholder")} />
                       </SelectTrigger>
                       <SelectContent>
                         {breeds.map((b: any) => (
@@ -498,14 +499,14 @@ export default function AnimalsReport() {
 
                   {/* Lots */}
                   <div className="space-y-2">
-                    <Label>Lotes</Label>
+                    <Label>{t("reports.filterLots")}</Label>
                     <Select value="" onValueChange={(value) => {
                       if (!filters.lot_ids?.includes(value)) {
                         setFilters(prev => ({ ...prev, lot_ids: [...(prev.lot_ids || []), value] }));
                       }
                     }}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar..." />
+                        <SelectValue placeholder={t("reports.selectPlaceholder")} />
                       </SelectTrigger>
                       <SelectContent>
                         {lots.map((l: any) => (
@@ -530,14 +531,14 @@ export default function AnimalsReport() {
 
                   {/* Status */}
                   <div className="space-y-2">
-                    <Label>Estados</Label>
+                    <Label>{t("reports.filterStatuses")}</Label>
                     <Select value="" onValueChange={(value) => {
                       if (!filters.status_ids?.includes(value)) {
                         setFilters(prev => ({ ...prev, status_ids: [...(prev.status_ids || []), value] }));
                       }
                     }}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar..." />
+                        <SelectValue placeholder={t("reports.selectPlaceholder")} />
                       </SelectTrigger>
                       <SelectContent>
                         {animalStatuses.map((s: any) => (
@@ -829,7 +830,7 @@ export default function AnimalsReport() {
                             align="left"
                           />
                           <SortableHeader
-                            label="Tag"
+                            label={t("reports.tagColumn")}
                             sortKey="tag"
                             activeKey={animalSortKey}
                             direction={animalSortDir}
@@ -879,7 +880,7 @@ export default function AnimalsReport() {
                                 {getStatusBadge(animal.status)}
                               </td>
                               <td className="border border-border p-2 text-right font-medium">
-                                {animal.total_liters.toLocaleString()}L
+                                {animal.total_liters.toLocaleString(APP_LOCALE)}L
                               </td>
                               <td className="border border-border p-2 text-right">
                                 {animal.records_count}
@@ -898,10 +899,10 @@ export default function AnimalsReport() {
                           </td>
                           <td className="border border-border p-2 text-center">-</td>
                           <td className="border border-border p-2 text-right font-bold text-info">
-                            {calculateAnimalsTotals().totalLiters.toLocaleString()}L
+                            {calculateAnimalsTotals().totalLiters.toLocaleString(APP_LOCALE)}L
                           </td>
                           <td className="border border-border p-2 text-right font-bold text-success">
-                            {calculateAnimalsTotals().totalRecords.toLocaleString()}
+                            {calculateAnimalsTotals().totalRecords.toLocaleString(APP_LOCALE)}
                           </td>
                           <td className="border border-border p-2 text-right font-bold text-chart-7">
                             {calculateAnimalsTotals().avgPerRecord.toFixed(1)}L
@@ -927,13 +928,13 @@ export default function AnimalsReport() {
                         <div>
                           <span className="text-muted-foreground text-xs">{t("reports.totalLiters")}: </span>
                           <span className="font-bold text-info">
-                            {calculateAnimalsTotals().totalLiters.toLocaleString()}L
+                            {calculateAnimalsTotals().totalLiters.toLocaleString(APP_LOCALE)}L
                           </span>
                         </div>
                         <div>
                           <span className="text-muted-foreground text-xs">{t("reports.recordsCount")}: </span>
                           <span className="font-bold text-success">
-                            {calculateAnimalsTotals().totalRecords.toLocaleString()}
+                            {calculateAnimalsTotals().totalRecords.toLocaleString(APP_LOCALE)}
                           </span>
                         </div>
                       </div>
@@ -962,7 +963,7 @@ export default function AnimalsReport() {
                             <div>
                               <span className="text-muted-foreground text-xs">{t("reports.totalLiters")}: </span>
                               <span className="font-medium text-info">
-                                {animal.total_liters.toLocaleString()}L
+                                {animal.total_liters.toLocaleString(APP_LOCALE)}L
                               </span>
                             </div>
                             <div>

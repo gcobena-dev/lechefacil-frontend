@@ -113,6 +113,7 @@ export default {
   showing: "Mostrando",
   of: "de",
   perPage: "Por página",
+  tagLabel: "Arete: {{tag}}",
 
   // Estadísticas
   inProductionStats: "En Producción",
@@ -280,7 +281,7 @@ export default {
   primaryPhoto: "Principal",
   uploadPhotos: "Subir fotos",
   dragPhotosHere: "Arrastra fotos aquí o haz clic para seleccionar",
-  maxPhotos: "Máximo {max} fotos ({current}/{max})",
+  maxPhotos: "Máximo {{max}} fotos ({{current}}/{{max}})",
   photoOf: "Foto del animal",
   uploadingPhotos: "Subiendo fotos...",
   setPrimary: "Marcar como principal",

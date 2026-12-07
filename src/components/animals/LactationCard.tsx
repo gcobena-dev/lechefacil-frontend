@@ -1,3 +1,4 @@
+import { APP_LOCALE } from "@/utils/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, Droplets, TrendingUp, Clock, Wallet } from "lucide-react";
@@ -17,7 +18,7 @@ export default function LactationCard({ lactation }: LactationCardProps) {
   const { t } = useTranslation();
   const formatNumber = (num: number | undefined) => {
     if (num === undefined || num === null) return '-';
-    return new Intl.NumberFormat('es-ES', {
+    return new Intl.NumberFormat(APP_LOCALE, {
       minimumFractionDigits: 0,
       maximumFractionDigits: 1,
     }).format(num);
@@ -27,7 +28,7 @@ export default function LactationCard({ lactation }: LactationCardProps) {
   // in, or the farm's default); no second lookup is needed to label the total.
   const formatMoney = (amount: number | undefined | null) => {
     if (amount === undefined || amount === null) return '-';
-    return new Intl.NumberFormat('es-ES', {
+    return new Intl.NumberFormat(APP_LOCALE, {
       style: 'currency',
       currency: lactation.currency || 'USD',
       maximumFractionDigits: 0,

@@ -26,7 +26,7 @@ import { useDashboardData } from "@/hooks/useDashboard";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useUserRole, useUserId } from "@/hooks/useAuth";
 import { normalizeRole, permissionsFor } from "@/hooks/usePermissions";
-import { formatDateLong, formatDateOnly, formatTime } from "@/utils/format";
+import { APP_LOCALE, formatDateLong, formatDateOnly, formatTime } from "@/utils/format";
 import { useNotifications } from "@/hooks/useNotifications";
 import {
   getNotificationRoute,
@@ -198,7 +198,7 @@ export default function Dashboard() {
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("dashboard.title")}</h1>
           <p className="text-muted-foreground text-sm sm:text-base">
-            {t("dashboard.subtitle")} {today.toLocaleDateString('es-EC', { weekday: 'long' })}, {formatDateLong(today)}
+            {t("dashboard.subtitle")} {today.toLocaleDateString(APP_LOCALE, { weekday: 'long' })}, {formatDateLong(today)}
           </p>
         </div>
         {perms.recordMilk && (
