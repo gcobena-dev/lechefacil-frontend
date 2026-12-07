@@ -1,5 +1,5 @@
 import { normalizeDecimalInput } from "@/utils/format";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,14 +33,12 @@ export default function MilkPriceForm() {
     date: getTodayLocalDateString(),
   });
 
-  const { data: buyers = [] } = useQuery({ queryKey: ["buyers"], queryFn: () => listBuyers() });
-  const [showNoBuyersDialog, setShowNoBuyersDialog] = useState(false);
-
-  useEffect(() => {
-    if (buyers.length === 0) {
-      setShowNoBuyersDialog(true);
-    }
-  }, [buyers.length]);
+  // Only active buyers can get a new price.
+  const { data: buyers = [], isSuccess: buyersLoaded } = useQuery({ queryKey: ["buyers"], queryFn: () => listBuyers() });
+  // Ask to create a buyer only once the list has loaded empty, not while it loads.
+  const [noBuyersDismissed, setNoBuyersDismissed] = useState(false);
+  const showNoBuyersDialog = buyersLoaded && buyers.length === 0 && !noBuyersDismissed;
+  const setShowNoBuyersDialog = (open: boolean) => setNoBuyersDismissed(!open);
   const { mutateAsync: doCreate, isPending } = useMutation({
     mutationFn: (vars: MilkPriceFormData) => createMilkPrice({
       date: vars.date,
