@@ -9,6 +9,7 @@ import ProductionReport from "@/components/reports/ProductionReport";
 import AnimalsReport from "@/components/reports/AnimalsReport";
 import FinancialReport from "@/components/reports/FinancialReport";
 import HealthReport from "@/components/reports/HealthReport";
+import LowProducersCard from "@/components/reports/LowProducersCard";
 
 const TABS = [
   { id: "production", icon: BarChart3, shortKey: "reports.tabProduction" },
@@ -81,6 +82,7 @@ export default function Reports() {
               <ProductionReport />
             </CardContent>
           </Card>
+          <LowProducersCard />
         </TabsContent>
 
         <TabsContent value="financial" className="space-y-6">
