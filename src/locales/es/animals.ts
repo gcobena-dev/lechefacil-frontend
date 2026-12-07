@@ -489,7 +489,10 @@ export default {
   selectDateTime: "Seleccionar fecha y hora",
   selectEventType: "Seleccionar tipo de evento",
   registering: "Registrando...",
-  registerEvent: "Registrar Evento",
+  registerEvent: "Registrar evento",
+  registerEventDescription: "Registra un evento en el historial del animal.",
+  eventTypeLabel: "Tipo de evento",
+  eventTypeRequired: "Elige el tipo de evento",
   noEventsRegistered: "No hay eventos registrados",
   startRegisteringEvents:
     "Comienza a registrar eventos del animal para llevar un historial completo",

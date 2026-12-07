@@ -180,7 +180,10 @@ export default function Today() {
   const litersYesterday = num(kpisYesterday.data?.total_liters);
   const discarded = num(k?.discarded_liters);
   const sellable = k?.sellable_liters != null ? num(k.sellable_liters) : litersToday - discarded;
-  const trendText = String(k?.trends?.liters_vs_yesterday ?? "").trim();
+  // With no milk yesterday a percentage means nothing ("+100%"): show "—".
+  const noYesterday =
+    kpisYesterday.isSuccess && (litersYesterday === 0 || k?.trends?.liters_vs_yesterday === null);
+  const trendText = noYesterday ? "—" : String(k?.trends?.liters_vs_yesterday ?? "").trim();
   const trend = trendText.startsWith("+") ? "up" : trendText.startsWith("-") ? "down" : "flat";
 
   const share = async () => {

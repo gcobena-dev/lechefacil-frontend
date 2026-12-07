@@ -1,3 +1,4 @@
+import { APP_LOCALE } from "@/utils/format";
 import { normalizeDecimalInput } from "@/utils/format";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -534,10 +535,8 @@ export default function RegisterEventDialog({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Registrar Evento</DialogTitle>
-          <DialogDescription>
-            Registra un evento en el historial del animal.
-          </DialogDescription>
+          <DialogTitle>{t('animals.registerEvent')}</DialogTitle>
+          <DialogDescription>{t('animals.registerEventDescription')}</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -545,10 +544,10 @@ export default function RegisterEventDialog({
             <FormField
               control={form.control}
               name="type"
-              rules={{ required: "Tipo de evento es requerido" }}
+              rules={{ required: t('animals.eventTypeRequired') as unknown as string }}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tipo de Evento *</FormLabel>
+                  <FormLabel>{t('animals.eventTypeLabel')} *</FormLabel>
                   <Select onValueChange={handleTypeChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
@@ -596,7 +595,7 @@ export default function RegisterEventDialog({
                           )}
                         >
                           {field.value ? (
-                            new Date(field.value).toLocaleString(undefined, {
+                            new Date(field.value).toLocaleString(APP_LOCALE, {
                               dateStyle: "medium",
                               timeStyle: "short",
                             })

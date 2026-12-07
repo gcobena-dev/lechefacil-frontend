@@ -13,7 +13,8 @@ export interface DailyKPIs {
   sellable_liters?: number | string;
   milked_today_count?: number;
   trends: {
-    liters_vs_yesterday: string;
+    /** "+12%"; null when yesterday had no milk (no percentage to compare). */
+    liters_vs_yesterday: string | null;
     revenue_vs_yesterday: string;
     average_vs_yesterday: string;
   };
