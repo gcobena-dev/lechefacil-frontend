@@ -1,7 +1,10 @@
 import { APP_LOCALE } from "@/utils/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Droplets, TrendingUp, Clock, Wallet } from "lucide-react";
+import { useState } from "react";
+import { Calendar, Droplets, TrendingUp, Clock, Wallet, LineChart, ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import LactationCurveChart from "./LactationCurveChart";
 import { formatDate } from "@/utils/format";
 import {
   type Lactation,
@@ -37,6 +40,8 @@ export default function LactationCard({ lactation }: LactationCardProps) {
 
   const isOpen = lactation.status === 'open';
   const hasProductions = (lactation.production_count ?? 0) > 0;
+  // The current lactation opens with its curve; older ones on demand.
+  const [showCurve, setShowCurve] = useState(isOpen && hasProductions);
 
   return (
     <Card className="hover:shadow-md transition-shadow">
@@ -125,6 +130,24 @@ export default function LactationCard({ lactation }: LactationCardProps) {
         {lactation.production_count !== undefined && (
           <div className="text-xs text-muted-foreground pt-2 border-t">
             {lactation.production_count} {t('animals.productionRecords')}
+          </div>
+        )}
+
+        {/* Lactation curve */}
+        {hasProductions && (
+          <div className="space-y-3 pt-2 border-t">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 -ml-2 gap-1.5"
+              aria-expanded={showCurve}
+              onClick={() => setShowCurve((v) => !v)}
+            >
+              <LineChart className="h-4 w-4" />
+              {showCurve ? t('animals.curve.hide') : t('animals.curve.show')}
+              <ChevronDown className={`h-4 w-4 transition-transform ${showCurve ? 'rotate-180' : ''}`} />
+            </Button>
+            {showCurve && <LactationCurveChart lactationId={lactation.id} />}
           </div>
         )}
       </CardContent>

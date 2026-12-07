@@ -564,4 +564,42 @@ export default {
   certificateDeleteError: "Error al eliminar certificado",
   eventRegistered: "Evento registrado exitosamente",
   eventRegisterError: "Error al registrar evento",
+
+  lactationsCount_one: "{{count}} lactancia",
+  lactationsCount_other: "{{count}} lactancias",
+  noLactations: "No hay lactancias registradas",
+  noLactationsHint: "Las lactancias se crean automáticamente al registrar un evento de parto",
+
+  // Curva de lactancia
+  curve: {
+    show: "Ver curva de lactancia",
+    hide: "Ocultar curva",
+    loadError: "No se pudo cargar la curva de lactancia",
+    empty: "Aún no hay ordeños registrados en esta lactancia.",
+    sellable: "Litros vendibles",
+    discarded: "Descartados (retiro)",
+    fitted: "Curva estimada",
+    dimAxis: "Días en leche",
+    tooltipDim: "Día {{dim}} de lactancia",
+    totalToDate: "Total a la fecha",
+    discardedSub: "{{liters}} L descartados",
+    peak: "Pico",
+    peakSub: "Día {{dim}} · {{date}}",
+    average: "Promedio diario",
+    recordedDays_one: "{{count}} día con ordeño",
+    recordedDays_other: "{{count}} días con ordeño",
+    projection305: "Proyección 305 días",
+    projectionTitle: "¿Cómo se calcula la proyección a 305 días?",
+    method: {
+      actual: "Es la cifra real: la lactancia ya terminó o pasó los 305 días, así que se suman los litros ordeñados.",
+      wood: "Se estimó con la forma típica de una lactancia (sube hasta el pico y luego baja despacio) ajustada a los ordeños de esta vaca. Los días sin registro se completan con esa curva.",
+      extension: "Hay pocos ordeños para dibujar una curva: se suman los litros registrados y, para los días que faltan, se usa el promedio de sus últimos 7 ordeños bajando un poco cada día.",
+      none: "Todavía no hay datos suficientes para estimar los 305 días.",
+    },
+    confidence: {
+      high: "Confianza alta",
+      medium: "Confianza media",
+      low: "Confianza baja",
+    },
+  },
 };

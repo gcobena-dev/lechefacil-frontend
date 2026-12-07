@@ -862,7 +862,7 @@ export default function AnimalDetail() {
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-lg font-semibold">{t('animals.lactations')}</h3>
                   <Badge variant="secondary">
-                    {lactations.length} lactancia{lactations.length !== 1 ? 's' : ''}
+                    {t('animals.lactationsCount', { count: lactations.length })}
                   </Badge>
                 </div>
 
@@ -875,12 +875,8 @@ export default function AnimalDetail() {
                 ) : (
                   <div className="text-center py-12">
                     <Milk className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                    <p className="text-muted-foreground mb-2">
-                      No hay lactancias registradas
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      Las lactancias se crean automáticamente al registrar un evento de parto
-                    </p>
+                    <p className="text-muted-foreground mb-2">{t('animals.noLactations')}</p>
+                    <p className="text-sm text-muted-foreground">{t('animals.noLactationsHint')}</p>
                   </div>
                 )}
               </div>
