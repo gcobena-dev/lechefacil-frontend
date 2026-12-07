@@ -10,7 +10,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import type { TodayItem, TodaySection, TodaySeverity } from "@/services/dashboard";
 
 /** How a severity looks: left border, count pill and the row marker. */
-export const SEVERITY_STYLE: Record<
+const SEVERITY_STYLE: Record<
   TodaySeverity,
   { border: string; pill: string; dot: string; icon: LucideIcon; iconClass: string }
 > = {
