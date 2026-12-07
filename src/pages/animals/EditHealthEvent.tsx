@@ -2,14 +2,17 @@ import { normalizeDecimalInput } from "@/utils/format";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getAnimal } from "@/services/animals";
-import { getHealthRecord, updateHealthRecord } from "@/services/healthRecords";
+import { deleteHealthRecord, getHealthRecord, updateHealthRecord } from "@/services/healthRecords";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { usePermissions } from "@/hooks/usePermissions";
+import { getApiErrorMessage } from "@/utils/errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Trash2 } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
@@ -22,6 +25,28 @@ export default function EditHealthEvent() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const canDelete = usePermissions().deleteHealth;
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // Only ADMIN may delete (backend can_delete_health). A 404 means someone
+  // else already removed it: treat it as done.
+  const handleDelete = async () => {
+    try {
+      await deleteHealthRecord(animalId!, healthRecordId!);
+    } catch (err) {
+      if ((err as { status?: number })?.status !== 404) {
+        toast({
+          variant: "destructive",
+          title: t("health.error"),
+          description: getApiErrorMessage(err, t("health.deleteError")),
+        });
+        throw err;
+      }
+    }
+    void invalidateHealthQueries(queryClient);
+    toast({ title: t("health.eventDeleted") });
+    navigate(`/animals/${animalId}?tab=health`);
+  };
 
   const { data: animal, isLoading: animalLoading } = useQuery({
     queryKey: ["animal", animalId],
@@ -338,10 +363,29 @@ export default function EditHealthEvent() {
               >
                 {t("health.cancel")}
               </Button>
+              {canDelete && (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={() => setConfirmDelete(true)}
+                  className="w-full sm:w-auto sm:ml-auto"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  {t("common.delete")}
+                </Button>
+              )}
             </div>
           </form>
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title={t("health.deleteTitle")}
+        description={t("health.deleteDescription")}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

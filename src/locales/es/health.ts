@@ -79,6 +79,10 @@ export default {
   eventRecorded: "Evento de salud registrado correctamente",
   eventUpdated: "Evento de salud actualizado correctamente",
   eventDeleted: "Evento de salud eliminado correctamente",
+  deleteTitle: "Eliminar evento de salud",
+  deleteDescription:
+    "Se eliminará este registro de salud. Si tenía días de retiro, el retiro del animal se recalcula. Esta acción no se puede deshacer.",
+  deleteError: "No se pudo eliminar el evento de salud",
   selectAnimal: "Selecciona un animal",
   selectEventType: "Selecciona el tipo de evento",
 

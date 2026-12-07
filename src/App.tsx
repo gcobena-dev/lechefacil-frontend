@@ -42,6 +42,7 @@ import BuyerForm from "./pages/milk/BuyerForm";
 
 // Health pages
 import Health from "./pages/health/Health";
+import RoleGuard from "./components/auth/RoleGuard";
 import HealthEventForm from "./pages/health/HealthEventForm";
 
 // Reproduction pages
@@ -102,16 +103,16 @@ const App = () => (
             <Route path="animals/new" element={<AnimalForm />} />
             <Route path="animals/:id" element={<AnimalDetail />} />
             <Route path="animals/:id/edit" element={<AnimalForm />} />
-            <Route path="animals/:id/health/new" element={<RegisterHealthEvent />} />
-            <Route path="animals/:id/health/:healthRecordId/edit" element={<EditHealthEvent />} />
+            <Route path="animals/:id/health/new" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER", "VETERINARIAN", "VET"]}><RegisterHealthEvent /></RoleGuard>} />
+            <Route path="animals/:id/health/:healthRecordId/edit" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER", "VETERINARIAN", "VET"]}><EditHealthEvent /></RoleGuard>} />
             <Route path="milk/collect" element={<MilkCollect />} />
             <Route path="milk/pending" element={<PendingSync />} />
             {/* Prices live in Configuración; keep old links working */}
             <Route path="milk/prices" element={<Navigate to="/settings?tab=prices" replace />} />
-            <Route path="milk/prices/new" element={<MilkPriceForm />} />
-            <Route path="buyers/new" element={<BuyerForm />} />
+            <Route path="milk/prices/new" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER"]}><MilkPriceForm /></RoleGuard>} />
+            <Route path="buyers/new" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER"]}><BuyerForm /></RoleGuard>} />
             <Route path="health" element={<Health />} />
-            <Route path="health/new" element={<HealthEventForm />} />
+            <Route path="health/new" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER", "VETERINARIAN", "VET"]}><HealthEventForm /></RoleGuard>} />
             <Route path="reproduction" element={<ReproductionDashboard />} />
             <Route path="reproduction/inseminations" element={<InseminationsList />} />
             <Route path="reproduction/inseminations/new" element={<InseminationForm />} />

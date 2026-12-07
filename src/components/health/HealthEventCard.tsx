@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { ChevronDown, ChevronUp, Edit } from "lucide-react";
 import type { HealthRecordResponse } from "@/services/healthRecords";
 import { useTranslation } from "@/hooks/useTranslation";
+import { usePermissions } from "@/hooks/usePermissions";
 
 interface HealthEventCardProps {
   event: HealthRecordResponse;
@@ -22,6 +23,7 @@ export default function HealthEventCard({
   onExpandToggle,
 }: HealthEventCardProps) {
   const { t } = useTranslation();
+  const canEdit = usePermissions().writeHealth;
 
   const getEventIcon = (type: string) => {
     const icons = {
@@ -75,11 +77,16 @@ export default function HealthEventCard({
           </div>
 
           <div className="flex items-center gap-2 ml-4">
-            <Button variant="ghost" size="sm" asChild>
-              <Link to={`/animals/${animalId}/health/${event.id}/edit`}>
-                <Edit className="h-4 w-4" />
-              </Link>
-            </Button>
+            {canEdit && (
+              <Button variant="ghost" size="sm" asChild>
+                <Link
+                  to={`/animals/${animalId}/health/${event.id}/edit`}
+                  aria-label={t("health.editRecordAria")}
+                >
+                  <Edit className="h-4 w-4" />
+                </Link>
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="sm"

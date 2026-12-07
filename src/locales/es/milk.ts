@@ -333,6 +333,8 @@ export default {
   byProduction: "Por producción",
   byName: "Por nombre",
   byCode: "Por código",
+  readOnlyRole:
+    "Tu rol puede consultar la leche registrada, pero no registrar ordeños ni entregas.",
   invalidAnimal: {
     male: "{{animal}} es macho: no se puede registrar leche",
     inactive: "{{animal}} está dada de baja (vendida, muerta o descartada): no se puede registrar leche",

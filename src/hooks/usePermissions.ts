@@ -35,6 +35,8 @@ export function permissionsFor(role: AppRole | null) {
     writeHealth: is("ADMIN", "MANAGER", "VETERINARIAN"),
     deleteHealth: is("ADMIN"),
     voidEvent: is("ADMIN", "MANAGER"),
+    /** Calving, dry-off, sale... (backend: can_update). */
+    registerEvent: is("ADMIN", "MANAGER"),
     manageCatalogs: is("ADMIN", "MANAGER"),
     manageUsers: is("ADMIN"),
     manageDevices: is("ADMIN"),

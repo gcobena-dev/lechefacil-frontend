@@ -857,10 +857,12 @@ export default function AnimalDetail() {
               <div>
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-lg font-semibold">{t('animals.events')}</h3>
-                  <Button onClick={() => setRegisterEventOpen(true)} size="sm">
-                    <Plus className="h-4 w-4 mr-2" />
-                    {t('animals.registerEvent')}
-                  </Button>
+                  {permissions.registerEvent && (
+                    <Button onClick={() => setRegisterEventOpen(true)} size="sm">
+                      <Plus className="h-4 w-4 mr-2" />
+                      {t('animals.registerEvent')}
+                    </Button>
+                  )}
                 </div>
 
                 {animal.disposition_at && (
@@ -930,10 +932,12 @@ export default function AnimalDetail() {
                     <p className="text-sm text-muted-foreground mb-4">
                       {t('animals.startRegisteringEvents')}
                     </p>
-                    <Button onClick={() => setRegisterEventOpen(true)} variant="outline">
-                      <Plus className="h-4 w-4 mr-2" />
-                      {t('animals.registerFirstEvent')}
-                    </Button>
+                    {permissions.registerEvent && (
+                      <Button onClick={() => setRegisterEventOpen(true)} variant="outline">
+                        <Plus className="h-4 w-4 mr-2" />
+                        {t('animals.registerFirstEvent')}
+                      </Button>
+                    )}
                   </div>
                 )}
               </div>
@@ -943,12 +947,14 @@ export default function AnimalDetail() {
               <div>
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-lg font-semibold">{t('animals.healthEvents')}</h3>
-                  <Button asChild size="sm">
-                    <Link to={`/animals/${id}/health/new`}>
-                      <Plus className="h-4 w-4 mr-2" />
-                      Registrar evento
-                    </Link>
-                  </Button>
+                  {permissions.writeHealth && (
+                    <Button asChild size="sm">
+                      <Link to={`/animals/${id}/health/new`}>
+                        <Plus className="h-4 w-4 mr-2" />
+                        {t('health.newEvent')}
+                      </Link>
+                    </Button>
+                  )}
                 </div>
 
                 {/* Withdrawal Alert */}

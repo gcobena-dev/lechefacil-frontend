@@ -16,13 +16,15 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { convertToLiters } from "@/utils/milk";
 import { useConnectivity } from "@/hooks/useConnectivity";
-import { CloudOff } from "lucide-react";
+import { CloudOff, Info } from "lucide-react";
+import { usePermissions } from "@/hooks/usePermissions";
 import { formatLocalDateShort, formatLocalTime } from "@/utils/dateUtils";
 
 export default function MilkCollect() {
   const { t } = useTranslation();
   const { toast } = useToast();
   const { online } = useConnectivity();
+  const perms = usePermissions();
   const [activeTab, setActiveTab] = useState("production");
   const [ocrResetKey, setOcrResetKey] = useState<number>(0);
 
@@ -247,6 +249,13 @@ export default function MilkCollect() {
         )}
       </div>
 
+      {perms.isLoaded && !perms.recordMilk && (
+        <div className="rounded-md border border-info/20 bg-info/10 p-3 text-sm text-foreground flex items-start gap-2">
+          <Info className="h-4 w-4 mt-0.5 shrink-0 text-info" />
+          {t("milk.readOnlyRole")}
+        </div>
+      )}
+
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="production" className="flex items-center gap-2">
@@ -261,7 +270,7 @@ export default function MilkCollect() {
 
         <TabsContent value="production" className="mt-6">
           <div className="grid gap-6 xl:grid-cols-3">
-            <div className="xl:col-span-2 min-w-0">
+            <div className={`xl:col-span-2 min-w-0 ${perms.recordMilk ? "" : "hidden"}`}>
               <MilkProductionForm
                 formData={formData}
                 isBulkMode={isBulkMode}
@@ -299,7 +308,7 @@ export default function MilkCollect() {
 
         <TabsContent value="delivery" className="mt-6">
           <div className="grid gap-6 xl:grid-cols-3">
-            <div className="xl:col-span-2 min-w-0">
+            <div className={`xl:col-span-2 min-w-0 ${perms.recordMilk ? "" : "hidden"}`}>
               <MilkDeliveryForm
                 deliveryFormData={deliveryFormData}
                 buyers={buyers}
