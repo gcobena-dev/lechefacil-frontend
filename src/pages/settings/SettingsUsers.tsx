@@ -15,6 +15,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useIsAdmin, useUserId } from "@/hooks/useAuth";
 import { AdminOnly } from "@/components/auth/RoleGuard";
+import { getApiErrorMessage } from "@/utils/errors";
+import { formatDate as formatDateTime } from "@/utils/format";
 import {
   Dialog,
   DialogContent,
@@ -153,8 +155,8 @@ export default function SettingsUsers() {
       const res = await doAdd();
       // Ya no se devuelve generated_password, en su lugar se envía un email
       const message = res.created_user
-        ? `${t("common.userCreatedEmailSent") || "Usuario creado. Se ha enviado un email a"} ${res.email} ${t("common.withInstructions") || "con instrucciones para establecer su contraseña."}`
-        : `${t("common.userAddedDescription")} ${res.role} ${t("common.to") || "a"} ${res.email}.`;
+        ? t("common.userCreatedEmailSentTo", { email: res.email })
+        : t("common.userAddedWithRole", { role: getRoleLabel(res.role), email: res.email });
 
       toast({
         title: t("common.userAdded"),
@@ -164,7 +166,7 @@ export default function SettingsUsers() {
       setFormData({ email: "", role: formData.role });
     } catch (err) {
       console.error(err);
-      toast({ title: t("common.error"), description: t("common.couldNotAddUser"), variant: "destructive" });
+      toast({ title: t("common.error"), description: getApiErrorMessage(err, t("common.couldNotAddUser")), variant: "destructive" });
     }
   };
 
@@ -180,7 +182,7 @@ export default function SettingsUsers() {
       console.error(err);
       toast({
         title: t("common.error"),
-        description: t("common.couldNotRemoveUser"),
+        description: getApiErrorMessage(err, t("common.couldNotRemoveUser")),
         variant: "destructive"
       });
     }
@@ -202,16 +204,7 @@ export default function SettingsUsers() {
     setIsDeleteDialogOpen(true);
   };
 
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
+  const formatDate = (dateString: string | null) => formatDateTime(dateString);
 
   const getRoleBadgeVariant = (role: string) => {
     switch (role.toUpperCase()) {

@@ -11,6 +11,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getTenantSettings, updateTenantSettings, TenantSettings as TenantSettingsType } from "@/services/tenantSettings";
 import { listBuyers } from "@/services/buyers";
 import { listMilkPrices } from "@/services/milkPrices";
+import { getApiErrorMessage } from "@/utils/errors";
+import { formatDateOnly } from "@/utils/format";
 
 export default function TenantSettings() {
   const { t } = useTranslation();
@@ -51,6 +53,8 @@ export default function TenantSettings() {
     mutationFn: updateTenantSettings,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tenant-settings"] });
+      // useTenantSettings (currency, units, default price) reads this key
+      queryClient.invalidateQueries({ queryKey: ["tenant", "settings"] });
       toast({
         title: t("common.success"),
         description: t("common.updateSuccess"),
@@ -60,7 +64,7 @@ export default function TenantSettings() {
     onError: (error: any) => {
       toast({
         title: t("common.error"),
-        description: error?.details?.message || t("common.updateError"),
+        description: getApiErrorMessage(error, t("common.updateError")),
         variant: "destructive",
       });
     },
@@ -213,6 +217,7 @@ export default function TenantSettings() {
                 <Input
                   id="default_density"
                   type="number"
+                  inputMode="decimal"
                   step="0.01"
                   value={isNaN(formData.default_density) ? "" : formData.default_density}
                   onChange={(e) => handleInputChange("default_density", parseFloat(e.target.value) || 0)}
@@ -285,7 +290,7 @@ export default function TenantSettings() {
                     <SelectContent>
                       {sortedBuyerPrices.map(price => (
                         <SelectItem key={price.id} value={parseFloat(price.price_per_l).toString()}>
-                          {parseFloat(price.price_per_l).toFixed(2)} {formData.default_currency} - {new Date(price.date).toLocaleDateString()}
+                          {parseFloat(price.price_per_l).toFixed(2)} {formData.default_currency} - {formatDateOnly(price.date)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -294,6 +299,7 @@ export default function TenantSettings() {
                   <Input
                     id="default_price_per_l"
                     type="number"
+                    inputMode="decimal"
                     step="0.01"
                     value={isNaN(formData.default_price_per_l) ? "" : formData.default_price_per_l}
                     onChange={(e) => handleInputChange("default_price_per_l", parseFloat(e.target.value) || 0)}

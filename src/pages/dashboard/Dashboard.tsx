@@ -25,6 +25,8 @@ import { Link } from "react-router-dom";
 import { useDashboardData } from "@/hooks/useDashboard";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useUserRole, useUserId } from "@/hooks/useAuth";
+import { normalizeRole, permissionsFor } from "@/hooks/usePermissions";
+import { formatDateLong, formatDateOnly, formatTime } from "@/utils/format";
 import { useNotifications } from "@/hooks/useNotifications";
 import {
   getNotificationRoute,
@@ -58,11 +60,14 @@ const clamp = (n: number, min = 0, max = 100) => Math.min(max, Math.max(min, n))
 export default function Dashboard() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const userRoleRaw = useUserRole();
-  const userRole: 'ADMIN' | 'WORKER' | 'VET' =
-    userRoleRaw === 'MANAGER' ? 'ADMIN'
-    : userRoleRaw === 'VETERINARIAN' ? 'VET'
-    : (userRoleRaw as 'ADMIN' | 'WORKER' | 'VET') || 'ADMIN';
+  // Unknown or not-yet-loaded role gets the minimum, never the admin view
+  const role = normalizeRole(useUserRole());
+  const userRole: 'ADMIN' | 'WORKER' | 'VET' | 'NONE' =
+    role === 'ADMIN' || role === 'MANAGER' ? 'ADMIN'
+    : role === 'VETERINARIAN' ? 'VET'
+    : role === 'WORKER' ? 'WORKER'
+    : 'NONE';
+  const perms = permissionsFor(role);
   const userId = useUserId();
   const formatCurrency = useFormatCurrency();
 
@@ -114,7 +119,7 @@ export default function Dashboard() {
   const eveningStatus = dailyProgress.data?.shifts?.evening?.status ?? "pending";
 
   const eveningTime = dailyProgress.data?.shifts?.evening?.scheduled_at
-    ? new Date(dailyProgress.data.shifts.evening.scheduled_at).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" })
+    ? formatTime(dailyProgress.data.shifts.evening.scheduled_at)
     : "";
 
   const completionPct = clamp(toNum(dailyProgress.data?.daily_goal?.completion_percentage), 0, 100);
@@ -193,22 +198,18 @@ export default function Dashboard() {
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("dashboard.title")}</h1>
           <p className="text-muted-foreground text-sm sm:text-base">
-            {t("dashboard.subtitle")} {today.toLocaleDateString('es-EC', {
-              weekday: 'long',
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric'
-            })}
+            {t("dashboard.subtitle")} {today.toLocaleDateString('es-EC', { weekday: 'long' })}, {formatDateLong(today)}
           </p>
         </div>
-        {/* Quick Action Button - Always visible */}
-        <Button asChild className="shadow-lg w-full sm:w-auto">
-          <Link to="/milk/collect">
-            <Plus className="w-4 h-4 mr-2" />
-            <span className="hidden sm:inline">{t("dashboard.registerMilking")}</span>
-            <span className="sm:hidden">{t("dashboard.milking")}</span>
-          </Link>
-        </Button>
+        {perms.recordMilk && (
+          <Button asChild className="shadow-lg w-full sm:w-auto">
+            <Link to="/milk/collect">
+              <Plus className="w-4 h-4 mr-2" />
+              <span className="hidden sm:inline">{t("dashboard.registerMilking")}</span>
+              <span className="sm:hidden">{t("dashboard.milking")}</span>
+            </Link>
+          </Button>
+        )}
       </div>
 
       {/* Role-based sections */}
@@ -247,10 +248,10 @@ export default function Dashboard() {
             />
 
             <StatCard
-              label={t("dashboard.activeAnimals")}
+              label={t("dashboard.milkedToday")}
               value={activeAnimals}
               icon={Calendar}
-              hint={t("dashboard.totalInProduction")}
+              hint={t("dashboard.milkedTodayHint")}
             />
           </div>
 
@@ -374,7 +375,7 @@ export default function Dashboard() {
                                 {getNotificationTypeLabel(notification.type)}
                               </Badge>
                               <span className="text-xs text-muted-foreground">
-                                {new Date(notification.created_at).toLocaleDateString('es-EC')}
+                                {formatDateOnly(notification.created_at)}
                               </span>
                             </div>
                           </div>

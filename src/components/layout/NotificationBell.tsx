@@ -14,6 +14,7 @@ import {
 import { Badge } from '../ui/badge';
 // Use native scroll for better trackpad support inside dropdown
 import { useTranslation } from '@/hooks/useTranslation';
+import { formatDateOnly } from '@/utils/format';
 import {
   Drawer,
   DrawerContent,
@@ -88,7 +89,7 @@ export function NotificationBell() {
     if (diffMins < 60) return t('notifications.minutesAgo', { count: diffMins });
     if (diffHours < 24) return t('notifications.hoursAgo', { count: diffHours });
     if (diffDays < 7) return t('notifications.daysAgo', { count: diffDays });
-    return date.toLocaleDateString();
+    return formatDateOnly(date);
   };
 
   const BellButton = (
@@ -96,6 +97,7 @@ export function NotificationBell() {
       variant="ghost"
       size="icon"
       className="relative"
+      aria-label={t('notifications.title')}
       onClick={() => {
         if (isMobile) {
           setMobileOpen(true);

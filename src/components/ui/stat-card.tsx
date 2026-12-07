@@ -73,7 +73,7 @@ export function StatCard({
     <Card className={cn("p-4 sm:p-5", className)} {...props}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground truncate">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground line-clamp-2 wrap-break-word">
             {label}
           </p>
           {info && (

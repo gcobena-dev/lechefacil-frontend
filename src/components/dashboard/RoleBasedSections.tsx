@@ -20,7 +20,8 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { getTodayLocalDateString } from "@/utils/dateUtils";
 
 interface RoleBasedSectionsProps {
-  userRole: 'ADMIN' | 'WORKER' | 'VET';
+  /** NONE: role unknown or still loading; shows no role-specific section. */
+  userRole: 'ADMIN' | 'WORKER' | 'VET' | 'NONE';
   userId?: string;
 }
 
@@ -32,6 +33,7 @@ export function RoleBasedSections({ userRole, userId }: RoleBasedSectionsProps) 
   const workerProgress = useWorkerProgress(userId || '', today, userRole === 'WORKER');
   const vetAlerts = useVetAlerts(today, userRole === 'VET');
   const adminOverview = useAdminOverview(today, userRole === 'ADMIN');
+  if (userRole === 'NONE') return null;
   if (userRole === 'WORKER') {
     return (
       <div className="space-y-6">

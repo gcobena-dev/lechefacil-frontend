@@ -34,6 +34,9 @@ export default {
 
   // Pantalla de pendientes
   pendingTitle: "Registros pendientes",
+  pendingAria_zero: "Registros pendientes de envío: ninguno",
+  pendingAria_one: "Registros pendientes de envío: {{count}}",
+  pendingAria_other: "Registros pendientes de envío: {{count}}",
   pendingSubtitle: "Lo que está guardado en este dispositivo y aún no se envía",
   allSynced: "Todo sincronizado",
   allSyncedDesc: "No hay registros esperando en este dispositivo.",

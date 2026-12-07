@@ -7,6 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, ClipboardCheck } from "lucide-react";
 import { PregnancyCheckDialog } from "@/components/reproduction/PregnancyCheckDialog";
+import { formatDateOnly } from "@/utils/format";
+import { toDate } from "@/utils/dateUtils";
+
+/** Past this many days since service a check is overdue. */
+const OVERDUE_DAYS = 50;
 
 export default function PendingPregnancyChecks() {
   const { t } = useTranslation();
@@ -19,7 +24,7 @@ export default function PendingPregnancyChecks() {
   return (
     <div className="space-y-4 p-4 md:p-6">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/reproduction")}>
+        <Button variant="ghost" size="icon" onClick={() => navigate("/reproduction")} aria-label={t("common.back")}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <h1 className="text-xl font-bold">{t("reproduction.pendingPregnancyChecks")}</h1>
@@ -39,8 +44,9 @@ export default function PendingPregnancyChecks() {
         <div className="space-y-3">
           {pending.map((ins) => {
             const daysSince = Math.floor(
-              (Date.now() - new Date(ins.service_date).getTime()) / (1000 * 60 * 60 * 24)
+              (Date.now() - toDate(ins.service_date).getTime()) / (1000 * 60 * 60 * 24)
             );
+            const overdue = daysSince > OVERDUE_DAYS;
             return (
               <Card
                 key={ins.id}
@@ -55,7 +61,7 @@ export default function PendingPregnancyChecks() {
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {t("reproduction.serviceDate")}:{" "}
-                        {new Date(ins.service_date).toLocaleDateString()}
+                        {formatDateOnly(ins.service_date)}
                         {" - "}
                         {t(`reproduction.method${ins.method}`)}
                       </p>
@@ -71,8 +77,10 @@ export default function PendingPregnancyChecks() {
                       )}
                     </div>
                     <div className="flex flex-col items-end gap-2">
-                      <Badge variant="secondary">
-                        {daysSince} {t("reproduction.daysSinceService").toLowerCase()}
+                      <Badge variant={overdue ? "destructive" : "secondary"}>
+                        {overdue
+                          ? t("reproduction.checkOverdue", { days: daysSince })
+                          : `${daysSince} ${t("reproduction.daysSinceService").toLowerCase()}`}
                       </Badge>
                       <Button
                         size="sm"

@@ -4,7 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { queryClient, persistOptions } from "@/lib/queryClient";
 import { ThemeProvider } from "@/hooks/useTheme.tsx";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AppLayout } from "./components/layout/AppLayout";
 import { RequireAuth } from "./components/auth/RequireAuth";
 import { SessionExpiredHandler } from "./components/auth/SessionExpiredHandler";
@@ -37,7 +37,6 @@ import EditHealthEvent from "./pages/animals/EditHealthEvent";
 // Milk pages
 import MilkCollect from "./pages/milk/MilkCollect";
 import PendingSync from "./pages/milk/PendingSync";
-import MilkPrices from "./pages/milk/MilkPrices";
 import MilkPriceForm from "./pages/milk/MilkPriceForm";
 import BuyerForm from "./pages/milk/BuyerForm";
 
@@ -107,7 +106,8 @@ const App = () => (
             <Route path="animals/:id/health/:healthRecordId/edit" element={<EditHealthEvent />} />
             <Route path="milk/collect" element={<MilkCollect />} />
             <Route path="milk/pending" element={<PendingSync />} />
-            <Route path="milk/prices" element={<MilkPrices />} />
+            {/* Prices live in Configuración; keep old links working */}
+            <Route path="milk/prices" element={<Navigate to="/settings?tab=prices" replace />} />
             <Route path="milk/prices/new" element={<MilkPriceForm />} />
             <Route path="buyers/new" element={<BuyerForm />} />
             <Route path="health" element={<Health />} />

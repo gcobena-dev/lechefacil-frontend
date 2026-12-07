@@ -227,12 +227,6 @@ export default {
   newName: "Nuevo nombre",
   save: "Guardar",
 
-  // Texto mobile
-  usersShort: "Users",
-  passwordShort: "Password",
-  configShort: "Config",
-  catalogsShort: "Catalogs",
-
   // Tema
   toggleTheme: "Cambiar tema",
   lightTheme: "Claro",

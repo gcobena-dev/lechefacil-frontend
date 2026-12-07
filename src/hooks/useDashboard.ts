@@ -87,7 +87,7 @@ export function useAdminOverview(date: string, enabled: boolean = true) {
 
 // Combined hook for dashboard data based on user role
 export function useDashboardData(
-  userRole: "ADMIN" | "WORKER" | "VET",
+  userRole: "ADMIN" | "WORKER" | "VET" | "NONE",
   userId?: string
 ) {
   const today = getTodayLocalDateString();

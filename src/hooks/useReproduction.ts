@@ -276,10 +276,15 @@ export function useRecordPregnancyCheck() {
   });
 }
 
-export function usePendingPregnancyChecks(params?: {
-  min_days?: number;
-  max_days?: number;
-}) {
+/**
+ * Inseminations waiting for a pregnancy check. The API defaults to a 35–50 day
+ * window, so a check that was never done vanished from this list after day 50
+ * while the inseminations list still showed it "Pendiente". Ask for everything
+ * from day 35 on: the overdue ones are exactly the ones that need attention.
+ */
+export function usePendingPregnancyChecks(
+  params: { min_days?: number; max_days?: number } = { min_days: 35, max_days: 3650 }
+) {
   return useQuery({
     queryKey: ["pending-checks", params],
     queryFn: () => getPendingPregnancyChecks(params),

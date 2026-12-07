@@ -40,7 +40,10 @@ export default {
 
   // Navegación
   home: "Inicio",
-  dashboard: "Panel de Control",
+  dashboard: "Inicio",
+  navMenu: "Menú",
+  openMenu: "Abrir menú",
+  accessRequests: "Solicitudes de acceso",
   profile: "Perfil",
   settings: "Configuración",
   logout: "Cerrar Sesión",
@@ -58,7 +61,7 @@ export default {
   defaultDeliveryUnit: "Unidad de Entrega",
   defaultProductionUnit: "Unidad de Producción",
   defaultCurrency: "Moneda por Defecto",
-  defaultPricePerLiter: "Precio por Litro",
+  defaultPricePerLiter: "Precio por litro por defecto",
   editSettings: "Editar Configuración",
   viewMode: "Modo Vista",
   editMode: "Modo Edición",
@@ -95,7 +98,7 @@ export default {
   recordError: "No se pudo registrar",
   enterQuantityAtLeast:
     "Ingresa la cantidad para al menos un animal seleccionado",
-  bulkRecordSuccessful: "Registro bulk exitoso",
+  bulkRecordSuccessful: "Registro masivo exitoso",
   registrationError: "Error al registrar",
   futureDateNotAllowed: "No se puede registrar con fecha futura",
 
@@ -149,15 +152,21 @@ export default {
   // Gestión de usuarios
   usersSettings: "Configuración • Usuarios",
   usersTitle: "Usuarios",
-  addUserToTenant: "Agregar usuario al tenant",
+  // Pestañas de Configuración en el teléfono
+  usersShort: "Usuarios",
+  pricesShort: "Precios",
+  farmShort: "Finca",
+  catalogs: "Catálogos",
+  addUserToTenant: "Agregar usuario a la finca",
   farmNotSelected: "Finca no seleccionada",
   selectFarmFirst: "Selecciona una finca primero",
   emailRequired: "Email requerido",
   enterUserEmail: "Ingresa el correo del usuario",
   userAdded: "Usuario agregado",
   userAddedDescription: "Se asignó rol",
-  userCreatedEmailSent: "Usuario creado. Se ha enviado un email a",
-  withInstructions: "con instrucciones para establecer su contraseña.",
+  userCreatedEmailSentTo:
+    "Usuario creado. Se envió un correo a {{email}} con instrucciones para establecer su contraseña.",
+  userAddedWithRole: "Se asignó el rol {{role}} a {{email}}.",
   to: "a",
   tempPassword: "Contraseña temporal",
   couldNotAddUser: "No se pudo agregar el usuario",
@@ -172,11 +181,11 @@ export default {
   removeUser: "Eliminar usuario",
   confirmDeleteUser: "Confirmar eliminación",
   confirmDeleteUserMessage:
-    "¿Estás seguro de que deseas eliminar este usuario del tenant? Esta acción no se puede deshacer.",
+    "¿Seguro que deseas quitar a este usuario de la finca? Esta acción no se puede deshacer.",
   reason: "Razón (opcional)",
   userRemoved: "Usuario eliminado",
   userRemovedDescription:
-    "El usuario ha sido eliminado del tenant exitosamente",
+    "El usuario fue quitado de la finca",
   couldNotRemoveUser: "No se pudo eliminar el usuario",
   noUsersFound: "No se encontraron usuarios",
   page: "Página",

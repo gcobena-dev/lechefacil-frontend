@@ -95,7 +95,7 @@ export default {
   milkingData: "Datos del Ordeño",
   registrationMode: "Modo de registro:",
   individual: "Individual",
-  bulk: "Bulk",
+  bulk: "Masivo",
   shift: "Turno",
   morning: "Matutino (AM)",
   evening: "Vespertino (PM)",
@@ -203,6 +203,7 @@ export default {
   // Additional
   unknownBuyer: "Comprador desconocido",
   title: "Registro de Ordeño",
+  navTitle: "Leche",
 
   // OCR Photo Upload
   ocrUploadTitle: "Cargar registros desde foto",

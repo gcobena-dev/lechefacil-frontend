@@ -1,6 +1,6 @@
 export default {
   // Main title and description
-  title: "Dashboard",
+  title: "Inicio",
   subtitle: "Resumen de actividad del",
 
   // Quick actions
@@ -13,6 +13,8 @@ export default {
   revenueToday: "Ingresos Hoy",
   averagePerAnimal: "Promedio/Animal",
   activeAnimals: "Animales Activos",
+  milkedToday: "Vacas ordeñadas hoy",
+  milkedTodayHint: "Con al menos un registro hoy",
   totalInProduction: "Total en producción",
 
   // Trends

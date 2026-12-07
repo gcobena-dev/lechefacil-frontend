@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Check, ChevronDown, ShieldCheck, User, UserCircle } from "lucide-react";
+import { Check, ChevronDown, CloudUpload, ShieldCheck, User, UserCircle } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
@@ -19,6 +19,8 @@ import { useIsSuperAdmin } from "@/hooks/useIsSuperAdmin";
 import { useTranslation } from "@/hooks/useTranslation";
 import { NotificationBell } from "./NotificationBell";
 import { purgeScopedQueryCache } from "@/lib/queryClient";
+import { useOutbox } from "@/hooks/useOutbox";
+import { useTheme } from "@/hooks/useTheme.tsx";
 
 export function Header() {
   const navigate = useNavigate();
@@ -26,6 +28,9 @@ export function Header() {
   const switchTenant = useSwitchTenant();
   const queryClient = useQueryClient();
   const { isSuperAdmin } = useIsSuperAdmin();
+  const { pending, needsAttention } = useOutbox();
+  const unsent = pending + needsAttention;
+  const { setTheme } = useTheme();
 
   const { data: memberships } = useQuery({
     queryKey: ["my-tenants"],
@@ -41,7 +46,7 @@ export function Header() {
       <div className="flex h-16 items-center justify-between px-4 md:px-6">
         <div className="flex items-center gap-4">
           {/* Hamburger menu for mobile */}
-          <SidebarTrigger className="md:hidden" />
+          <SidebarTrigger className="md:hidden" aria-label={t("common.openMenu")} />
           {/* Logo on the left */}
           <Link to="/dashboard" className="flex items-center">
             <img src="/logo.png" alt="LecheFácil" className="h-8 w-8 object-contain" />
@@ -92,13 +97,41 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle />
+          {/* On phones the theme lives in the account menu: the header needs the room */}
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
+
+          {/* Records saved on this device and not yet sent: always one tap away */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="relative"
+            asChild
+          >
+            <Link
+              to="/milk/pending"
+              aria-label={t("offline.pendingAria", { count: unsent })}
+              title={t("offline.pendingAria", { count: unsent })}
+            >
+              <CloudUpload className={`h-5 w-5 ${needsAttention > 0 ? "text-destructive" : ""}`} />
+              {unsent > 0 && (
+                <span
+                  className={`absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-semibold leading-[18px] text-center ${
+                    needsAttention > 0 ? "bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground"
+                  }`}
+                >
+                  {unsent > 99 ? "99+" : unsent}
+                </span>
+              )}
+            </Link>
+          </Button>
 
           <NotificationBell />
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" aria-label={t("common.myAccount")}>
                 <User className="h-5 w-5" />
               </Button>
             </DropdownMenuTrigger>
@@ -112,13 +145,27 @@ export function Header() {
                 <UserCircle className="mr-2 h-4 w-4" />
                 {t("common.myAccount")}
               </DropdownMenuItem>
+              <DropdownMenuSeparator className="sm:hidden" />
+              <DropdownMenuLabel className="sm:hidden text-xs text-muted-foreground font-normal">
+                {t("animals.toggleTheme")}
+              </DropdownMenuLabel>
+              <DropdownMenuItem className="sm:hidden cursor-pointer" onClick={() => setTheme("light")}>
+                {t("animals.lightTheme")}
+              </DropdownMenuItem>
+              <DropdownMenuItem className="sm:hidden cursor-pointer" onClick={() => setTheme("dark")}>
+                {t("animals.darkTheme")}
+              </DropdownMenuItem>
+              <DropdownMenuItem className="sm:hidden cursor-pointer" onClick={() => setTheme("system")}>
+                {t("animals.systemTheme")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="sm:hidden" />
               {isSuperAdmin && (
                 <DropdownMenuItem
                   className="cursor-pointer"
                   onClick={() => navigate("/admin/requests")}
                 >
                   <ShieldCheck className="mr-2 h-4 w-4" />
-                  Solicitudes de acceso
+                  {t("common.accessRequests")}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem

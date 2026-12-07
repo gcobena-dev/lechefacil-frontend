@@ -8,6 +8,7 @@ import {
   useSires,
   useSemenStock,
   useSirePerformanceSummary,
+  usePendingPregnancyChecks,
 } from "@/hooks/useReproduction";
 import { myTenants } from "@/services/auth";
 import { getTenantId } from "@/services/config";
@@ -28,8 +29,7 @@ import {
   Baby,
   BarChart3,
   Users,
-  Calendar,
-  FileText,
+  List,
   ChevronDown,
 } from "lucide-react";
 import CompactPeriodSelector, {
@@ -140,7 +140,9 @@ export default function ReproductionDashboard() {
     offset: page * pageSize,
   });
   const { data: siresData } = useSires({ active_only: true, limit: 100 });
-  const { data: semenData } = useSemenStock({ in_stock_only: true, limit: 1 });
+  // All batches in stock: the card shows straws (sum of quantities), not batches
+  const { data: semenData } = useSemenStock({ in_stock_only: true, limit: 100 });
+  const { data: pendingChecks } = usePendingPregnancyChecks();
   const { data: sirePerfSummary, isFetching: sirePerfLoading } =
     useSirePerformanceSummary({
       date_from: dateFrom,
@@ -149,7 +151,7 @@ export default function ReproductionDashboard() {
     });
 
   const sireCount = siresData?.items.length ?? 0;
-  const strawsCount = semenData?.total ?? 0;
+  const strawsCount = (semenData?.items ?? []).reduce((sum, s) => sum + (s.current_quantity ?? 0), 0);
   const breedsCount = semenData?.breeds_count ?? 0;
   const bucketCounts = animalsData?.bucket_counts ?? {
     alertas: 0,
@@ -182,23 +184,24 @@ export default function ReproductionDashboard() {
           <div className="w-full md:w-auto">
             <CompactPeriodSelector value={period} onChange={setPeriod} />
           </div>
-          <div className="flex gap-2 w-full md:w-auto">
+          {/* Stacked on phones: side by side both labels were cut at 390 px */}
+          <div className="grid grid-cols-1 gap-2 w-full sm:grid-cols-2 md:flex md:w-auto">
             <Button
               variant="outline"
               size="sm"
-              className="flex-1 md:flex-none min-w-0"
+              className="min-w-0"
               onClick={() => navigate("/reproduction/pregnancy-checks")}
             >
               <ClipboardCheck className="mr-2 h-4 w-4 shrink-0" />
-              <span className="truncate">{t("reproduction.pregnancyCheck")}</span>
+              <span>{t("reproduction.pregnancyCheck")}</span>
             </Button>
             <Button
               size="sm"
-              className="flex-1 md:flex-none min-w-0"
+              className="min-w-0"
               onClick={() => navigate("/reproduction/inseminations/new")}
             >
               <Plus className="mr-2 h-4 w-4 shrink-0" />
-              <span className="truncate">{t("reproduction.newInsemination")}</span>
+              <span>{t("reproduction.newInsemination")}</span>
             </Button>
           </div>
         </div>
@@ -302,33 +305,33 @@ export default function ReproductionDashboard() {
       {/* 5. Shortcut cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <ReproductionShortcutCard
+          icon={List}
+          title={t("reproduction.inseminations")}
+          subtitle={t("reproduction.shortcutInseminationsSubtitle")}
+          onClick={() => navigate("/reproduction/inseminations")}
+        />
+        <ReproductionShortcutCard
+          icon={ClipboardCheck}
+          title={t("reproduction.pregnancyChecks")}
+          subtitle={t("reproduction.shortcutChecksSubtitle", { count: pendingChecks?.length ?? 0 })}
+          onClick={() => navigate("/reproduction/pregnancy-checks")}
+        />
+        <ReproductionShortcutCard
           icon={Users}
           title={t("reproduction.shortcutSireCatalog")}
-          subtitle={t("reproduction.shortcutSireCatalogSubtitle").replace(
-            "{count}",
-            String(sireCount),
-          )}
+          subtitle={t("reproduction.shortcutSireCatalogSubtitle", { count: sireCount })}
           onClick={() => navigate("/reproduction/sires")}
         />
         <ReproductionShortcutCard
           icon={Package}
           title={t("reproduction.shortcutSemenInventory")}
-          subtitle={t("reproduction.shortcutSemenInventorySubtitle")
-            .replace("{straws}", String(strawsCount))
-            .replace("{breeds}", String(breedsCount))}
+          subtitle={[
+            t("reproduction.strawsInStock", { count: strawsCount }),
+            breedsCount > 0 ? t("reproduction.breedsCount", { count: breedsCount }) : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
           onClick={() => navigate("/reproduction/semen")}
-        />
-        <ReproductionShortcutCard
-          icon={Calendar}
-          title={t("reproduction.shortcutCalendar")}
-          subtitle={t("reproduction.shortcutCalendarSubtitle")}
-          disabled
-        />
-        <ReproductionShortcutCard
-          icon={FileText}
-          title={t("reproduction.shortcutReport")}
-          subtitle={t("reproduction.shortcutReportSubtitle")}
-          disabled
         />
       </div>
 
@@ -343,7 +346,7 @@ export default function ReproductionDashboard() {
                   {t("reproduction.analysisSection")}
                 </span>
                 <span className="text-xs text-muted-foreground ml-1">
-                  · {t("reproduction.chartsCount").replace("{n}", "4")}
+                  · {t("reproduction.chartsCount", { n: 4 })}
                 </span>
               </div>
               <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 data-[state=open]:rotate-180" />

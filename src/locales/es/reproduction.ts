@@ -6,6 +6,7 @@ export default {
   sireCatalog: "Catálogo de Toros",
   semenInventory: "Inventario de Pajuelas",
   pregnancyChecks: "Chequeos de Preñez",
+  checkOverdue: "Vencido · {{days}} días",
 
   // Dashboard
   activeInseminations: "Inseminaciones Activas",
@@ -151,7 +152,7 @@ export default {
 
   // Dashboard KPIs
   kpiCowsInseminated: "Vacas Inseminadas",
-  kpiStrawsUsed: "Pajuelas Utilizadas",
+  kpiStrawsUsed: "Pajuelas usadas",
   kpiServicesPerCow: "Servicios/Vaca",
   kpiPregnantPct: "Preñadas %",
   kpiOpenPct: "Vacías %",
@@ -327,18 +328,22 @@ export default {
 
   // Shortcut cards
   shortcutSireCatalog: "Catálogo de toros",
-  shortcutSireCatalogSubtitle: "{count} toros activos",
+  shortcutSireCatalogSubtitle_one: "{{count}} toro activo",
+  shortcutSireCatalogSubtitle_other: "{{count}} toros activos",
   shortcutSemenInventory: "Inventario de pajuelas",
-  shortcutSemenInventorySubtitle: "{straws} pajuelas · {breeds} razas",
-  shortcutCalendar: "Calendario reproductivo",
-  shortcutCalendarSubtitle: "Próximamente",
-  shortcutReport: "Reporte reproductivo",
-  shortcutReportSubtitle: "Próximamente",
+  strawsInStock_one: "{{count}} pajuela en inventario",
+  strawsInStock_other: "{{count}} pajuelas en inventario",
+  breedsCount_one: "{{count}} raza",
+  breedsCount_other: "{{count}} razas",
+  shortcutInseminationsSubtitle: "Historial de servicios",
+  shortcutChecksSubtitle_zero: "Ninguno pendiente",
+  shortcutChecksSubtitle_one: "{{count}} pendiente",
+  shortcutChecksSubtitle_other: "{{count}} pendientes",
   comingSoon: "Próximamente",
 
   // Accordion
   analysisSection: "Análisis del período",
-  chartsCount: "{n} gráficos",
+  chartsCount: "{{n}} gráficos",
 
   // Común
   notes: "Notas",
