@@ -69,6 +69,8 @@ import ShiftBadge from "@/components/milk/ShiftBadge";
 import { useAnimalEvents } from "@/hooks/useAnimalEvents";
 import { useAnimalLactations } from "@/hooks/useAnimalLactations";
 import EventTimelineCard from "@/components/animals/EventTimelineCard";
+import VoidEventDialog from "@/components/animals/VoidEventDialog";
+import type { AnimalEvent } from "@/services/animalEvents";
 import LactationCard from "@/components/animals/LactationCard";
 import CertificateFiles from "@/components/animals/CertificateFiles";
 import ProductionLineChart from "@/components/charts/ProductionLineChart";
@@ -101,7 +103,9 @@ export default function AnimalDetail() {
   const [page, setPage] = useState<number>(0);
   const [registerEventOpen, setRegisterEventOpen] = useState(false);
   const [editingProduction, setEditingProduction] = useState<MilkProductionItem | null>(null);
-  const canEditMilk = usePermissions().editMilk;
+  const permissions = usePermissions();
+  const canEditMilk = permissions.editMilk;
+  const [voidingEvent, setVoidingEvent] = useState<AnimalEvent | null>(null);
   const queryClient = useQueryClient();
   // Events pagination
   const [eventsPageSize, setEventsPageSize] = useState<number>(10);
@@ -110,6 +114,19 @@ export default function AnimalDetail() {
   // Fetch events and lactations
   const { data: eventsResp } = useAnimalEvents(id, eventsPage, eventsPageSize);
   const { data: lactations = [] } = useAnimalLactations(id);
+  // Only the most recent event that is still in force can be voided (the
+  // backend orders by occurred_at, then created_at). It is always on page 1.
+  const lastActiveEventId = useMemo(() => {
+    if (eventsPage !== 1 || !eventsResp) return null;
+    const active = eventsResp.items.filter((e) => !e.voided_at);
+    if (active.length === 0) return null;
+    return active.reduce((a, b) =>
+      b.occurred_at > a.occurred_at ||
+      (b.occurred_at === a.occurred_at && b.created_at > a.created_at)
+        ? b
+        : a
+    ).id;
+  }, [eventsResp, eventsPage]);
 
   const { data: photos = [] } = useQuery({
     queryKey: ["animal-photos", id],
@@ -889,7 +906,15 @@ export default function AnimalDetail() {
                       </div>
                     </div>
                     {eventsResp.items.map((event) => (
-                      <EventTimelineCard key={event.id} event={event} />
+                      <EventTimelineCard
+                        key={event.id}
+                        event={event}
+                        onVoid={
+                          permissions.voidEvent && event.id === lastActiveEventId
+                            ? setVoidingEvent
+                            : undefined
+                        }
+                      />
                     ))}
                   </div>
                 ) : (
@@ -1088,6 +1113,12 @@ export default function AnimalDetail() {
         animalBreedId={(animal as any).breed_id}
         animalBreedVariant={(animal as any).breed_variant}
         animalLotId={animal.lot_id}
+      />
+
+      <VoidEventDialog
+        animalId={id!}
+        event={voidingEvent}
+        onOpenChange={(open) => !open && setVoidingEvent(null)}
       />
     </div>
   );

@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Milk,
   Heart,
@@ -12,6 +14,7 @@ import {
   XCircle,
   ArrowRightLeft,
   Droplets,
+  Ban,
 } from "lucide-react";
 import { formatDate } from "@/utils/format";
 import {
@@ -23,6 +26,8 @@ import { useTranslation } from "@/hooks/useTranslation";
 
 interface EventTimelineCardProps {
   event: AnimalEvent;
+  /** Shows "Anular": only for the last non-voided event and roles allowed to. */
+  onVoid?: (event: AnimalEvent) => void;
 }
 
 const getEventIcon = (type: string) => {
@@ -135,37 +140,78 @@ const EventDetails = ({ event }: { event: AnimalEvent }) => {
   }
 };
 
-export default function EventTimelineCard({ event }: EventTimelineCardProps) {
+export default function EventTimelineCard({ event, onVoid }: EventTimelineCardProps) {
   const { t } = useTranslation();
   const formattedDate = formatDate(event.occurred_at);
+  const voided = !!event.voided_at;
 
   return (
-    <Card className="hover:shadow-md transition-shadow">
+    <Card
+      className={cn(
+        "hover:shadow-md transition-shadow",
+        voided && "border-dashed bg-muted/40"
+      )}
+    >
       <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-full bg-primary/10">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className={cn("p-2 rounded-full bg-primary/10 shrink-0", voided && "opacity-50")}>
               {getEventIcon(event.type)}
             </div>
-            <div>
-              <CardTitle className="text-lg">
+            <div className="min-w-0">
+              <CardTitle
+                className={cn("text-lg", voided && "line-through text-muted-foreground")}
+              >
                 {t(getEventTypeLabel(event.type))}
               </CardTitle>
-              <p className="text-sm text-muted-foreground">{formattedDate}</p>
+              <p className={cn("text-sm text-muted-foreground", voided && "line-through")}>
+                {formattedDate}
+              </p>
             </div>
           </div>
-          <Badge className={getEventTypeColor(event.type)} variant="secondary">
-            {t(getEventTypeLabel(event.type))}
-          </Badge>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {voided ? (
+              <Badge variant="destructive">{t("animals.voidEvent.voided")}</Badge>
+            ) : (
+              <Badge className={getEventTypeColor(event.type)} variant="secondary">
+                {t(getEventTypeLabel(event.type))}
+              </Badge>
+            )}
+            {!voided && onVoid && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-destructive hover:text-destructive"
+                onClick={() => onVoid(event)}
+              >
+                <Ban className="h-4 w-4 mr-1" />
+                {t("animals.voidEvent.action")}
+              </Button>
+            )}
+          </div>
         </div>
       </CardHeader>
 
-      {(event.data || event.data?.notes) && (
+      {(event.data || voided) && (
         <CardContent className="pt-0">
-          <EventDetails event={event} />
-          {event.data?.notes && (
-            <div className="mt-2 pt-2 border-t">
-              <p className="text-sm text-muted-foreground">{event.data.notes}</p>
+          <div className={cn(voided && "line-through text-muted-foreground")}>
+            <EventDetails event={event} />
+            {event.data?.notes && (
+              <div className="mt-2 pt-2 border-t">
+                <p className="text-sm text-muted-foreground">{event.data.notes}</p>
+              </div>
+            )}
+          </div>
+          {voided && (
+            <div className="mt-2 pt-2 border-t text-sm space-y-0.5">
+              <p className="font-medium text-destructive">
+                {t("animals.voidEvent.voidedOn", { date: formatDate(event.voided_at) })}
+              </p>
+              {event.void_reason && (
+                <p className="text-muted-foreground">
+                  {t("animals.voidEvent.voidReason", { reason: event.void_reason })}
+                </p>
+              )}
             </div>
           )}
         </CardContent>

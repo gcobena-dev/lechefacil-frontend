@@ -469,6 +469,39 @@ export default {
     transferDesc: "Registrar cambio de lote",
   },
 
+  // Anular eventos
+  voidEvent: {
+    action: "Anular",
+    title: "Anular evento",
+    description:
+      "Se anulará el evento «{{event}}» del {{date}} y se revertirán sus efectos. El evento quedará en el historial marcado como anulado.",
+    reason: "Motivo",
+    reasonPlaceholder: "Ej.: registrado por error en el animal equivocado",
+    reasonRequired: "Escribe el motivo de la anulación",
+    confirm: "Anular evento",
+    voided: "Anulado",
+    voidedOn: "Anulado el {{date}}",
+    voidReason: "Motivo: {{reason}}",
+    success: "Evento anulado",
+    nothingReverted: "No había efectos que revertir",
+    notLast:
+      "Solo se puede anular el último evento vigente del animal. Recarga la lista e inténtalo de nuevo.",
+    forbidden: "Tu rol no permite anular eventos",
+    error: "No se pudo anular el evento",
+    reverted: {
+      lactation_removed: "Se eliminó la lactancia abierta por el parto",
+      lactation_reopened: "Se reabrió la lactancia",
+      services_restored: "Se restauraron los servicios",
+      calf_removed: "Se eliminó la cría",
+      calf_kept: "La cría se conservó porque tiene registros",
+      lot_restored: "Se restauró el lote anterior",
+      status_restored: "Se restauró la clasificación anterior",
+      reactivated: "El animal volvió a estar activo",
+      service_removed: "Se eliminó el servicio",
+      straws_returned: "Las pajuelas volvieron al inventario",
+    },
+  },
+
   // Toasts
   certificateCreated: "Certificado creado exitosamente",
   certificateCreateError: "Error al crear certificado",

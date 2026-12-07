@@ -2,6 +2,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getAnimalEvents,
   registerAnimalEvent,
+  voidAnimalEvent,
+  type VoidEventResult,
   type AnimalEvent,
   type RegisterEventPayload,
   type EventEffects,
@@ -9,7 +11,10 @@ import {
 } from "@/services/animalEvents";
 import { toast } from "sonner";
 import { useTranslation } from "@/hooks/useTranslation";
-import { invalidateReproductionQueries } from "@/lib/queryInvalidation";
+import {
+  invalidateMilkQueries,
+  invalidateReproductionQueries,
+} from "@/lib/queryInvalidation";
 
 /**
  * Hook to fetch animal events (timeline)
@@ -50,6 +55,23 @@ export const useRegisterAnimalEvent = (animalId: string) => {
       const message =
         error.response?.data?.detail || t("animals.eventRegisterError");
       toast.error(String(message));
+    },
+  });
+};
+
+/**
+ * Void the animal's last event. Undoing a calving or dry-off moves the
+ * lactations (and the productions linked to them), the status and the
+ * reproductive buckets, so every one of those caches is dropped.
+ * Errors are left to the caller, which knows how to explain a 422.
+ */
+export const useVoidAnimalEvent = (animalId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation<VoidEventResult, Error, { eventId: string; reason: string }>({
+    mutationFn: ({ eventId, reason }) => voidAnimalEvent(animalId, eventId, reason),
+    onSuccess: () => {
+      void invalidateReproductionQueries(queryClient);
+      void invalidateMilkQueries(queryClient);
     },
   });
 };

@@ -25,6 +25,33 @@ export interface AnimalEvent {
   created_at: string;
   updated_at: string;
   version: number;
+  /** Set when the event was annulled; it stays on the timeline, struck through. */
+  voided_at?: string | null;
+  void_reason?: string | null;
+  voided_by?: string | null;
+  recorded_by?: string | null;
+}
+
+/** What the backend undid when voiding an event. */
+export type VoidRevertedCode =
+  | "lactation_removed"
+  | "lactation_reopened"
+  | "services_restored"
+  | "calf_removed"
+  | "calf_kept"
+  | "lot_restored"
+  | "status_restored"
+  | "reactivated"
+  | "service_removed"
+  | "straws_returned";
+
+export interface VoidEventResult {
+  event: AnimalEvent;
+  reverted: string[];
+  new_status_id?: string | null;
+  new_status_code?: string | null;
+  calf_removed?: string | null;
+  calf_kept?: string | null;
 }
 
 export interface EventEffects {
@@ -96,6 +123,26 @@ export const registerAnimalEvent = async (
     withAuth: true,
     withTenant: true,
   });
+};
+
+/**
+ * Void (annul) the animal's last non-voided event and undo its effects.
+ * 422 when it is not the last one (details.last_event_id) or already voided.
+ */
+export const voidAnimalEvent = async (
+  animalId: string,
+  eventId: string,
+  reason: string
+): Promise<VoidEventResult> => {
+  return apiFetch<VoidEventResult>(
+    `/api/v1/animals/${animalId}/events/${eventId}/void`,
+    {
+      method: "POST",
+      body: { reason },
+      withAuth: true,
+      withTenant: true,
+    }
+  );
 };
 
 /**
