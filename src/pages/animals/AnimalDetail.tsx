@@ -49,10 +49,12 @@ import {
   Baby,
   Activity,
   Stethoscope,
-  GitBranch
+  GitBranch,
+  Droplets
 } from "lucide-react";
 import { formatDateOnly } from "@/utils/format";
-import ReproductiveStatusCard from "@/components/animals/ReproductiveStatusCard";
+import CowSummaryCard from "@/components/animals/CowSummaryCard";
+import UdderTab from "@/components/health/UdderTab";
 import SireInfoCard from "@/components/animals/SireInfoCard";
 import { useAnimalDetail } from "@/hooks/useAnimalDetail";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -103,6 +105,8 @@ export default function AnimalDetail() {
   const [pageSize, setPageSize] = useState<number>(10);
   const [page, setPage] = useState<number>(0);
   const [registerEventOpen, setRegisterEventOpen] = useState(false);
+  // Tab picked by the user (or by "Ver ubre"); until then the URL/default one
+  const [selectedTab, setSelectedTab] = useState<string | null>(null);
   const [editingProduction, setEditingProduction] = useState<MilkProductionItem | null>(null);
   const permissions = usePermissions();
   const canEditMilk = permissions.editMilk;
@@ -191,16 +195,23 @@ export default function AnimalDetail() {
     isFemale && !isCalf && (lactations.length > 0 || ["LACTATING", "DRY", "PREGNANT_DRY"].includes(statusCode));
   const showReproduction = isFemale && !isCalf && !isDisposed;
   const showSireInfo = animal.sex === "MALE" && !isCalf && !isDisposed;
+  const showUdder = isFemale && !isCalf;
   const visibleTabs = [
     showProduction && "production",
     showLactations && "lactations",
     "events",
     "health",
+    showUdder && "udder",
     "genealogy",
     "certificate",
   ].filter(Boolean) as string[];
   const requestedTab = searchParams.get("tab");
   const initialTab = requestedTab && visibleTabs.includes(requestedTab) ? requestedTab : visibleTabs[0];
+  const currentTab = selectedTab && visibleTabs.includes(selectedTab) ? selectedTab : initialTab;
+  const openUdderTab = () => {
+    setSelectedTab("udder");
+    document.getElementById("animal-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const sortedPhotos = [...photos]
     .filter((p) => !brokenPhotoIds.has(p.id))
@@ -312,6 +323,15 @@ export default function AnimalDetail() {
           </AlertTitle>
           {animal.disposition_reason && <AlertDescription>{animal.disposition_reason}</AlertDescription>}
         </Alert>
+      )}
+
+      {/* Cow card: reproductive status, DEL, next dates and alerts */}
+      {isFemale && (
+        <CowSummaryCard
+          animalId={id as string}
+          canBreed={showReproduction}
+          onOpenUdder={showUdder ? openUdderTab : undefined}
+        />
       )}
 
       {/* Photo Carousel */}
@@ -469,9 +489,6 @@ export default function AnimalDetail() {
         </CardContent>
       </Card>
 
-      {showReproduction && (
-        <ReproductiveStatusCard animalId={id as string} statusCode={animal.status_code} lactations={lactations} />
-      )}
       {showSireInfo && <SireInfoCard animalId={id as string} />}
 
       {showProduction && (
@@ -645,8 +662,8 @@ export default function AnimalDetail() {
       )}
 
       {/* Tabs */}
-      <Card>
-        <Tabs defaultValue={initialTab} className="w-full">
+      <Card id="animal-tabs" className="scroll-mt-20">
+        <Tabs value={currentTab} onValueChange={setSelectedTab} className="w-full">
           <CardHeader>
             <TabsList className="w-full flex-nowrap justify-start overflow-x-auto whitespace-nowrap h-auto">
               {showProduction && (
@@ -669,6 +686,12 @@ export default function AnimalDetail() {
                 <Stethoscope className="h-4 w-4" />
                 <span>{t('animals.health')}</span>
               </TabsTrigger>
+              {showUdder && (
+                <TabsTrigger value="udder" className="flex shrink-0 items-center gap-1.5">
+                  <Droplets className="h-4 w-4" />
+                  <span>{t('udder.tab')}</span>
+                </TabsTrigger>
+              )}
               <TabsTrigger value="genealogy" className="flex shrink-0 items-center gap-1.5">
                 <GitBranch className="h-4 w-4" />
                 <span>{t('animals.genealogy')}</span>
@@ -975,6 +998,12 @@ export default function AnimalDetail() {
               </div>
             </TabsContent>
             
+            {showUdder && (
+              <TabsContent value="udder" className="space-y-4">
+                <UdderTab animalId={id!} startWithForm={searchParams.get("new") === "1"} />
+              </TabsContent>
+            )}
+
             <TabsContent value="genealogy" className="space-y-4">
               <div>
                 <h3 className="text-lg font-semibold mb-4">{t('animals.genealogyInfo')}</h3>

@@ -36,6 +36,8 @@ const HEALTH_ROOTS = [
   "health-records",
   "healthRecords",
   "healthRecord",
+  // "Por aplicar" is computed from the last application of each protocol.
+  "health-protocols",
 ];
 
 const MILK_ROOTS = [
@@ -86,4 +88,14 @@ export function invalidateMilkQueries(queryClient: QueryClient): Promise<void> {
 /** Services and pregnancy checks change the animal's reproductive status. */
 export function invalidateReproductionQueries(queryClient: QueryClient): Promise<void> {
   return invalidateRoots(queryClient, [...REPRODUCTION_ROOTS, ...ANIMAL_ROOTS]);
+}
+
+/** An udder test changes the cow's classification, her card and "Hoy". */
+export function invalidateUdderQueries(queryClient: QueryClient): Promise<void> {
+  return invalidateRoots(queryClient, ["udder-tests", "animal-detail", "dashboard", "reports"]);
+}
+
+/** Protocols drive "Por aplicar"; applying one also writes health records. */
+export function invalidateProtocolQueries(queryClient: QueryClient): Promise<void> {
+  return invalidateRoots(queryClient, ["health-protocols", ...HEALTH_ROOTS, ...ANIMAL_ROOTS]);
 }
