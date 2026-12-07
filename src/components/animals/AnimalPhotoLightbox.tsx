@@ -3,6 +3,7 @@ import { ImageLightbox } from "@/components/ui/image-lightbox";
 import { listAnimalPhotos } from "@/services/animals";
 import { getAnimalImageUrl } from "@/utils/animals";
 import clsx from "clsx";
+import { AnimalAvatar } from "@/components/animals/AnimalAvatar";
 
 type AnimalPhotoLightboxProps = {
   animalId: string;
@@ -28,6 +29,11 @@ export function AnimalPhotoLightbox({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
+  const thumbUrl = getAnimalImageUrl({
+    primary_photo_signed_url: primarySignedUrl,
+    primary_photo_url: primaryUrl,
+  });
+  const [thumbFailed, setThumbFailed] = useState(false);
 
   const initialUrl = useMemo(() => {
     return primarySignedUrl || primaryUrl || fallbackUrl;
@@ -55,10 +61,24 @@ export function AnimalPhotoLightbox({
     }
   }, [animalId, open, photos.length, loading, initialUrl, fallbackUrl]);
 
+  // No photo, or the photo is gone (expired signed URL, deleted object):
+  // show the initials and nothing to zoom into.
+  if (!thumbUrl || thumbFailed) {
+    return (
+      <AnimalAvatar
+        name={alt}
+        square
+        className={clsx("h-full w-full rounded-md border border-border", className)}
+      />
+    );
+  }
+
   return (
     <>
       <div
         className={clsx("overflow-hidden rounded-md border border-border bg-muted", className)}
+        role="button"
+        aria-label={alt}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -71,15 +91,11 @@ export function AnimalPhotoLightbox({
         }}
       >
         <img
-          src={
-            getAnimalImageUrl({
-              primary_photo_signed_url: primarySignedUrl,
-              primary_photo_url: primaryUrl,
-            }) ?? fallbackUrl
-          }
+          src={thumbUrl}
           alt={alt}
           className={clsx("h-full w-full object-cover cursor-zoom-in", thumbClassName)}
           loading="lazy"
+          onError={() => setThumbFailed(true)}
           onMouseUp={(e) => {
             e.preventDefault();
             e.stopPropagation();

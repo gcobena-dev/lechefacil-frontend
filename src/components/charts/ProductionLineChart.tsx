@@ -109,6 +109,9 @@ export default function ProductionLineChart({
             dot={showDots ? { r: 2 } : false}
             activeDot={{ r: 4 }}
             connectNulls
+            // The draw-in animation starts at mount; on a long page the chart is
+            // off screen by then and phones/screenshots caught it still empty.
+            isAnimationActive={false}
           />
         ))}
       </LineChart>

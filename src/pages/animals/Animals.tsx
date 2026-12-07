@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { FloatingActionButton } from "@/components/ui/floating-action-button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -539,15 +540,7 @@ export default function Animals() {
       </div>
 
       {/* Mobile FAB */}
-      <Button
-        asChild
-        className="fixed bottom-16 right-6 h-14 w-14 rounded-full shadow-lg md:hidden"
-        size="icon"
-      >
-        <Link to="/animals/new">
-          <Plus className="h-6 w-6" />
-        </Link>
-      </Button>
+      <FloatingActionButton to="/animals/new" ariaLabel={t('animals.newAnimal')} />
     </div>
   );
 }

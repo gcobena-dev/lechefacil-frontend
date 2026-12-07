@@ -7,9 +7,11 @@ interface FloatingActionButtonProps {
   to: string;
   className?: string;
   children?: React.ReactNode;
+  /** Required in practice: the button only shows an icon. */
+  ariaLabel?: string;
 }
 
-export function FloatingActionButton({ to, className, children }: FloatingActionButtonProps) {
+export function FloatingActionButton({ to, className, children, ariaLabel }: FloatingActionButtonProps) {
   return (
     <Button 
       asChild 
@@ -23,7 +25,7 @@ export function FloatingActionButton({ to, className, children }: FloatingAction
         className
       )}
     >
-      <Link to={to}>
+      <Link to={to} aria-label={ariaLabel} title={ariaLabel}>
         {children || <Plus className="h-6 w-6" />}
       </Link>
     </Button>

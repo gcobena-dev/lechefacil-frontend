@@ -92,6 +92,9 @@ export default function AnimalDetail() {
   const { data: animalData, isLoading, error } = useAnimalDetail(id as string);
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
   const [fullscreenIndex, setFullscreenIndex] = useState(0);
+  // Photos whose file no longer loads (expired URL, deleted object): hidden
+  // instead of showing a broken icon inside an empty square.
+  const [brokenPhotoIds, setBrokenPhotoIds] = useState<Set<string>>(new Set());
   const [pageSize, setPageSize] = useState<number>(10);
   const [page, setPage] = useState<number>(0);
   const [registerEventOpen, setRegisterEventOpen] = useState(false);
@@ -179,12 +182,15 @@ export default function AnimalDetail() {
   const requestedTab = searchParams.get("tab");
   const initialTab = requestedTab && visibleTabs.includes(requestedTab) ? requestedTab : visibleTabs[0];
 
-  const sortedPhotos = photos
+  const sortedPhotos = [...photos]
+    .filter((p) => !brokenPhotoIds.has(p.id))
     .sort((a, b) => {
       if (a.is_primary) return -1;
       if (b.is_primary) return 1;
       return a.position - b.position;
     });
+  const markPhotoBroken = (photoId: string) =>
+    setBrokenPhotoIds((prev) => new Set(prev).add(photoId));
 
   const openFullscreen = (index: number) => {
     setFullscreenIndex(index);
@@ -292,7 +298,7 @@ export default function AnimalDetail() {
       )}
 
       {/* Photo Carousel */}
-      {photos.length > 0 && (
+      {sortedPhotos.length > 0 && (
         <Card>
           <CardContent className="p-6">
             <Carousel className="w-full max-w-lg mx-auto">
@@ -304,6 +310,7 @@ export default function AnimalDetail() {
                         src={photo.url}
                         alt={photo.title || t('animals.animalPhoto')}
                         className="w-full h-full object-cover"
+                        onError={() => markPhotoBroken(photo.id)}
                       />
                       {photo.is_primary && (
                         <div className="absolute top-2 left-2 bg-white text-black rounded-full p-1.5 shadow-lg">
@@ -322,7 +329,7 @@ export default function AnimalDetail() {
                   </CarouselItem>
                 ))}
               </CarouselContent>
-              {photos.length > 1 && (
+              {sortedPhotos.length > 1 && (
                 <>
                   <CarouselPrevious className="left-2" />
                   <CarouselNext className="right-2" />
@@ -334,7 +341,7 @@ export default function AnimalDetail() {
       )}
 
       {/* Fullscreen Photo Viewer */}
-      {fullscreenOpen && (
+      {fullscreenOpen && sortedPhotos[fullscreenIndex] && (
         <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center" onClick={closeFullscreen}>
           <button
             onClick={closeFullscreen}

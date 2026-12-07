@@ -34,3 +34,12 @@ export const getAnimalImageUrl = (animal?: AnimalWithPhoto | null) => {
   if (animal.photo_url?.startsWith("http")) return animal.photo_url;
   return null;
 };
+
+/** Up to two letters that identify the animal: "Culo malo" → "CM", tag "001" → "01". */
+export function animalInitials(name?: string | null, tag?: string | null): string {
+  const words = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  const t = (tag ?? "").trim();
+  return t ? t.slice(-2).toUpperCase() : "?";
+}

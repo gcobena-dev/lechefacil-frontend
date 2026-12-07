@@ -10,6 +10,7 @@ import { OfflineBanner } from "./OfflineBanner";
 import { useQuery } from "@tanstack/react-query";
 import { me as apiMe } from "@/services/auth";
 import { useTranslation } from "@/hooks/useTranslation";
+import { usePermissions } from "@/hooks/usePermissions";
 import {
   Dialog,
   DialogContent,
@@ -27,6 +28,7 @@ export function AppLayout() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [showProfilePrompt, setShowProfilePrompt] = useState(false);
+  const perms = usePermissions();
 
   const { data: meData } = useQuery({ queryKey: ["me"], queryFn: apiMe });
 
@@ -62,17 +64,20 @@ export function AppLayout() {
           <Header />
           {/* Connection + unsent-records status, above every screen */}
           <OfflineBanner />
-          {/* Add bottom padding so content isn't hidden behind BottomNav (h-16) on mobile */}
-          <main className="flex-1 px-2 py-3 sm:p-4 md:p-6 overflow-auto pb-24 md:pb-6 min-w-0">
+          {/* Bottom padding on mobile: BottomNav (h-16) plus the floating button
+              above it, so the last row of any list can still be tapped */}
+          <main className="flex-1 px-2 py-3 sm:p-4 md:p-6 overflow-auto pb-40 md:pb-6 min-w-0">
             <Outlet />
           </main>
         </div>
         {/* Floating Action Button for Mobile (hidden on pages with their own FAB,
             and on the milk collection page itself: there it links to where you
             already are and sits on top of the quantity fields) */}
-        {!location.pathname.startsWith('/animals') &&
+        {perms.recordMilk &&
+          !location.pathname.startsWith('/animals') &&
+          !location.pathname.startsWith('/health') &&
           !location.pathname.startsWith('/milk/collect') && (
-          <FloatingActionButton to="/milk/collect">
+          <FloatingActionButton to="/milk/collect" ariaLabel={t("milk.registerMilking")}>
             <Milk className="h-6 w-6" />
           </FloatingActionButton>
         )}
