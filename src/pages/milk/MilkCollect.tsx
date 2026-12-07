@@ -12,6 +12,7 @@ import MilkProductionForm from "@/components/milk/MilkProductionForm";
 import MilkDeliveryForm from "@/components/milk/MilkDeliveryForm";
 import MilkCollectionSidebar from "@/components/milk/MilkCollectionSidebar";
 import ReconciliationCard from "@/components/milk/ReconciliationCard";
+import ExportMilkDialog from "@/components/milk/ExportMilkDialog";
 import { getTodayLocalDateString } from "@/utils/dateUtils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -275,6 +276,9 @@ export default function MilkCollect() {
         </TabsList>
 
         <TabsContent value="production" className="mt-6">
+          <div className="mb-4 flex justify-end">
+            <ExportMilkDialog />
+          </div>
           <div className="grid gap-6 xl:grid-cols-3">
             <div className={`xl:col-span-2 min-w-0 ${perms.recordMilk ? "" : "hidden"}`}>
               <MilkProductionForm

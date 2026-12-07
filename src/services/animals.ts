@@ -1,3 +1,4 @@
+import { downloadXlsx } from "./download";
 import { apiFetch } from "./client";
 import {
   AnimalSummary,
@@ -8,7 +9,7 @@ import {
   AnimalPhotoResponse,
 } from "./types";
 
-export async function listAnimals(params?: {
+export interface ListAnimalsParams {
   cursor?: string;
   limit?: number;
   offset?: number;
@@ -24,27 +25,41 @@ export async function listAnimals(params?: {
   in_milk_withdrawal?: boolean;
   /** Reproductive statuses (computed live by the API). */
   repro_status?: string[];
-}) {
+}
+
+function animalsQuery(params?: ListAnimalsParams) {
   const csv = (a?: string[]) => (a && a.length ? a.join(",") : undefined);
+  return {
+    cursor: params?.cursor,
+    limit: params?.limit,
+    offset: params?.offset,
+    page: params?.page,
+    q: params?.q,
+    status_codes: params?.status_codes,
+    sort_by: params?.sort_by,
+    sort_dir: params?.sort_dir,
+    breed_ids: csv(params?.breed_ids),
+    lot_ids: csv(params?.lot_ids),
+    sex: csv(params?.sex),
+    labels: csv(params?.labels),
+    in_milk_withdrawal: params?.in_milk_withdrawal,
+    repro_status: csv(params?.repro_status),
+  };
+}
+
+export async function listAnimals(params?: ListAnimalsParams) {
   return apiFetch<AnimalsListResponse>("/api/v1/animals/", {
     withAuth: true,
     withTenant: true,
-    query: {
-      cursor: params?.cursor,
-      limit: params?.limit,
-      offset: params?.offset,
-      page: params?.page,
-      q: params?.q,
-      status_codes: params?.status_codes,
-      sort_by: params?.sort_by,
-      sort_dir: params?.sort_dir,
-      breed_ids: csv(params?.breed_ids),
-      lot_ids: csv(params?.lot_ids),
-      sex: csv(params?.sex),
-      labels: csv(params?.labels),
-      in_milk_withdrawal: params?.in_milk_withdrawal,
-      repro_status: csv(params?.repro_status),
-    },
+    query: animalsQuery(params),
+  });
+}
+
+/** Every animal matching the filters (no paging) as an Excel file. */
+export function exportAnimalsXlsx(params: Omit<ListAnimalsParams, "cursor" | "limit" | "offset" | "page">) {
+  return downloadXlsx("/api/v1/animals/", {
+    query: { ...animalsQuery(params), format: "xlsx" },
+    fallbackName: "animales.xlsx",
   });
 }
 

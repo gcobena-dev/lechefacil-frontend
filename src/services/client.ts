@@ -64,25 +64,28 @@ async function fetchOrThrowNetworkError(
   }
 }
 
-export async function apiFetch<T>(
-  path: string,
-  options: {
-    method?: HttpMethod;
-    headers?: Record<string, string>;
-    body?: any;
-    query?: Record<string, string | number | boolean | undefined | null>;
-    withAuth?: boolean;
-    withTenant?: boolean;
-    withCredentials?: boolean;
-    timeoutMs?: number;
-    /**
-     * Send this farm instead of the one currently selected. The offline outbox
-     * needs it: a record typed in farm A must still be sent as farm A even if
-     * the user has switched to farm B before regaining signal.
-     */
-    tenantId?: string;
-  } = {}
-): Promise<T> {
+export interface ApiFetchOptions {
+  method?: HttpMethod;
+  headers?: Record<string, string>;
+  body?: any;
+  query?: Record<string, string | number | boolean | undefined | null>;
+  withAuth?: boolean;
+  withTenant?: boolean;
+  withCredentials?: boolean;
+  timeoutMs?: number;
+  /**
+   * Send this farm instead of the one currently selected. The offline outbox
+   * needs it: a record typed in farm A must still be sent as farm A even if
+   * the user has switched to farm B before regaining signal.
+   */
+  tenantId?: string;
+}
+
+/**
+ * Sends the request (auth, farm header, one refresh on 401) and returns the
+ * successful Response untouched, for callers that need its body as a file.
+ */
+export async function apiRequest(path: string, options: ApiFetchOptions = {}): Promise<Response> {
   const baseUrl = requireApiUrl();
   const url = new URL(path, baseUrl);
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -198,6 +201,11 @@ export async function apiFetch<T>(
     }
   }
 
+  return res;
+}
+
+export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
+  const res = await apiRequest(path, options);
   if (res.status === 204) {
     return undefined as unknown as T;
   }

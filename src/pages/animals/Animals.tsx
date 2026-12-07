@@ -29,7 +29,8 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { listAnimals } from "@/services/animals";
+import { listAnimals, exportAnimalsXlsx, type ListAnimalsParams } from "@/services/animals";
+import ExportExcelButton from "@/components/common/ExportExcelButton";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getAnimalImageUrl, getStatusKeyFromCode } from "@/utils/animals";
 import { AnimalPhotoLightbox } from "@/components/animals/AnimalPhotoLightbox";
@@ -94,27 +95,33 @@ export default function Animals() {
     }
   }, [filtersReady, statusesLoaded, statusesFailed, statuses]);
 
+  // The list's filters, shared by the page query and the Excel export.
+  const filterParams: Omit<ListAnimalsParams, "limit" | "offset"> = {
+    q: searchTerm || undefined,
+    sort_by: sortBy,
+    sort_dir: sortDir,
+    status_codes: filters.status.length ? filters.status.join(',') : undefined,
+    breed_ids: filters.breed.length ? filters.breed : undefined,
+    lot_ids: filters.lot.length ? filters.lot : undefined,
+    sex: filters.sex.length ? filters.sex : undefined,
+    labels: filters.labels.length ? filters.labels : undefined,
+    in_milk_withdrawal:
+      filters.in_milk_withdrawal.length === 1
+        ? filters.in_milk_withdrawal[0] === 'true'
+        : undefined,
+    repro_status: filters.repro.length ? filters.repro : undefined,
+  };
+
   const { data, isPending } = useQuery({
     enabled: filtersReady,
     queryKey: ["animals", { q: searchTerm, limit: pageSize, offset: page * pageSize, sortBy, sortDir, filters }],
     queryFn: () => listAnimals({
-      q: searchTerm || undefined,
+      ...filterParams,
       limit: pageSize,
       offset: page * pageSize,
-      sort_by: sortBy,
-      sort_dir: sortDir,
-      status_codes: filters.status.length ? filters.status.join(',') : undefined,
-      breed_ids: filters.breed.length ? filters.breed : undefined,
-      lot_ids: filters.lot.length ? filters.lot : undefined,
-      sex: filters.sex.length ? filters.sex : undefined,
-      labels: filters.labels.length ? filters.labels : undefined,
-      in_milk_withdrawal:
-        filters.in_milk_withdrawal.length === 1
-          ? filters.in_milk_withdrawal[0] === 'true'
-          : undefined,
-      repro_status: filters.repro.length ? filters.repro : undefined,
     }),
   });
+
 
   // All filtering happens server-side, so the rows, total and summary
   // returned by the API already reflect the active filters.
@@ -268,12 +275,19 @@ export default function Animals() {
             {t('animals.subtitle')}
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <ExportExcelButton
+            className="h-10"
+            disabled={!filtersReady}
+            onExport={() => exportAnimalsXlsx(filterParams)}
+          />
         <Button asChild className="flex items-center gap-2">
           <Link to="/animals/new">
             <Plus className="h-4 w-4" />
             {t('animals.newAnimal')}
           </Link>
         </Button>
+        </div>
       </div>
 
       {/* Summary Cards: each one filters the list by its statuses */}

@@ -6,6 +6,7 @@ import HealthProtocolsPanel from "@/components/health/HealthProtocolsPanel";
 import MastitisPanel from "@/components/health/MastitisPanel";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import ExportExcelButton from "@/components/common/ExportExcelButton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -18,6 +19,7 @@ import { Plus, AlertTriangle, Syringe, Stethoscope, Pencil, Heart, RefreshCw, X,
 import { FloatingActionButton } from "@/components/ui/floating-action-button";
 import {
   listAllHerdHealthRecords,
+  exportHerdHealthRecordsXlsx,
   listHerdHealthRecords,
   type HerdHealthRecord,
   type HealthEventType,
@@ -147,8 +149,14 @@ export default function Health() {
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("health.pageTitle")}</h1>
           <p className="text-muted-foreground text-sm sm:text-base">{t("health.pageSubtitle")}</p>
         </div>
-        {perms.writeHealth && (
-          <div className="flex shrink-0 gap-2">
+        <div className="flex shrink-0 gap-2">
+          <ExportExcelButton
+            compact
+            className="h-10"
+            onExport={() => exportHerdHealthRecordsXlsx(filters)}
+          />
+          {perms.writeHealth && (
+          <>
             <Button asChild variant="outline" title={t("health.bulkEventLong")}>
               <Link to="/health/bulk">
                 <Users className="h-4 w-4 sm:mr-2" />
@@ -161,8 +169,9 @@ export default function Health() {
                 {t("health.newEvent")}
               </Link>
             </Button>
-          </div>
-        )}
+          </>
+          )}
+        </div>
       </div>
 
       {/* Summary: a compact strip on phones, cards on larger screens */}

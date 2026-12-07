@@ -369,4 +369,8 @@ export default {
     bulkDescription:
       "No se guardó nada. Quita de la lista a {{animals}} (marcados en rojo) y vuelve a guardar.",
   },
+
+  // Exportar producción
+  exportTitle: "Exportar ordeños a Excel",
+  exportDescription: "Elige las fechas. El archivo trae cada ordeño con la vaca, el turno, los litros y si estaba en retiro.",
 };

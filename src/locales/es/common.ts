@@ -228,4 +228,9 @@ export default {
 
   // Placeholders
   deleteUserReasonPlaceholder: "Razón para eliminar al usuario...",
+
+  // Exportar a Excel
+  exportExcel: "Exportar a Excel",
+  exportExcelDone: "Archivo listo: {{name}}",
+  exportExcelError: "No se pudo exportar a Excel",
 };

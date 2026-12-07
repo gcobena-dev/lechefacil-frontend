@@ -30,6 +30,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatCard } from "@/components/ui/stat-card";
 import TodaySectionCard from "@/components/today/TodaySectionCard";
+import ExportExcelButton from "@/components/common/ExportExcelButton";
+import { downloadXlsx } from "@/services/download";
 import HerdMilkTrendChart from "@/components/today/HerdMilkTrendChart";
 import { PregnancyCheckDialog } from "@/components/reproduction/PregnancyCheckDialog";
 import RegisterEventDialog from "@/components/animals/RegisterEventDialog";
@@ -318,6 +320,16 @@ export default function Today() {
               <span className="sr-only sm:not-sr-only">{t("today.share")}</span>
             </Button>
           )}
+          <ExportExcelButton
+            compact
+            className="h-10"
+            onExport={() =>
+              downloadXlsx("/api/v1/dashboard/today", {
+                query: { date: today, format: "xlsx" },
+                fallbackName: `hoy_${today}.xlsx`,
+              })
+            }
+          />
           {perms.recordMilk && (
             <Button asChild className="h-10">
               <Link to="/milk/collect">

@@ -1,3 +1,4 @@
+import { downloadXlsx } from "./download";
 import { apiFetch } from "./client";
 
 export interface HealthRecordResponse {
@@ -167,6 +168,21 @@ export async function listHerdHealthRecords(
       limit: filters.limit,
       offset: filters.offset,
     },
+  });
+}
+
+/** Every record matching the filters (no paging) as an Excel file. */
+export function exportHerdHealthRecordsXlsx(filters: Omit<HerdHealthFilters, "limit" | "offset"> = {}) {
+  return downloadXlsx("/api/v1/health-records", {
+    query: {
+      date_from: filters.date_from,
+      date_to: filters.date_to,
+      event_type: filters.event_type,
+      animal_id: filters.animal_id,
+      in_withdrawal: filters.in_withdrawal || undefined,
+      format: "xlsx",
+    },
+    fallbackName: "salud.xlsx",
   });
 }
 

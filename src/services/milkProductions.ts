@@ -1,3 +1,4 @@
+import { downloadXlsx } from "./download";
 import { apiFetch } from "./client";
 
 export interface MilkProductionItem {
@@ -175,6 +176,14 @@ export async function listMilkProductionsPaginated(params: {
       limit: params.limit,
       offset: params.offset,
     },
+  });
+}
+
+/** Every production of the range (no paging) as an Excel file. */
+export function exportMilkProductionsXlsx(params: { date_from?: string; date_to?: string; animal_id?: string }) {
+  return downloadXlsx("/api/v1/milk-productions/", {
+    query: { ...params, format: "xlsx" },
+    fallbackName: "produccion.xlsx",
   });
 }
 

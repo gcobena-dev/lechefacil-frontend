@@ -9,6 +9,8 @@ import { useFormatCurrency } from "@/hooks/useFormatCurrency";
 import { generateFinancialReport, type FinancialReportData } from "@/services/reports";
 import { formatNumber } from "@/utils/format";
 import { getApiErrorMessage } from "@/utils/errors";
+import ExportExcelButton from "@/components/common/ExportExcelButton";
+import { downloadReportXlsx } from "@/services/reports";
 import ReportDateRange, { quickRange, type DateRange } from "./ReportDateRange";
 
 /**
@@ -41,7 +43,13 @@ export default function FinancialReport() {
 
   return (
     <div className="space-y-6">
-      <ReportDateRange value={range} onChange={setRange} />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <ReportDateRange value={range} onChange={setRange} />
+        <ExportExcelButton
+          className="self-start"
+          onExport={() => downloadReportXlsx("financial", { ...range, period: "monthly" })}
+        />
+      </div>
 
       {error ? (
         <div className="rounded-md border border-destructive/30 bg-destructive/5 p-4 text-sm flex flex-col sm:flex-row sm:items-center gap-3">

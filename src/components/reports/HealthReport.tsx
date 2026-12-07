@@ -11,6 +11,8 @@ import { listAllHerdHealthRecords, type HealthEventType, type HerdHealthRecord }
 import { formatDateOnly } from "@/utils/format";
 import { getApiErrorMessage } from "@/utils/errors";
 import { getLocalDateString } from "@/utils/dateUtils";
+import ExportExcelButton from "@/components/common/ExportExcelButton";
+import { downloadReportXlsx } from "@/services/reports";
 import ReportDateRange, { quickRange, type DateRange } from "./ReportDateRange";
 
 const TYPES: { type: HealthEventType; key: string }[] = [
@@ -69,7 +71,13 @@ export default function HealthReport() {
 
   return (
     <div className="space-y-6">
-      <ReportDateRange value={range} onChange={setRange} />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <ReportDateRange value={range} onChange={setRange} />
+        <ExportExcelButton
+          className="self-start"
+          onExport={() => downloadReportXlsx("health", { ...range })}
+        />
+      </div>
 
       {error ? (
         <div className="rounded-md border border-destructive/30 bg-destructive/5 p-4 text-sm flex flex-col sm:flex-row sm:items-center gap-3">

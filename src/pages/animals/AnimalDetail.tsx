@@ -64,7 +64,8 @@ import { invalidateMilkQueries } from "@/lib/queryInvalidation";
 import { listAnimalPhotos } from "@/services/animals";
 import { useMemo, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { listMilkProductionsPaginated, type MilkProductionListResponse, type MilkProductionItem } from "@/services/milkProductions";
+import ExportExcelButton from "@/components/common/ExportExcelButton";
+import { listMilkProductionsPaginated, exportMilkProductionsXlsx, type MilkProductionListResponse, type MilkProductionItem } from "@/services/milkProductions";
 import { usePermissions } from "@/hooks/usePermissions";
 import EditProductionDialog from "@/components/milk/EditProductionDialog";
 import ShiftBadge from "@/components/milk/ShiftBadge";
@@ -706,7 +707,15 @@ export default function AnimalDetail() {
           <CardContent>
             <TabsContent value="production" className="space-y-4">
               <div>
-                <h3 className="text-lg font-semibold mb-4">{t('animals.milkingRecords')}</h3>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-lg font-semibold">{t('animals.milkingRecords')}</h3>
+                  {total > 0 && (
+                    <ExportExcelButton
+                      compact
+                      onExport={() => exportMilkProductionsXlsx({ animal_id: id as string })}
+                    />
+                  )}
+                </div>
                 {total > 0 ? (
                   <div className="space-y-4">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

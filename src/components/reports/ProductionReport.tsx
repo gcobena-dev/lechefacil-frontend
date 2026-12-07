@@ -10,7 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, Download, BarChart3, Filter, TrendingUp, DollarSign, CalendarIcon, ChevronDown, ChevronUp, X } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
-import { generateProductionReport, downloadPDFReport, type ReportRequest, type ProductionReportData } from "@/services/reports";
+import ExportExcelButton from "@/components/common/ExportExcelButton";
+import { generateProductionReport, downloadPDFReport, downloadReportXlsx, type ReportRequest, type ProductionReportData } from "@/services/reports";
 import { useTenantSettings } from "@/hooks/useTenantSettings";
 import { toast } from "sonner";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
@@ -293,24 +294,24 @@ export default function ProductionReport() {
   );
   const handleProdSort = (key: string) => toggleProdSort(key as ProdSortKey);
 
+  const reportParams = (format: "pdf" | "xlsx"): ReportRequest => ({
+    date_from: filters.date_from,
+    date_to: filters.date_to,
+    period: filters.period,
+    format,
+    filters: {
+      animal_ids: filters.animal_ids.length > 0 ? filters.animal_ids : undefined,
+      labels: filters.labels.length > 0 ? filters.labels : undefined,
+      breed_ids: filters.breed_ids.length > 0 ? filters.breed_ids : undefined,
+      lot_ids: filters.lot_ids.length > 0 ? filters.lot_ids : undefined,
+      status_ids: filters.status_ids.length > 0 ? filters.status_ids : undefined,
+      include_inactive: filters.include_inactive,
+    },
+  });
+
   const downloadPDF = async () => {
     try {
-      const params: ReportRequest = {
-        date_from: filters.date_from,
-        date_to: filters.date_to,
-        period: filters.period,
-        format: 'pdf',
-        filters: {
-          animal_ids: filters.animal_ids.length > 0 ? filters.animal_ids : undefined,
-          labels: filters.labels.length > 0 ? filters.labels : undefined,
-          breed_ids: filters.breed_ids.length > 0 ? filters.breed_ids : undefined,
-          lot_ids: filters.lot_ids.length > 0 ? filters.lot_ids : undefined,
-          status_ids: filters.status_ids.length > 0 ? filters.status_ids : undefined,
-          include_inactive: filters.include_inactive,
-        }
-      };
-
-      const response = await generateProductionReport(params);
+      const response = await generateProductionReport(reportParams("pdf"));
       downloadPDFReport(response);
       toast.success(t("reports.productionReportSuccess"));
     } catch (error: unknown) {
@@ -693,10 +694,16 @@ export default function ProductionReport() {
               <Label htmlFor="include_inactive">{t("reports.includeInactiveAnimals")}</Label>
             </div>
 
-            <Button onClick={downloadPDF} variant="outline" className="flex items-center gap-2">
-              <Download className="h-4 w-4" />
-              {t("reports.downloadPDF")}
-            </Button>
+            <div className="flex flex-wrap justify-end gap-2">
+              <ExportExcelButton
+                size="default"
+                onExport={() => downloadReportXlsx("production", reportParams("xlsx"))}
+              />
+              <Button onClick={downloadPDF} variant="outline" className="flex items-center gap-2">
+                <Download className="h-4 w-4" />
+                {t("reports.downloadPDF")}
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
