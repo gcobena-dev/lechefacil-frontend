@@ -202,9 +202,6 @@ export default {
     description: "Vacas en ordeño que dan menos leche que las vacas con días de lactancia parecidos (promedio de los últimos 14 días).",
     loadError: "No se pudo cargar el ranking de baja producción",
     empty: "No hay vacas por debajo de sus pares, o faltan ordeños recientes para comparar.",
-    perDay: "{{liters}} L/día",
-    vsSimilar: "vs {{liters}} L/día de vacas con días en leche similares",
-    vsHerd: "vs {{liters}} L/día del hato en ordeño",
     footer: "Comparadas {{total}} vacas en ordeño con al menos 3 ordeños en los últimos 14 días.",
   },
 };

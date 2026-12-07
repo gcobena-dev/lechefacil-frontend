@@ -58,16 +58,7 @@ export default function LowProducersCard() {
                       </span>
                       {c.repro_status && <ReproStatusBadge status={c.repro_status as ReproStatus} className="text-xs" />}
                     </div>
-                    <p className="text-sm tabular-nums">
-                      <span className="font-semibold">{t("reports.lowProducers.perDay", { liters: formatNumber(c.recent_avg_liters) })}</span>
-                      <span className="text-muted-foreground">
-                        {" "}
-                        {t(c.peer_scope === "similar_dim" ? "reports.lowProducers.vsSimilar" : "reports.lowProducers.vsHerd", {
-                          liters: formatNumber(c.peer_avg_liters),
-                        })}
-                      </span>
-                    </p>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{c.reason}</p>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{c.reason}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     <Badge variant="outline" className="border-destructive/40 text-destructive tabular-nums">
