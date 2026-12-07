@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { getPref, setPref } from "@/utils/prefs";
 import {
   getTodayLocalDateString,
   getLocalDateTimeInputValue,
@@ -22,17 +23,38 @@ export interface DeliveryFormData {
   notes: string;
 }
 
+const SHIFT_PREF = "prefs:milk:lastShift";
+/** A shift picked by hand is kept this long, enough to finish one milking. */
+const SHIFT_MEMORY_MS = 4 * 60 * 60 * 1000;
+
+/**
+ * Shift to start with: the one chosen last if it was chosen recently (someone
+ * typing the evening milking at 11:50 keeps "Tarde" after a reload), otherwise
+ * the one the clock suggests — before noon "Mañana", after it "Tarde".
+ */
+export function initialShift(now: Date = new Date()): "AM" | "PM" {
+  const saved = getPref<{ shift: "AM" | "PM"; at: number } | null>(SHIFT_PREF, null, { session: false });
+  if (saved && now.getTime() - saved.at < SHIFT_MEMORY_MS) return saved.shift;
+  return now.getHours() < 12 ? "AM" : "PM";
+}
+
+export function rememberShift(shift: string) {
+  if (shift === "AM" || shift === "PM") {
+    setPref(SHIFT_PREF, { shift, at: Date.now() }, { session: false });
+  }
+}
+
 export function useMilkCollectionForm(billing?: any) {
-  const [formData, setFormData] = useState<MilkCollectionFormData>({
+  const [formData, setFormData] = useState<MilkCollectionFormData>(() => ({
     date: getTodayLocalDateString(),
-    shift: "AM",
+    shift: initialShift(),
     animalId: "",
     inputValue: "",
     inputUnit: "L",
     density: "1.03",
     buyerId: "",
     notes: "",
-  });
+  }));
 
   const [deliveryFormData, setDeliveryFormData] = useState<DeliveryFormData>({
     dateTime: getLocalDateTimeInputValue(),

@@ -108,6 +108,9 @@ export interface AnimalResponse {
   primary_photo_url?: string | null;
   primary_photo_signed_url?: string | null;
   photos_count?: number | null;
+  /** Milk withdrawal computed live by the API from the health records. */
+  in_milk_withdrawal?: boolean;
+  withdrawal_until?: string | null;
 }
 
 export interface AnimalsListResponse {

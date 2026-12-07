@@ -1,15 +1,21 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Check, Search, X } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, Search, X } from "lucide-react";
 import { convertToLiters } from "@/utils/milk";
+import { formatDateOnly, sanitizeDecimalInput } from "@/utils/format";
 import { useTranslation } from "@/hooks/useTranslation";
 
 interface Animal {
   id: string;
   name: string;
   tag: string;
+  in_milk_withdrawal?: boolean;
+  withdrawal_until?: string | null;
 }
+
+/** What is already saved for this date and shift, per animal. */
+export type RecordedQuantities = Record<string, { quantity: string; unit: string }>;
 
 interface BulkAnimalSelectionProps {
   animals: Animal[];
@@ -19,6 +25,8 @@ interface BulkAnimalSelectionProps {
   density: string;
   onToggleSelection: (animalId: string) => void;
   onUpdateQuantity: (animalId: string, quantity: string) => void;
+  /** Animals that already have a record for the chosen date and shift. */
+  recorded?: RecordedQuantities;
 }
 
 /**
@@ -37,9 +45,26 @@ export default function BulkAnimalSelection({
   density,
   onToggleSelection,
   onUpdateQuantity,
+  recorded = {},
 }: BulkAnimalSelectionProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
+
+  /** Enter jumps to the next cow's field, like a paper sheet read top to bottom. */
+  const focusNext = (current: HTMLInputElement) => {
+    const inputs = Array.from(
+      listRef.current?.querySelectorAll<HTMLInputElement>("input[data-qty]:not(:disabled)") ?? []
+    );
+    const next = inputs[inputs.indexOf(current) + 1];
+    if (next) {
+      next.focus();
+      next.select();
+    } else {
+      current.blur();
+    }
+  };
+  const recordedCount = Object.keys(recorded).filter((id) => animals.some((a) => a.id === id)).length;
 
   // Client-side: the whole lactating list is already in memory, so filtering
   // costs nothing and keeps working with no connection.
@@ -110,12 +135,20 @@ export default function BulkAnimalSelection({
         )}
       </div>
 
+      {recordedCount > 0 && (
+        <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+          <CheckCircle2 className="h-3.5 w-3.5 text-success shrink-0" />
+          {t("milk.alreadyRecordedHint", { count: recordedCount })}
+        </p>
+      )}
+
       {/* No inner scroll container: the page provides the only scrollbar. */}
-      <div className="rounded-md border divide-y divide-border">
+      <div ref={listRef} className="rounded-md border divide-y divide-border">
         {filtered.map((animal) => {
           const isSelected = selectedAnimals.includes(animal.id);
           const raw = animalQuantities[animal.id] ?? "";
           const hasValue = raw !== "" && !isNaN(parseFloat(raw));
+          const done = recorded[animal.id];
           return (
             <div
               key={animal.id}
@@ -128,13 +161,18 @@ export default function BulkAnimalSelection({
                 onClick={() => onToggleSelection(animal.id)}
                 aria-pressed={isSelected}
                 aria-label={`${animal.tag} ${animal.name}`}
-                className={`h-6 w-6 shrink-0 rounded border-2 flex items-center justify-center transition-colors ${
-                  isSelected
-                    ? "bg-primary border-primary text-primary-foreground"
-                    : "border-muted-foreground/50"
-                }`}
+                // 40px tap target around a 24px box
+                className="h-10 w-10 -m-1.5 shrink-0 flex items-center justify-center"
               >
-                {isSelected && <Check className="h-4 w-4" strokeWidth={3} />}
+                <span
+                  className={`h-6 w-6 rounded border-2 flex items-center justify-center transition-colors ${
+                    isSelected
+                      ? "bg-primary border-primary text-primary-foreground"
+                      : "border-muted-foreground/50"
+                  }`}
+                >
+                  {isSelected && <Check className="h-4 w-4" strokeWidth={3} />}
+                </span>
               </button>
 
               {/* `min-w-0` + a flex child is what actually makes `truncate`
@@ -150,23 +188,47 @@ export default function BulkAnimalSelection({
                   {animal.tag}
                 </span>
                 <span className="text-sm truncate">{animal.name}</span>
+                {animal.in_milk_withdrawal && (
+                  <span
+                    className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-medium text-warning"
+                    title={animal.withdrawal_until ? t("milk.inWithdrawalUntil", { date: formatDateOnly(animal.withdrawal_until) }) : t("milk.inWithdrawal")}
+                  >
+                    <AlertTriangle className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">{t("milk.inWithdrawal")}</span>
+                  </span>
+                )}
+                {done && (
+                  <span
+                    className="shrink-0 inline-flex items-center gap-0.5 text-[11px] text-success"
+                    title={t("milk.alreadyRecorded", { quantity: done.quantity, unit: done.unit })}
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span className="tabular-nums">{done.quantity}</span>
+                  </span>
+                )}
               </button>
 
               <Input
-                type="number"
+                type="text"
                 inputMode="decimal"
-                step="0.01"
-                min={0}
+                enterKeyHint="next"
+                autoComplete="off"
+                data-qty
                 disabled={!isSelected}
-                placeholder="0"
+                aria-label={t("milk.quantityFor", { animal: `${animal.tag} ${animal.name ?? ""}`.trim() })}
                 value={raw}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (v === "") return onUpdateQuantity(animal.id, v);
-                  const n = parseFloat(v);
-                  onUpdateQuantity(animal.id, isNaN(n) || n < 0 ? "0" : v);
+                onChange={(e) =>
+                  // Starts empty, not "0"; a comma is the decimal point on a
+                  // Spanish keyboard, stored as a dot for the maths downstream.
+                  onUpdateQuantity(animal.id, sanitizeDecimalInput(e.target.value).replace(",", "."))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    focusNext(e.currentTarget);
+                  }
                 }}
-                className={`w-16 h-9 px-2 text-right shrink-0 tabular-nums ${
+                className={`w-20 h-10 px-2 text-right shrink-0 tabular-nums ${
                   hasValue ? "border-primary/60" : ""
                 }`}
               />

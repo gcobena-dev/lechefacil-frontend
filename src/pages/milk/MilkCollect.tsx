@@ -3,7 +3,9 @@ import { Milk, Truck } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useMilkCollectionData } from "@/hooks/useMilkCollectionData";
-import { useMilkCollectionForm } from "@/hooks/useMilkCollectionForm";
+import { rememberShift, useMilkCollectionForm } from "@/hooks/useMilkCollectionForm";
+import type { RecordedQuantities } from "@/components/milk/BulkAnimalSelection";
+import { formatDate as formatDateTime, formatDateOnly } from "@/utils/format";
 import { useMilkCollectionActions } from "@/hooks/useMilkCollectionActions";
 import MilkProductionForm from "@/components/milk/MilkProductionForm";
 import MilkDeliveryForm from "@/components/milk/MilkDeliveryForm";
@@ -105,8 +107,22 @@ export default function MilkCollect() {
 
   // Handle form data changes
   const handleFormDataChange = (data: Partial<typeof formData>) => {
+    if (data.shift) rememberShift(data.shift);
     setFormData(prev => ({ ...prev, ...data }));
   };
+
+  // Cows already milked in the chosen date + shift (saved or still queued)
+  const recordedQuantities = useMemo(() => {
+    const map: RecordedQuantities = {};
+    for (const p of productions as Array<{ animal_id?: string | null; shift?: string; input_quantity?: string; input_unit?: string }>) {
+      if (!p.animal_id || (p.shift || "AM") !== formData.shift) continue;
+      map[String(p.animal_id)] = {
+        quantity: String(parseFloat(p.input_quantity ?? "0")),
+        unit: (p.input_unit ?? "").toUpperCase(),
+      };
+    }
+    return map;
+  }, [productions, formData.shift]);
 
   const handleDeliveryFormDataChange = (data: Partial<typeof deliveryFormData>) => {
     setDeliveryFormData(prev => ({ ...prev, ...data }));
@@ -217,7 +233,7 @@ export default function MilkCollect() {
           <Milk className="w-6 h-6 sm:w-8 sm:h-8 text-primary-foreground" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("milk.milkCollectionTitle")}</h1>
-        <p className="text-muted-foreground text-sm sm:text-base">{t("milk.managePricesAndBuyers")}</p>
+        <p className="text-muted-foreground text-sm sm:text-base">{t("milk.milkCollectionSubtitle")}</p>
         {productionsFailed && (
           <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400">
             <CloudOff className="h-3.5 w-3.5" />
@@ -261,6 +277,7 @@ export default function MilkCollect() {
                 onUpdateAnimalQuantity={updateAnimalQuantity}
                 onSubmit={handleProductionSubmit}
                 ocrResetKey={ocrResetKey}
+                recordedQuantities={recordedQuantities}
               />
             </div>
             <div>
@@ -336,7 +353,7 @@ export default function MilkCollect() {
           <div className="space-y-3 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">{t("common.date")}</span>
-              <span className="font-medium">{formData.date}</span>
+              <span className="font-medium">{formatDateOnly(formData.date)}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">{t("milk.shift")}</span>
@@ -402,7 +419,7 @@ export default function MilkCollect() {
           <div className="space-y-3 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">{t("milk.deliveryDateTime")}</span>
-              <span className="font-medium">{deliveryFormData.dateTime}</span>
+              <span className="font-medium">{formatDateTime(deliveryFormData.dateTime)}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">{t("milk.buyerText")}</span>

@@ -9,7 +9,11 @@ import { Calculator, CheckCircle, ChevronDown, SlidersHorizontal } from "lucide-
 import { convertToLiters } from "@/utils/milk";
 import { getTodayLocalDateString } from "@/utils/dateUtils";
 import { useTranslation } from "@/hooks/useTranslation";
-import BulkAnimalSelection from "./BulkAnimalSelection";
+import BulkAnimalSelection, { type RecordedQuantities } from "./BulkAnimalSelection";
+import { useState } from "react";
+import { AlertTriangle } from "lucide-react";
+import { useFormatCurrency } from "@/hooks/useFormatCurrency";
+import { sanitizeDecimalInput } from "@/utils/format";
 import SearchableAnimalSelect from "./SearchableAnimalSelect";
 import ConfigurationInfo from "./ConfigurationInfo";
 import OcrPhotoUpload from "./OcrPhotoUpload";
@@ -21,6 +25,8 @@ interface Animal {
   id: string;
   name: string;
   tag: string;
+  in_milk_withdrawal?: boolean;
+  withdrawal_until?: string | null;
 }
 
 interface Buyer {
@@ -45,6 +51,7 @@ interface MilkProductionFormProps {
   onUpdateAnimalQuantity: (animalId: string, quantity: string) => void;
   onSubmit: () => void;
   ocrResetKey?: string | number;
+  recordedQuantities?: RecordedQuantities;
 }
 
 interface OcrResult {
@@ -71,10 +78,29 @@ export default function MilkProductionForm({
   onToggleAnimalSelection,
   onUpdateAnimalQuantity,
   onSubmit,
-  ocrResetKey
+  ocrResetKey,
+  recordedQuantities,
 }: MilkProductionFormProps) {
   const { t } = useTranslation();
+  const formatCurrency = useFormatCurrency();
   const todayStr = getTodayLocalDateString();
+  // Field errors appear after the first submit attempt, next to the field
+  const [triedSubmit, setTriedSubmit] = useState(false);
+  const singleQty = parseFloat(formData.inputValue);
+  const quantityError = triedSubmit && !isBulkMode && !(singleQty > 0) ? t("milk.quantityRequired") : null;
+  const animalError = triedSubmit && !isBulkMode && !formData.animalId ? t("milk.animalRequired") : null;
+  const withdrawalCount = activeAnimals.filter((a) => a.in_milk_withdrawal && selectedAnimals.includes(a.id)).length;
+
+  // The price is per litre; when milk is weighed, also say what one weighed
+  // unit is worth so "0,49 por litro" is not read as "per pound".
+  const unitCode = (formData.inputUnit || "L").toUpperCase();
+  const unitShort = unitCode === "LB" ? "lb" : unitCode === "KG" ? "kg" : "L";
+  const pricePerUnit =
+    effectivePrice !== undefined && unitCode !== "L"
+      ? effectivePrice * convertToLiters(1, unitCode as never, parseFloat(formData.density))
+      : undefined;
+  const priceText =
+    effectivePrice !== undefined ? `${formatCurrency(effectivePrice)}/L` : t("milk.notConfigured");
 
   const calculatedLiters = formData.inputValue ?
     convertToLiters(parseFloat(formData.inputValue), formData.inputUnit as any, parseFloat(formData.density)) : 0;
@@ -85,6 +111,7 @@ export default function MilkProductionForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setTriedSubmit(true);
     onSubmit();
   };
 
@@ -162,6 +189,12 @@ export default function MilkProductionForm({
                   onValueChange={(value) => onFormDataChange({ animalId: value })}
                   placeholder={t("common.selectAnimal")}
                 />
+                {animalError && <p className="text-xs text-destructive">{animalError}</p>}
+                {formData.animalId && recordedQuantities?.[formData.animalId] && (
+                  <p className="text-xs text-warning">
+                    {t("milk.alreadyRecorded", recordedQuantities[formData.animalId])}
+                  </p>
+                )}
               </div>
             ) : (
               /* Bulk Mode */
@@ -183,8 +216,16 @@ export default function MilkProductionForm({
                   date={formData.date}
                 />
 
+                {withdrawalCount > 0 && (
+                  <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-sm">
+                    <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-warning" />
+                    <span>{t("milk.withdrawalWarning", { count: withdrawalCount })}</span>
+                  </div>
+                )}
+
                 {/* Bulk Animal Selection */}
                 <BulkAnimalSelection
+                  recorded={recordedQuantities}
                   animals={activeAnimals}
                   selectedAnimals={selectedAnimals}
                   animalQuantities={animalQuantities}
@@ -202,19 +243,17 @@ export default function MilkProductionForm({
                   <Label htmlFor="inputValue">{t("common.quantity")}</Label>
                   <Input
                     id="inputValue"
-                    type="number"
-                    step="0.01"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
                     value={formData.inputValue}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      if (v === "") return onFormDataChange({ inputValue: v });
-                      const n = parseFloat(v);
-                      onFormDataChange({ inputValue: (isNaN(n) || n < 0) ? "0" : v });
-                    }}
-                    placeholder="15.5"
-                    required
+                    onChange={(e) =>
+                      onFormDataChange({ inputValue: sanitizeDecimalInput(e.target.value).replace(",", ".") })
+                    }
+                    aria-invalid={!!quantityError}
+                    aria-describedby={quantityError ? "inputValue-error" : undefined}
                   />
+                  {quantityError && <p id="inputValue-error" className="text-xs text-destructive">{quantityError}</p>}
                 </div>
               )}
 
@@ -222,11 +261,14 @@ export default function MilkProductionForm({
               <div className="hidden md:block md:col-span-2">
                 <div className="grid gap-4 md:grid-cols-3">
                   <div className="space-y-2">
-                    <Label>{t("milk.pricePerLiter")}</Label>
+                    <Label>{t("milk.priceLabel")}</Label>
                     <div className="p-3 bg-muted rounded-md">
-                      <p className="text-sm font-medium">
-                        {effectivePrice !== undefined ? `$${effectivePrice.toFixed(2)}` : t('milk.notConfigured')}
-                      </p>
+                      <p className="text-sm font-medium">{priceText}</p>
+                      {pricePerUnit !== undefined && (
+                        <p className="text-xs text-muted-foreground">
+                          {t("milk.pricePerUnitHint", { price: formatCurrency(pricePerUnit), unit: unitShort })}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -273,14 +315,14 @@ export default function MilkProductionForm({
                         <p className="text-sm text-muted-foreground">
                           {formData.inputValue} {formData.inputUnit} =
                           <span className="font-medium text-primary ml-1">
-                            {calculatedLiters.toFixed(2)} Litros
+                            {calculatedLiters.toFixed(2)} L
                           </span>
                         </p>
                       ) : (
                         <div className="text-sm text-muted-foreground">
                           <p>
                             <span className="font-medium text-primary">
-                              {t("milk.total")}: {bulkCalculatedTotal.toFixed(2)} Litros
+                              {t("milk.total")}: {bulkCalculatedTotal.toFixed(2)} L
                             </span>
                           </p>
                           <p className="text-xs mt-1">
@@ -308,11 +350,14 @@ export default function MilkProductionForm({
                 <CollapsibleContent className="space-y-4 pt-4">
                   <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
                     <div className="space-y-2">
-                      <Label>{t("milk.pricePerLiter")}</Label>
+                      <Label>{t("milk.priceLabel")}</Label>
                       <div className="p-3 bg-muted rounded-md">
-                        <p className="text-sm font-medium">
-                          {effectivePrice !== undefined ? `$${effectivePrice.toFixed(2)}` : t('milk.notConfigured')}
-                        </p>
+                        <p className="text-sm font-medium">{priceText}</p>
+                        {pricePerUnit !== undefined && (
+                          <p className="text-xs text-muted-foreground">
+                            {t("milk.pricePerUnitHint", { price: formatCurrency(pricePerUnit), unit: unitShort })}
+                          </p>
+                        )}
                       </div>
                     </div>
                     <div className="space-y-2">
