@@ -89,6 +89,14 @@ export default function MilkProductionForm({
   const todayStr = getTodayLocalDateString();
   // Field errors appear after the first submit attempt, next to the field
   const [triedSubmit, setTriedSubmit] = useState(false);
+  // A finished save clears the form: forget the attempt so the emptied
+  // fields don't light up as errors.
+  const saving = creating || creatingBulk;
+  const [wasSaving, setWasSaving] = useState(saving);
+  if (wasSaving !== saving) {
+    setWasSaving(saving);
+    if (!saving) setTriedSubmit(false);
+  }
   const singleQty = parseFloat(formData.inputValue);
   const quantityError = triedSubmit && !isBulkMode && !(singleQty > 0) ? t("milk.quantityRequired") : null;
   const animalError = triedSubmit && !isBulkMode && !formData.animalId ? t("milk.animalRequired") : null;
