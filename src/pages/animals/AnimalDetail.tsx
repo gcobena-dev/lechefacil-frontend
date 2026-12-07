@@ -253,6 +253,8 @@ export default function AnimalDetail() {
 
   const getStatusBadge = (status?: string | null) => {
     const s = (status ?? "").toLowerCase();
+    // No classification (e.g. after voiding the only calving): no empty pill
+    if (!s) return <span className="text-muted-foreground">-</span>;
     const variants = {
       active: 'default',
       sold: 'secondary',
