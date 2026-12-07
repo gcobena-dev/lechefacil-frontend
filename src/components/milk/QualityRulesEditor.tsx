@@ -44,7 +44,6 @@ export default function QualityRulesEditor({ value, onChange }: Props) {
           </Label>
           <Input
             id={`${id}-bonus`}
-            inputMode="decimal"
             autoComplete="off"
             placeholder="0,002"
             value={value[bonusKey]}
@@ -80,8 +79,8 @@ export default function QualityRulesEditor({ value, onChange }: Props) {
               value={r.max}
               onChange={(e) => update(i, { max: e.target.value.replace(/\D/g, "") })}
             />
+            {/* Plain text keyboard: phone number pads have no minus sign for penalties */}
             <Input
-              inputMode="decimal"
               autoComplete="off"
               aria-label={`${title} · ${t("milk.qualityRules.adjustmentPerLiter")} ${i + 1}`}
               placeholder="0,01"
