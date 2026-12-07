@@ -13,7 +13,7 @@ import BulkAnimalSelection, { type RecordedQuantities } from "./BulkAnimalSelect
 import { useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { useFormatCurrency } from "@/hooks/useFormatCurrency";
-import { parseDecimal, sanitizeDecimalInput } from "@/utils/format";
+import { formatDateOnly, parseDecimal, sanitizeDecimalInput } from "@/utils/format";
 import SearchableAnimalSelect from "./SearchableAnimalSelect";
 import ConfigurationInfo from "./ConfigurationInfo";
 import OcrPhotoUpload from "./OcrPhotoUpload";
@@ -93,6 +93,7 @@ export default function MilkProductionForm({
   const quantityError = triedSubmit && !isBulkMode && !(singleQty > 0) ? t("milk.quantityRequired") : null;
   const animalError = triedSubmit && !isBulkMode && !formData.animalId ? t("milk.animalRequired") : null;
   const withdrawalCount = activeAnimals.filter((a) => a.in_milk_withdrawal && selectedAnimals.includes(a.id)).length;
+  const singleAnimal = !isBulkMode && formData.animalId ? activeAnimals.find((a) => a.id === formData.animalId) : undefined;
 
   // The price is per litre; when milk is weighed, also say what one weighed
   // unit is worth so "0,49 por litro" is not read as "per pound".
@@ -193,6 +194,16 @@ export default function MilkProductionForm({
                   placeholder={t("common.selectAnimal")}
                 />
                 {animalError && <p className="text-xs text-destructive">{animalError}</p>}
+                {singleAnimal?.in_milk_withdrawal && (
+                  <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-sm">
+                    <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-warning" />
+                    <span>
+                      {singleAnimal.withdrawal_until
+                        ? t("milk.inWithdrawalUntil", { date: formatDateOnly(singleAnimal.withdrawal_until) })
+                        : t("milk.withdrawalWarning", { count: 1 })}
+                    </span>
+                  </div>
+                )}
                 {formData.animalId && recordedQuantities?.[formData.animalId] && (
                   <p className="text-xs text-warning">
                     {t("milk.alreadyRecorded", recordedQuantities[formData.animalId])}

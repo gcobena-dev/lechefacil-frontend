@@ -1,7 +1,7 @@
 import { formatCurrency as formatMoney } from "@/utils/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Truck, ChevronLeft, ChevronRight, ArrowUpDown, Pencil, CloudOff } from "lucide-react";
+import { Clock, Truck, ChevronLeft, ChevronRight, ArrowUpDown, Pencil, CloudOff, AlertTriangle } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -58,6 +58,8 @@ interface Production {
   input_quantity?: string;
   input_unit?: string;
   notes?: string | null;
+  /** From the API: the cow was in milk withdrawal that day (milk discarded). */
+  in_withdrawal?: boolean;
 }
 
 interface MilkCollectionSidebarProps {
@@ -148,7 +150,14 @@ export default function MilkCollectionSidebar({
     return parsed ?? effectivePrice ?? 0;
   };
 
-  const totalAmount = dailyProductions.reduce((sum, p) => sum + parseFloat(p.volume_l) * priceFor(p), 0);
+  // Milk of cows in withdrawal is discarded: it counts as produced, not as sold
+  const discardedLiters = dailyProductions
+    .filter((p) => p.in_withdrawal)
+    .reduce((sum, p) => sum + parseFloat(p.volume_l), 0);
+  const sellableLiters = dailyStats.totalLiters - discardedLiters;
+  const totalAmount = dailyProductions
+    .filter((p) => !p.in_withdrawal)
+    .reduce((sum, p) => sum + parseFloat(p.volume_l) * priceFor(p), 0);
 
   const sortedDaily = useMemo(() => {
     const ob = productionsOrder?.order_by || 'recent';
@@ -249,8 +258,23 @@ export default function MilkCollectionSidebar({
                       <span className="text-sm text-muted-foreground">{t("milk.totalLiters")}</span>
                       <span className="font-medium">{dailyStats.totalLiters.toFixed(1)}L</span>
                     </div>
+                    {discardedLiters > 0 && (
+                      <>
+                        <div className="flex justify-between text-warning">
+                          <span className="text-sm inline-flex items-center gap-1">
+                            <AlertTriangle className="h-3.5 w-3.5" />
+                            {t("milk.discardedLiters")}
+                          </span>
+                          <span className="font-medium">{discardedLiters.toFixed(1)}L</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-sm text-muted-foreground">{t("milk.sellableLiters")}</span>
+                          <span className="font-medium">{sellableLiters.toFixed(1)}L</span>
+                        </div>
+                      </>
+                    )}
                     <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">{t("milk.totalAmount")}</span>
+                      <span className="text-sm text-muted-foreground">{discardedLiters > 0 ? t("milk.sellableAmount") : t("milk.totalAmount")}</span>
                       <span className="font-medium">{formatCurrency(totalAmount)}</span>
                     </div>
                     <div className="flex justify-between">
@@ -383,6 +407,16 @@ export default function MilkCollectionSidebar({
                       <div className="mt-2 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                           <ShiftBadge shift={shift} />
+                          {p.in_withdrawal && (
+                            <Badge
+                              variant="outline"
+                              className="shrink-0 gap-1 border-warning/30 bg-warning/15 text-warning"
+                              title={t("milk.discardedHint")}
+                            >
+                              <AlertTriangle className="h-3 w-3" />
+                              {t("milk.discardedBadge")}
+                            </Badge>
+                          )}
                           {p.__pending && (
                             <Badge
                               variant={p.__pendingStatus === 'pending' ? 'outline' : 'destructive'}
@@ -422,7 +456,7 @@ export default function MilkCollectionSidebar({
                             </Button>
                           )}
                         </div>
-                        <div className="text-right font-medium font-mono whitespace-nowrap">{formatCurrency(amount)}</div>
+                        <div className={`text-right font-medium font-mono whitespace-nowrap ${p.in_withdrawal ? "line-through text-muted-foreground" : ""}`}>{formatCurrency(amount)}</div>
                       </div>
                       {/* Métricas */}
                       <div className="mt-2 grid grid-cols-2 text-sm">

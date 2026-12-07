@@ -11,6 +11,7 @@ import { useMilkCollectionActions } from "@/hooks/useMilkCollectionActions";
 import MilkProductionForm from "@/components/milk/MilkProductionForm";
 import MilkDeliveryForm from "@/components/milk/MilkDeliveryForm";
 import MilkCollectionSidebar from "@/components/milk/MilkCollectionSidebar";
+import ReconciliationCard from "@/components/milk/ReconciliationCard";
 import { getTodayLocalDateString } from "@/utils/dateUtils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -334,6 +335,9 @@ export default function MilkCollect() {
                 productionsOrder={productionsOrder}
               />
             </div>
+          </div>
+          <div className="mt-6">
+            <ReconciliationCard />
           </div>
         </TabsContent>
       </Tabs>
