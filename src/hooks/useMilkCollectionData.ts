@@ -44,9 +44,11 @@ export function useMilkCollectionData(formData: {
   const animalsTotal = animalsData?.total ?? null;
   const activeAnimals = animals; // Already filtered to lactating
 
+  // All buyers, inactive included: this list only names the buyer of past
+  // deliveries and of the farm configuration, nothing is picked from it.
   const { data: buyers = [] } = useQuery({
-    queryKey: ["buyers"],
-    queryFn: () => listBuyers(),
+    queryKey: ["buyers", "all"],
+    queryFn: () => listBuyers(true),
   });
 
   const { data: billing } = useQuery({

@@ -19,6 +19,7 @@ import { DollarSign, Pencil, Plus, Trash2, TrendingDown, TrendingUp } from "luci
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { deleteMilkPrice, listMilkPrices, updateMilkPrice } from "@/services/milkPrices";
 import { listBuyers } from "@/services/buyers";
+import BuyersCard from "@/components/milk/BuyersCard";
 import type { MilkPriceResponse } from "@/services/types";
 import { useFormatCurrency } from "@/hooks/useFormatCurrency";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -46,9 +47,10 @@ export default function MilkPrices() {
     queryKey: ["milk-prices"],
     queryFn: () => listMilkPrices(),
   });
+  // Inactive buyers too: old prices still name them, and the card manages them.
   const { data: buyersData } = useQuery({
-    queryKey: ["buyers"],
-    queryFn: () => listBuyers(),
+    queryKey: ["buyers", "all"],
+    queryFn: () => listBuyers(true),
   });
   const buyers = buyersData ?? [];
   const buyerName = (id?: string | null) =>
@@ -254,28 +256,7 @@ export default function MilkPrices() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">{t("milk.buyersLabel")}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {buyers.length === 0 ? (
-            <p className="text-center text-muted-foreground py-6">{t("milk.noBuyers")}</p>
-          ) : (
-            buyers.map((buyer) => (
-              <div key={buyer.id} className="flex items-center justify-between gap-3 border border-border rounded-lg px-3 py-2">
-                <div className="min-w-0">
-                  <p className="font-medium truncate">{buyer.name}</p>
-                  {buyer.contact && <p className="text-xs text-muted-foreground truncate">{buyer.contact}</p>}
-                </div>
-                <Badge variant={buyer.is_active !== false ? "default" : "secondary"}>
-                  {buyer.is_active !== false ? t("milk.active") : t("common.inactive")}
-                </Badge>
-              </div>
-            ))
-          )}
-        </CardContent>
-      </Card>
+      <BuyersCard buyers={buyers} canManage={perms.manageCatalogs} />
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="sm:max-w-sm">

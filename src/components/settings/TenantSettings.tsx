@@ -38,7 +38,7 @@ export default function TenantSettings() {
   // Fetch buyers for dropdown
   const { data: buyers = [] } = useQuery({
     queryKey: ["buyers"],
-    queryFn: listBuyers,
+    queryFn: () => listBuyers(),
   });
 
   // Fetch milk prices for selected buyer
