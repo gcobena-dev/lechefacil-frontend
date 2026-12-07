@@ -1,7 +1,9 @@
 import { useStickyState } from "@/hooks/useStickyState";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { RefreshCw, AlertTriangle, BarChart3, Users, DollarSign, Stethoscope } from "lucide-react";
+import { RefreshCw, AlertTriangle, BarChart3, Users, DollarSign, Stethoscope, TrendingUp } from "lucide-react";
+import { usePermissions } from "@/hooks/usePermissions";
+import MarginReport from "@/components/costs/MarginReport";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useReportDefinitions } from "@/hooks/useReports";
@@ -16,12 +18,17 @@ const TABS = [
   { id: "financial", icon: DollarSign, shortKey: "reports.tabFinancial" },
   { id: "health", icon: Stethoscope, shortKey: "reports.tabHealth" },
   { id: "animals", icon: Users, shortKey: "reports.tabAnimals" },
+  { id: "margin", icon: TrendingUp, shortKey: "costs.tabMargin" },
 ] as const;
 
 export default function Reports() {
   const { t } = useTranslation();
   // La pestaña elegida se conserva al entrar a un detalle y volver.
-  const [activeTab, setActiveTab] = useStickyState("prefs:reports:tab", "production");
+  const [storedTab, setActiveTab] = useStickyState("prefs:reports:tab", "production");
+  const perms = usePermissions();
+  // Margin (costs) is for the farm's managers only
+  const tabs = TABS.filter((tab) => tab.id !== "margin" || perms.manageCosts);
+  const activeTab = tabs.some((tab) => tab.id === storedTab) ? storedTab : "production";
 
   const { isLoading, error, refetch, isFetching } = useReportDefinitions();
 
@@ -62,7 +69,7 @@ export default function Reports() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="w-full flex-nowrap justify-start sm:justify-center overflow-x-auto h-auto p-1">
-          {TABS.map((tab) => (
+          {tabs.map((tab) => (
             <TabsTrigger key={tab.id} value={tab.id} className="flex shrink-0 items-center gap-1.5 px-3 py-2">
               <tab.icon className="h-4 w-4" />
               {t(tab.shortKey)}
@@ -112,6 +119,22 @@ export default function Reports() {
             </CardContent>
           </Card>
         </TabsContent>
+
+        {perms.manageCosts && (
+          <TabsContent value="margin" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <TrendingUp className="h-5 w-5" />
+                  {t("reports.marginReport")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <MarginReport />
+              </CardContent>
+            </Card>
+          </TabsContent>
+        )}
 
         <TabsContent value="animals" className="space-y-6">
           <Card>

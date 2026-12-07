@@ -196,6 +196,7 @@ export default {
   showingAnimalsRange: "Mostrando {{start}}-{{end}} de {{total}} animales",
   revenue: "Ingresos",
 
+  marginReport: "Margen: ingreso sobre el costo de alimento",
   lowProducers: {
     title: "Vacas de baja producción",
     description: "Vacas en ordeño que dan menos leche que las vacas con días de lactancia parecidos (promedio de los últimos 14 días).",

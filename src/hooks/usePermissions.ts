@@ -41,6 +41,11 @@ export function permissionsFor(role: AppRole | null) {
     manageUsers: is("ADMIN"),
     manageDevices: is("ADMIN"),
     manageFarm: is("ADMIN"),
+    /** Farm costs and the margin report. */
+    manageCosts: is("ADMIN", "MANAGER"),
+    /** Weights: record (and edit) vs delete. */
+    recordWeight: is("ADMIN", "MANAGER", "WORKER", "VETERINARIAN"),
+    deleteWeight: is("ADMIN", "MANAGER"),
     /** Settings screen: admins see everything, managers prices and catalogs. */
     seeSettings: is("ADMIN", "MANAGER"),
   };

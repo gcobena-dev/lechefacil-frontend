@@ -51,15 +51,24 @@ export function formatTime(value?: string | Date | null): string {
 }
 
 /** Money in the farm's currency (USD when the farm has none configured). */
-export function formatCurrency(amount: number | string | null | undefined, currency = "USD"): string {
+export function formatCurrency(
+  amount: number | string | null | undefined,
+  currency = "USD",
+  /** Fixed decimals, e.g. 3 for amounts per litre (default: the currency's). */
+  fractionDigits?: number
+): string {
   const n = typeof amount === "string" ? Number(amount) : amount ?? 0;
+  const digits =
+    fractionDigits === undefined
+      ? {}
+      : { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits };
   try {
-    return new Intl.NumberFormat(APP_LOCALE, { style: "currency", currency }).format(
+    return new Intl.NumberFormat(APP_LOCALE, { style: "currency", currency, ...digits }).format(
       Number.isFinite(n) ? n : 0
     );
   } catch {
     // Unknown currency code: show the number with the code next to it.
-    return `${(Number.isFinite(n) ? n : 0).toFixed(2)} ${currency}`;
+    return `${(Number.isFinite(n) ? n : 0).toFixed(fractionDigits ?? 2)} ${currency}`;
   }
 }
 

@@ -7,7 +7,8 @@ export function useFormatCurrency() {
   const { data: settings } = useTenantSettings();
   const currency = settings?.default_currency || "USD";
   return useCallback(
-    (amount: number | string | null | undefined) => formatCurrency(amount, currency),
+    (amount: number | string | null | undefined, fractionDigits?: number) =>
+      formatCurrency(amount, currency, fractionDigits),
     [currency]
   );
 }

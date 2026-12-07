@@ -23,6 +23,7 @@ import {
   Settings,
   Stethoscope,
   Bell,
+  Wallet,
   createLucideIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -73,6 +74,7 @@ export function AppSidebar() {
       ],
     },
     { titleKey: "dashboard.reports", url: "/reports", icon: FileText },
+    ...(perms.manageCosts ? [{ titleKey: "costs.title", url: "/costs", icon: Wallet }] : []),
     { titleKey: "notifications.title", url: "/notifications", icon: Bell },
     ...(perms.seeSettings ? [{ titleKey: "common.settings", url: "/settings", icon: Settings }] : []),
   ];

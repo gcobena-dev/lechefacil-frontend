@@ -26,6 +26,7 @@ import SetPassword from "./pages/auth/SetPassword";
 // Dashboard pages
 import Today from "./pages/dashboard/Today";
 import Reports from "./pages/dashboard/Reports";
+import Costs from "./pages/costs/Costs";
 
 // Animal pages
 import Animals from "./pages/animals/Animals";
@@ -127,6 +128,7 @@ const App = () => (
             <Route path="reproduction/semen/new" element={<SemenStockForm />} />
             <Route path="reproduction/semen/:id/edit" element={<SemenStockForm />} />
             <Route path="reports" element={<Reports />} />
+            <Route path="costs" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER"]}><Costs /></RoleGuard>} />
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="account" element={<Account />} />
             <Route path="settings" element={<Settings />} />

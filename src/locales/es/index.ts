@@ -15,6 +15,7 @@ import accessRequests from "./accessRequests";
 import today from "./today";
 import udder from "./udder";
 import protocols from "./protocols";
+import costs from "./costs";
 
 export default {
   common,
@@ -34,4 +35,5 @@ export default {
   today,
   udder,
   protocols,
+  costs,
 };
