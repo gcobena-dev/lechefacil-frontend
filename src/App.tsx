@@ -44,6 +44,7 @@ import BuyerForm from "./pages/milk/BuyerForm";
 import Health from "./pages/health/Health";
 import RoleGuard from "./components/auth/RoleGuard";
 import HealthEventForm from "./pages/health/HealthEventForm";
+import BulkHealthEventForm from "./pages/health/BulkHealthEventForm";
 
 // Reproduction pages
 import ReproductionDashboard from "./pages/reproduction/ReproductionDashboard";
@@ -113,6 +114,7 @@ const App = () => (
             <Route path="buyers/new" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER"]}><BuyerForm /></RoleGuard>} />
             <Route path="health" element={<Health />} />
             <Route path="health/new" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER", "VETERINARIAN", "VET"]}><HealthEventForm /></RoleGuard>} />
+            <Route path="health/bulk" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER", "VETERINARIAN", "VET"]}><BulkHealthEventForm /></RoleGuard>} />
             <Route path="reproduction" element={<ReproductionDashboard />} />
             <Route path="reproduction/inseminations" element={<InseminationsList />} />
             <Route path="reproduction/inseminations/new" element={<InseminationForm />} />

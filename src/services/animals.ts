@@ -77,6 +77,21 @@ export async function fetchAllLactatingAnimals(): Promise<
   }));
 }
 
+/** Every status of a living animal of the farm. */
+export const LIVE_STATUS_CODES = "LACTATING,DRY,PREGNANT_DRY,CALF,HEIFER,PREGNANT_HEIFER,BULL";
+
+/** All animals still in the herd (pages of 500), sorted by tag. */
+export async function fetchAllLiveAnimals(): Promise<AnimalResponse[]> {
+  const limit = 500;
+  const out: AnimalResponse[] = [];
+  for (let page = 1; ; page++) {
+    const res = await listAnimals({ status_codes: LIVE_STATUS_CODES, page, limit, sort_by: "tag", sort_dir: "asc" });
+    out.push(...(res.items ?? []));
+    if ((res.items ?? []).length < limit || out.length >= (res.total ?? 0)) break;
+  }
+  return out;
+}
+
 export async function getAnimal(id: string) {
   return apiFetch<AnimalResponse>(`/api/v1/animals/${id}`, {
     withAuth: true,

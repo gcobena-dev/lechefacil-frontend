@@ -10,6 +10,7 @@ export default {
   search: "Buscar",
   filter: "Filtrar",
   clear: "Limpiar",
+  remove: "Quitar",
   close: "Cerrar",
   confirm: "Confirmar",
   ok: "OK",
