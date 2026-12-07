@@ -190,17 +190,42 @@ function MonthsTable({
   const { t } = useTranslation();
   const all = totals ? [...rows, totals] : rows;
   return (
-    <div className="rounded-md border overflow-x-auto">
+    <>
+    {/* Phones: one card per month (seven columns do not fit at 390 px) */}
+    <ul className="space-y-2 sm:hidden">
+      {all.map((m) => (
+        <li key={m.key} className={cn("rounded-md border p-3", m.key === "total" && "bg-muted/50")}>
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="font-semibold">{m.label}</span>
+            <span className={cn("font-bold tabular-nums", tone(m.iofc))}>{money(m.iofc)}</span>
+          </div>
+          <p className="text-right text-xs text-muted-foreground">{t("costs.margin.iofcShort")}</p>
+          <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+            <dt className="text-muted-foreground">{t("costs.margin.income")}</dt>
+            <dd className="text-right tabular-nums">{money(m.income)}</dd>
+            <dt className="text-muted-foreground">{t("costs.margin.feedCost")}</dt>
+            <dd className="text-right tabular-nums">{money(m.feed_cost)}</dd>
+            <dt className="text-muted-foreground">{t("costs.margin.perLiterShort")}</dt>
+            <dd className={cn("text-right tabular-nums", tone(m.iofc_per_liter))}>{money(m.iofc_per_liter, 3)}</dd>
+            <dt className="text-muted-foreground">{t("costs.margin.perCowDayShort")}</dt>
+            <dd className={cn("text-right tabular-nums", tone(m.iofc_per_cow_day))}>{money(m.iofc_per_cow_day, 2)}</dd>
+            <dt className="text-muted-foreground">{t("costs.margin.marginShort")}</dt>
+            <dd className={cn("text-right tabular-nums font-medium", tone(m.margin))}>{money(m.margin)}</dd>
+          </dl>
+        </li>
+      ))}
+    </ul>
+    <div className="hidden rounded-md border overflow-x-auto sm:block">
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead className="sticky left-0 bg-card">{firstColumn ?? t("costs.margin.month")}</TableHead>
-            <TableHead className="text-right">{t("costs.margin.income")}</TableHead>
-            <TableHead className="text-right">{t("costs.margin.feedCost")}</TableHead>
-            <TableHead className="text-right">{t("costs.margin.iofc")}</TableHead>
+            <TableHead className="text-right">{t("costs.margin.incomeShort")}</TableHead>
+            <TableHead className="text-right">{t("costs.margin.feedShort")}</TableHead>
+            <TableHead className="text-right">{t("costs.margin.iofcShort")}</TableHead>
             <TableHead className="text-right whitespace-nowrap">{t("costs.margin.perLiterShort")}</TableHead>
             <TableHead className="text-right whitespace-nowrap">{t("costs.margin.perCowDayShort")}</TableHead>
-            <TableHead className="text-right">{t("costs.margin.margin")}</TableHead>
+            <TableHead className="text-right">{t("costs.margin.marginShort")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -208,7 +233,7 @@ function MonthsTable({
             const isTotal = m.key === "total";
             return (
               <TableRow key={m.key} className={cn(isTotal && "bg-muted/50 font-semibold")}>
-                <TableCell className="sticky left-0 bg-card whitespace-nowrap">{m.label}</TableCell>
+                <TableCell className={cn("sticky left-0 whitespace-nowrap", isTotal ? "bg-muted" : "bg-card")}>{m.label}</TableCell>
                 <TableCell className="text-right tabular-nums whitespace-nowrap">{money(m.income)}</TableCell>
                 <TableCell className="text-right tabular-nums whitespace-nowrap">{money(m.feed_cost)}</TableCell>
                 <TableCell className={cn("text-right tabular-nums whitespace-nowrap font-medium", tone(m.iofc))}>{money(m.iofc)}</TableCell>
@@ -221,5 +246,6 @@ function MonthsTable({
         </TableBody>
       </Table>
     </div>
+    </>
   );
 }
