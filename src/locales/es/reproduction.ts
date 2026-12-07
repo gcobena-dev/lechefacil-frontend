@@ -7,6 +7,9 @@ export default {
   semenInventory: "Inventario de Pajuelas",
   pregnancyChecks: "Chequeos de Preñez",
   checkOverdue: "Vencido · {{days}} días",
+  couldNotDeleteInsemination: "No se pudo eliminar la inseminación",
+  deleteSireTitle: "¿Eliminar este toro?",
+  deleteStockTitle: "¿Eliminar este lote de pajuelas?",
 
   // Dashboard
   activeInseminations: "Inseminaciones Activas",

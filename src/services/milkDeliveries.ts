@@ -54,3 +54,11 @@ export async function updateMilkDelivery(
     body: payload,
   });
 }
+
+export async function deleteMilkDelivery(id: string) {
+  return apiFetch<void>(`/api/v1/milk-deliveries/${id}`, {
+    method: "DELETE",
+    withAuth: true,
+    withTenant: true,
+  });
+}

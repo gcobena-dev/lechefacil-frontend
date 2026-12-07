@@ -263,3 +263,11 @@ export async function processOcrImage(payload: {
     timeoutMs: 120_000,
   });
 }
+
+export async function deleteMilkProduction(id: string) {
+  return apiFetch<void>(`/api/v1/milk-productions/${id}`, {
+    method: "DELETE",
+    withAuth: true,
+    withTenant: true,
+  });
+}

@@ -6,6 +6,8 @@ import { Card } from "@/components/ui/card";
 import { ImageLightbox } from "@/components/ui/image-lightbox";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/useTranslation";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { getApiErrorMessage } from "@/utils/errors";
 import {
   CERTIFICATE_ACCEPT,
   type CertificateFile,
@@ -46,6 +48,7 @@ export default function CertificateFiles({
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [fileToDelete, setFileToDelete] = useState<CertificateFile | null>(null);
 
   const { data: files = [], isLoading } = useQuery({
     queryKey: ["animal-certificate-files", animalId],
@@ -70,7 +73,7 @@ export default function CertificateFiles({
     onError: (error: Error) => {
       toast({
         title: t("animals.certificateFileUploadError"),
-        description: error.message,
+        description: getApiErrorMessage(error, t("common.errorOccurred")),
         variant: "destructive",
       });
     },
@@ -85,7 +88,7 @@ export default function CertificateFiles({
     onError: (error: Error) => {
       toast({
         title: t("animals.certificateFileDeleteError"),
-        description: error.message,
+        description: getApiErrorMessage(error, t("common.errorOccurred")),
         variant: "destructive",
       });
     },
@@ -164,7 +167,7 @@ export default function CertificateFiles({
       {canEdit && (
         <button
           type="button"
-          onClick={() => deleteMutation.mutate(file.id)}
+          onClick={() => setFileToDelete(file)}
           disabled={deleteMutation.isPending}
           aria-label={t("animals.certificateFileDelete")}
           // Always visible on touch, where there is no hover to reveal it.
@@ -280,6 +283,13 @@ export default function CertificateFiles({
         open={lightboxIndex !== null}
         onOpenChange={(open) => !open && setLightboxIndex(null)}
         alt={t("animals.certificate")}
+      />
+      <ConfirmDialog
+        open={!!fileToDelete}
+        onOpenChange={(o) => !o && setFileToDelete(null)}
+        title={t("animals.certificateFileDeleteTitle")}
+        description={fileToDelete?.title || t("animals.certificate")}
+        onConfirm={() => deleteMutation.mutateAsync(fileToDelete!.id)}
       />
     </div>
   );

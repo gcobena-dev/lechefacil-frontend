@@ -4,11 +4,13 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getBreeds, createBreed, updateBreed } from "@/services/breeds";
 import { invalidateAnimalQueries } from "@/lib/queryInvalidation";
 import { getLots, createLot, updateLot, deleteLot } from "@/services/lots";
-import { Pencil } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { useToast } from "@/hooks/use-toast";
+import { getApiErrorMessage } from "@/utils/errors";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -22,6 +24,25 @@ export default function Catalogs() {
   const [renameOpen, setRenameOpen] = useState(false);
   const [renameTarget, setRenameTarget] = useState<{ type: 'breed' | 'lot'; id: string; name: string } | null>(null);
   const [renameValue, setRenameValue] = useState("");
+  const [lotToDelete, setLotToDelete] = useState<{ id: string; name: string } | null>(null);
+  const { toast } = useToast();
+
+  const handleDeleteLot = async () => {
+    try {
+      await deleteLot(lotToDelete!.id);
+      toast({ title: t("animals.lotDeleted") });
+      qc.invalidateQueries({ queryKey: ["lots"] });
+    } catch (err) {
+      const status = (err as { status?: number })?.status;
+      toast({
+        title: t("animals.couldNotDeleteLot"),
+        // 409: the lot still has animals; the API says so in English
+        description: status === 409 ? t("animals.lotHasAnimals") : getApiErrorMessage(err, t("common.errorOccurred")),
+        variant: "destructive",
+      });
+      throw err;
+    }
+  };
 
   const { data: breeds = [], isLoading: loadingBreeds } = useQuery({
     queryKey: ["breeds", { active: undefined }],
@@ -105,55 +126,43 @@ export default function Catalogs() {
             <Input placeholder={t("animals.newBreed")} value={breedName} onChange={(e) => setBreedName(e.target.value)} />
             <Button type="submit" disabled={createBreedMut.isPending || !breedName.trim()}>{t("animals.addBreed")}</Button>
           </form>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("animals.breedName")}</TableHead>
-                  <TableHead>{t("animals.breedCode")}</TableHead>
-                  <TableHead>{t("animals.systemDefault")}</TableHead>
-                  <TableHead>{t("common.active")}</TableHead>
-                  <TableHead>{t("common.actions")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {(breeds as any[]).map((b) => (
-                  <TableRow key={b.id}>
-                    <TableCell>{b.name}</TableCell>
-                    <TableCell className="text-muted-foreground">{b.code ?? "-"}</TableCell>
-                    <TableCell>{b.is_system_default ? t("animals.systemDefaultYes") : t("animals.systemDefaultNo")}</TableCell>
-                    <TableCell>{b.active ? t("animals.activeYes") : t("animals.activeNo")}</TableCell>
-                    <TableCell className="flex items-center gap-3">
-                      <Button
-                        size="icon"
-                        variant="secondary"
-                        title={t("animals.rename")}
-                        aria-label={t("animals.rename")}
-                        disabled={b.is_system_default}
-                        onClick={() => openRename('breed', b.id, b.name)}
-                        className="h-10 w-10"
-                      >
-                        <Pencil className="h-5 w-5" />
-                      </Button>
-                      <Switch
-                        checked={b.active}
-                        onCheckedChange={(v) => updateBreedMut.mutate({ id: b.id, body: { active: v } })}
-                        disabled={b.is_system_default}
-                        title={b.active ? t("animals.deactivate") : t("animals.activate")}
-                        aria-label={b.active ? t("animals.deactivate") : t("animals.activate")}
-                        size="sm"
-                        className="data-[state=checked]:bg-success"
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {(!breeds || (breeds as any[]).length === 0) && (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-center text-muted-foreground">{t("animals.noBreeds")}</TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
+          {/* Rows instead of a table: the five columns did not fit a phone */}
+          <div className="divide-y divide-border rounded-md border border-border">
+            {(breeds as any[]).map((b) => (
+              <div key={b.id} className="flex items-center gap-3 px-3 py-2">
+                <div className="flex-1 min-w-0">
+                  <p className={`font-medium truncate ${b.active ? "" : "text-muted-foreground line-through"}`}>{b.name}</p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {[b.code, b.is_system_default ? t("animals.systemDefault") : null, b.active ? t("common.active") : t("common.inactive")]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  title={t("animals.rename")}
+                  aria-label={t("animals.rename")}
+                  disabled={b.is_system_default}
+                  onClick={() => openRename('breed', b.id, b.name)}
+                  className="h-10 w-10 shrink-0"
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+                <Switch
+                  checked={b.active}
+                  onCheckedChange={(v) => updateBreedMut.mutate({ id: b.id, body: { active: v } })}
+                  disabled={b.is_system_default}
+                  title={b.active ? t("animals.deactivate") : t("animals.activate")}
+                  aria-label={b.active ? t("animals.deactivate") : t("animals.activate")}
+                  size="sm"
+                  className="data-[state=checked]:bg-success shrink-0"
+                />
+              </div>
+            ))}
+            {(!breeds || (breeds as any[]).length === 0) && (
+              <p className="text-center text-muted-foreground py-4">{t("animals.noBreeds")}</p>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -184,51 +193,48 @@ export default function Catalogs() {
               <Button type="submit" className="w-full" disabled={createLotMut.isPending || !lotName.trim()}>{t("animals.addLot")}</Button>
             </div>
           </form>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("animals.lotName")}</TableHead>
-                  <TableHead>{t("common.active")}</TableHead>
-                  <TableHead>{t("animals.lotNotes")}</TableHead>
-                  <TableHead>{t("common.actions")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {(lots as any[]).map((l) => (
-                  <TableRow key={l.id}>
-                    <TableCell>{l.name}</TableCell>
-                    <TableCell>{l.active ? t("animals.activeYes") : t("animals.activeNo")}</TableCell>
-                    <TableCell className="text-muted-foreground">{l.notes ?? "-"}</TableCell>
-                    <TableCell className="flex items-center gap-3">
-                      <Button
-                        size="icon"
-                        variant="secondary"
-                        title={t("animals.rename")}
-                        aria-label={t("animals.rename")}
-                        onClick={() => openRename('lot', l.id, l.name)}
-                        className="h-10 w-10"
-                      >
-                        <Pencil className="h-5 w-5" />
-                      </Button>
-                      <Switch
-                        checked={l.active}
-                        onCheckedChange={(v) => updateLotMut.mutate({ id: l.id, body: { active: v } })}
-                        title={l.active ? t("animals.deactivate") : t("animals.activate")}
-                        aria-label={l.active ? t("animals.deactivate") : t("animals.activate")}
-                        size="sm"
-                        className="data-[state=checked]:bg-success"
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {(!lots || (lots as any[]).length === 0) && (
-                  <TableRow>
-                    <TableCell colSpan={4} className="text-center text-muted-foreground">{t("animals.noLots")}</TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
+          <div className="divide-y divide-border rounded-md border border-border">
+            {(lots as any[]).map((l) => (
+              <div key={l.id} className="flex items-center gap-2 px-3 py-2">
+                <div className="flex-1 min-w-0">
+                  <p className={`font-medium truncate ${l.active ? "" : "text-muted-foreground line-through"}`}>{l.name}</p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {[l.active ? t("common.active") : t("common.inactive"), l.notes].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  title={t("animals.rename")}
+                  aria-label={t("animals.rename")}
+                  onClick={() => openRename('lot', l.id, l.name)}
+                  className="h-10 w-10 shrink-0"
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  title={t("animals.deleteLot")}
+                  aria-label={t("animals.deleteLot")}
+                  onClick={() => setLotToDelete({ id: l.id, name: l.name })}
+                  className="h-10 w-10 shrink-0 text-destructive hover:text-destructive"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+                <Switch
+                  checked={l.active}
+                  onCheckedChange={(v) => updateLotMut.mutate({ id: l.id, body: { active: v } })}
+                  title={l.active ? t("animals.deactivate") : t("animals.activate")}
+                  aria-label={l.active ? t("animals.deactivate") : t("animals.activate")}
+                  size="sm"
+                  className="data-[state=checked]:bg-success shrink-0"
+                />
+              </div>
+            ))}
+            {(!lots || (lots as any[]).length === 0) && (
+              <p className="text-center text-muted-foreground py-4">{t("animals.noLots")}</p>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -251,6 +257,14 @@ export default function Catalogs() {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
+    <ConfirmDialog
+      open={!!lotToDelete}
+      onOpenChange={(o) => !o && setLotToDelete(null)}
+      title={t("animals.deleteLotTitle")}
+      description={lotToDelete ? t("animals.deleteLotDescription", { name: lotToDelete.name }) : undefined}
+      onConfirm={handleDeleteLot}
+    />
     </>
   );
 }

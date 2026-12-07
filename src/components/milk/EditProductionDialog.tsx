@@ -1,9 +1,14 @@
 import { useState, useEffect } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useToast } from "@/hooks/use-toast";
-import { useIsAdmin } from "@/hooks/useAuth";
-import { updateMilkProduction, type MilkProductionItem } from "@/services/milkProductions";
+import { usePermissions } from "@/hooks/usePermissions";
+import { deleteMilkProduction, updateMilkProduction, type MilkProductionItem } from "@/services/milkProductions";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import ShiftBadge from "@/components/milk/ShiftBadge";
+import { getApiErrorMessage } from "@/utils/errors";
+import { formatDateOnly, parseDecimal } from "@/utils/format";
+import { Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -16,8 +21,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { formatDate } from "@/utils/format";
 
 interface EditProductionDialogProps {
   open: boolean;
@@ -34,8 +37,8 @@ export default function EditProductionDialog({
 }: EditProductionDialogProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const isAdmin = useIsAdmin();
-  const queryClient = useQueryClient();
+  const perms = usePermissions();
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const [inputQuantity, setInputQuantity] = useState("");
   const [notes, setNotes] = useState("");
@@ -52,13 +55,33 @@ export default function EditProductionDialog({
       updateMilkProduction(production!.id, payload),
   });
 
-  if (!isAdmin || !production) return null;
+  if (!perms.editMilk || !production) return null;
+
+  const quantity = parseDecimal(inputQuantity);
+  const quantityInvalid = !Number.isFinite(quantity) || quantity <= 0;
+
+  const handleDelete = async () => {
+    try {
+      await deleteMilkProduction(production.id);
+      toast({ title: t("milk.productionDeleted") });
+      onOpenChange(false);
+      onSuccess?.();
+    } catch (err) {
+      toast({
+        title: t("milk.couldNotDeleteProduction"),
+        description: getApiErrorMessage(err, t("common.errorOccurred")),
+        variant: "destructive",
+      });
+      throw err;
+    }
+  };
 
   const handleSubmit = async () => {
+    if (quantityInvalid) return;
     try {
       await mutation.mutateAsync({
         version: production.version,
-        input_quantity: inputQuantity,
+        input_quantity: String(quantity),
         notes: notes || undefined,
       });
       toast({
@@ -67,17 +90,17 @@ export default function EditProductionDialog({
       });
       onOpenChange(false);
       onSuccess?.();
-    } catch {
+    } catch (err) {
       toast({
         title: t("milk.couldNotUpdateProduction"),
+        description: getApiErrorMessage(err, t("common.errorOccurred")),
         variant: "destructive",
       });
     }
   };
 
-  const shift = production.shift || "AM";
-
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
@@ -88,8 +111,8 @@ export default function EditProductionDialog({
         <div className="space-y-4">
           {/* Info */}
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span>{formatDate(production.date_time)}</span>
-            <Badge variant={shift === "AM" ? "default" : "secondary"}>{shift}</Badge>
+            <span>{formatDateOnly(production.date_time)}</span>
+            <ShiftBadge shift={production.shift} />
           </div>
 
           {/* Input quantity */}
@@ -98,11 +121,12 @@ export default function EditProductionDialog({
             <div className="flex items-center gap-2">
               <Input
                 id="edit-input-quantity"
-                type="number"
-                step="0.01"
-                min="0"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
                 value={inputQuantity}
                 onChange={(e) => setInputQuantity(e.target.value)}
+                aria-invalid={!!inputQuantity && quantityInvalid}
               />
               <span className="text-sm text-muted-foreground whitespace-nowrap">
                 {production.input_unit.toUpperCase()}
@@ -125,15 +149,35 @@ export default function EditProductionDialog({
           </div>
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t("milk.cancelLabel")}
-          </Button>
-          <Button onClick={handleSubmit} disabled={!inputQuantity || mutation.isPending}>
-            {mutation.isPending ? t("milk.saving") : t("milk.save")}
-          </Button>
+        <DialogFooter className="gap-2 sm:justify-between">
+          {perms.deleteMilk ? (
+            <Button variant="ghost" className="text-destructive hover:text-destructive sm:mr-auto" onClick={() => setConfirmDelete(true)}>
+              <Trash2 className="h-4 w-4 mr-2" />
+              {t("common.delete")}
+            </Button>
+          ) : <span />}
+          <div className="flex flex-col-reverse sm:flex-row gap-2">
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              {t("milk.cancelLabel")}
+            </Button>
+            <Button onClick={handleSubmit} disabled={quantityInvalid || mutation.isPending}>
+              {mutation.isPending ? t("milk.saving") : t("milk.save")}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    <ConfirmDialog
+      open={confirmDelete}
+      onOpenChange={setConfirmDelete}
+      title={t("milk.deleteProductionTitle")}
+      description={t("milk.deleteProductionDescription", {
+        date: formatDateOnly(production.date_time),
+        quantity: production.input_quantity,
+        unit: production.input_unit.toUpperCase(),
+      })}
+      onConfirm={handleDelete}
+    />
+    </>
   );
 }

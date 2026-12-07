@@ -223,6 +223,14 @@ export default {
   optional: "Opcional",
   noLots: "Sin lotes",
   renameLot: "Renombrar lote",
+  certificateFileDeleteTitle: "¿Eliminar este archivo del certificado?",
+  deleteLot: "Eliminar lote",
+  deleteLotTitle: "¿Eliminar este lote?",
+  deleteLotDescription:
+    "Se eliminará el lote «{{name}}». Solo se puede eliminar si no tiene animales; si los tiene, desactívalo.",
+  lotDeleted: "Lote eliminado",
+  couldNotDeleteLot: "No se pudo eliminar el lote",
+  lotHasAnimals: "El lote tiene animales asignados. Desactívalo en lugar de eliminarlo.",
   renameBreed: "Renombrar raza",
   newName: "Nuevo nombre",
   save: "Guardar",
@@ -323,7 +331,7 @@ export default {
   viewDam: "Ver madre",
   viewSire: "Ver padre",
   editGenealogyHint:
-    'Para editar la información genealógica, usa el botón "Editar Animal" arriba.',
+    'Para editar la información genealógica, usa el botón "Editar" arriba.',
   certificate: "Certificado",
   registryNumber: "Número de Registro",
   registryNumberExample: "Ej: HOL-123456",

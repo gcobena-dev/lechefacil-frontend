@@ -3,6 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useSemenStock, useDeleteSemenStock } from "@/hooks/useReproduction";
 import { useToast } from "@/hooks/use-toast";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { formatDateOnly } from "@/utils/format";
+import { getApiErrorMessage } from "@/utils/errors";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -33,13 +36,19 @@ export default function SemenInventory() {
   const total = data?.total ?? 0;
   const totalPages = Math.ceil(total / pageSize);
 
-  const handleDelete = async (id: string) => {
-    if (!window.confirm(t("reproduction.confirmDeleteStock"))) return;
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const handleDelete = (id: string) => setPendingDeleteId(id);
+  const confirmDelete = async () => {
     try {
-      await deleteMutation.mutateAsync(id);
+      await deleteMutation.mutateAsync(pendingDeleteId!);
       toast({ title: t("reproduction.stockDeleted") });
-    } catch {
-      toast({ title: "Error", variant: "destructive" });
+    } catch (err) {
+      toast({
+        title: t("common.error"),
+        description: getApiErrorMessage(err, t("common.errorOccurred")),
+        variant: "destructive",
+      });
+      throw err;
     }
   };
 
@@ -47,7 +56,7 @@ export default function SemenInventory() {
     <div className="space-y-4 p-4 md:p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/reproduction")}>
+          <Button variant="ghost" size="icon" onClick={() => navigate("/reproduction")} aria-label={t("common.back")}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-xl font-bold">{t("reproduction.semenStock")}</h1>
@@ -119,7 +128,7 @@ export default function SemenInventory() {
                     </TableCell>
                     <TableCell>
                       {stock.purchase_date
-                        ? new Date(stock.purchase_date).toLocaleDateString()
+                        ? formatDateOnly(stock.purchase_date)
                         : "-"}
                     </TableCell>
                     <TableCell>
@@ -226,6 +235,13 @@ export default function SemenInventory() {
           )}
         </>
       )}
+      <ConfirmDialog
+        open={!!pendingDeleteId}
+        onOpenChange={(o) => !o && setPendingDeleteId(null)}
+        title={t("reproduction.deleteStockTitle")}
+        description={t("reproduction.confirmDeleteStock")}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

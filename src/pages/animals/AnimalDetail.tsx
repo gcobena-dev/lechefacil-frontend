@@ -62,8 +62,9 @@ import { listAnimalPhotos } from "@/services/animals";
 import { useMemo, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { listMilkProductionsPaginated, type MilkProductionListResponse, type MilkProductionItem } from "@/services/milkProductions";
-import { useIsAdmin } from "@/hooks/useAuth";
+import { usePermissions } from "@/hooks/usePermissions";
 import EditProductionDialog from "@/components/milk/EditProductionDialog";
+import ShiftBadge from "@/components/milk/ShiftBadge";
 import { useAnimalEvents } from "@/hooks/useAnimalEvents";
 import { useAnimalLactations } from "@/hooks/useAnimalLactations";
 import EventTimelineCard from "@/components/animals/EventTimelineCard";
@@ -99,7 +100,7 @@ export default function AnimalDetail() {
   const [page, setPage] = useState<number>(0);
   const [registerEventOpen, setRegisterEventOpen] = useState(false);
   const [editingProduction, setEditingProduction] = useState<MilkProductionItem | null>(null);
-  const isAdmin = useIsAdmin();
+  const canEditMilk = usePermissions().editMilk;
   const queryClient = useQueryClient();
   // Events pagination
   const [eventsPageSize, setEventsPageSize] = useState<number>(10);
@@ -705,7 +706,7 @@ export default function AnimalDetail() {
                               <TableHead>{t('animals.litersHeader')}</TableHead>
                               <TableHead>{t('animals.pricePerLiterHeader')}</TableHead>
                               <TableHead>{t('animals.amountHeader')}</TableHead>
-                              {isAdmin && <TableHead className="w-10"></TableHead>}
+                              {canEditMilk && <TableHead className="w-10"></TableHead>}
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -720,19 +721,18 @@ export default function AnimalDetail() {
                                   <TableRow key={record.id}>
                                     <TableCell>{formatDateOnly(record.date_time)}</TableCell>
                                     <TableCell>
-                                      <Badge variant={shift === 'AM' ? 'default' : 'secondary'}>
-                                        {shift}
-                                      </Badge>
+                                      <ShiftBadge shift={shift} />
                                     </TableCell>
                                     <TableCell>{record.input_quantity} {record.input_unit.toUpperCase()}</TableCell>
                                     <TableCell className="font-medium">{parseFloat(record.volume_l).toFixed(1)}L</TableCell>
                                     <TableCell>{formatCurrency(price)}</TableCell>
                                     <TableCell className="font-medium">{formatCurrency(amount)}</TableCell>
-                                    {isAdmin && (
+                                    {canEditMilk && (
                                       <TableCell>
                                         <Button
                                           variant="ghost"
                                           size="icon"
+                                          aria-label={t("common.edit")}
                                           className="h-8 w-8"
                                           onClick={() => setEditingProduction(record)}
                                         >
@@ -762,15 +762,14 @@ export default function AnimalDetail() {
                               <div className="flex justify-between items-start mb-3">
                                 <div>
                                   <div className="font-medium">{formatDateOnly(record.date_time)}</div>
-                                  <Badge variant={shift === 'AM' ? 'default' : 'secondary'} className="mt-1">
-                                    {shift}
-                                  </Badge>
+                                  <ShiftBadge shift={shift} className="mt-1" />
                                 </div>
                                 <div className="flex items-start gap-2">
-                                  {isAdmin && (
+                                  {canEditMilk && (
                                     <Button
                                       variant="ghost"
                                       size="icon"
+                                          aria-label={t("common.edit")}
                                       className="h-8 w-8"
                                       onClick={() => setEditingProduction(record)}
                                     >

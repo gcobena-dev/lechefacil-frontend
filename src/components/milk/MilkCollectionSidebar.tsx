@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useTenantSettings } from "@/hooks/useTenantSettings";
-import { useIsAdmin } from "@/hooks/useAuth";
+import { usePermissions } from "@/hooks/usePermissions";
 import { getLocalDateString as toLocalDate } from "@/utils/dateUtils";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -19,6 +19,7 @@ import { getAnimalImageUrl } from "@/utils/animals";
 import { AnimalPhotoLightbox } from "@/components/animals/AnimalPhotoLightbox";
 import { useNavigate } from "react-router-dom";
 import EditProductionDialog from "@/components/milk/EditProductionDialog";
+import ShiftBadge from "@/components/milk/ShiftBadge";
 import EditDeliveryDialog from "@/components/milk/EditDeliveryDialog";
 
 interface RecentEntry {
@@ -89,7 +90,7 @@ export default function MilkCollectionSidebar({
 }: MilkCollectionSidebarProps) {
   const { t } = useTranslation();
   const { data: tenantSettings } = useTenantSettings();
-  const isAdmin = useIsAdmin();
+  const canEditMilk = usePermissions().editMilk;
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [editingProduction, setEditingProduction] = useState<MilkProductionItem | null>(null);
@@ -380,7 +381,7 @@ export default function MilkCollectionSidebar({
                       {/* Controles y monto */}
                       <div className="mt-2 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
-                          <Badge variant={shift === 'AM' ? 'default' : 'secondary'} className="shrink-0">{shift}</Badge>
+                          <ShiftBadge shift={shift} />
                           {p.__pending && (
                             <Badge
                               variant={p.__pendingStatus === 'pending' ? 'outline' : 'destructive'}
@@ -390,11 +391,12 @@ export default function MilkCollectionSidebar({
                               {t('offline.pendingBadge')}
                             </Badge>
                           )}
-                          {isAdmin && p.id && p.version !== undefined && (
+                          {canEditMilk && p.id && p.version !== undefined && (
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-7 w-7"
+                              className="h-9 w-9"
+                              aria-label={t("common.edit")}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setEditingProduction({
@@ -456,11 +458,12 @@ export default function MilkCollectionSidebar({
                   <div className="flex items-start justify-between gap-3">
                     <p className="font-medium text-sm wrap-break-word flex-1 min-w-0">{delivery.buyer}</p>
                     <div className="flex items-center gap-1 shrink-0">
-                      {isAdmin && (
+                      {canEditMilk && (
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7"
+                          className="h-9 w-9"
+                          aria-label={t("common.edit")}
                           onClick={() => {
                             setEditingDeliveryBuyerName(delivery.buyer);
                             setEditingDelivery({

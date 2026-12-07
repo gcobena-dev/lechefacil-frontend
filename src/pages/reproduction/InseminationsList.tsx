@@ -24,16 +24,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { getApiErrorMessage } from "@/utils/errors";
+import { formatDateOnly } from "@/utils/format";
 import { ArrowLeft, ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { PregnancyCheckDialog } from "@/components/reproduction/PregnancyCheckDialog";
 import EditInseminationDialog from "@/components/reproduction/EditInseminationDialog";
@@ -191,11 +184,11 @@ export default function InseminationsList() {
             {/* Pagination Controls - Desktop */}
             <div className="flex items-center justify-between border-b pb-4 mb-4">
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">Mostrando {items.length === 0 ? 0 : (page * pageSize) + 1} - {Math.min((page + 1) * pageSize, total)} de {total}</span>
+                <span className="text-sm text-muted-foreground">{t("common.showingRange", { from: items.length === 0 ? 0 : (page * pageSize) + 1, to: Math.min((page + 1) * pageSize, total), total })}</span>
               </div>
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground">Por página</span>
+                  <span className="text-sm text-muted-foreground">{t("common.perPage")}</span>
                   <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(parseInt(v, 10)); setPage(0); }}>
                     <SelectTrigger className="w-[100px]">
                       <SelectValue placeholder="20" />
@@ -249,7 +242,7 @@ export default function InseminationsList() {
                       </TableCell>
                       <TableCell>{ins.sire_name || "-"}</TableCell>
                       <TableCell>
-                        {new Date(ins.service_date).toLocaleDateString()}
+                        {formatDateOnly(ins.service_date)}
                       </TableCell>
                       <TableCell>{t(`reproduction.method${ins.method}`)}</TableCell>
                       <TableCell>{ins.technician || "-"}</TableCell>
@@ -261,7 +254,7 @@ export default function InseminationsList() {
                       <TableCell className="text-center">{daysSince}d</TableCell>
                       <TableCell className="text-center">
                         {ins.expected_calving_date
-                          ? new Date(ins.expected_calving_date).toLocaleDateString()
+                          ? formatDateOnly(ins.expected_calving_date)
                           : "-"}
                       </TableCell>
                       <TableCell>
@@ -322,11 +315,11 @@ export default function InseminationsList() {
               <CardContent className="p-4">
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Mostrando {items.length === 0 ? 0 : (page * pageSize) + 1} - {Math.min((page + 1) * pageSize, total)} de {total}</span>
+                    <span className="text-sm text-muted-foreground">{t("common.showingRange", { from: items.length === 0 ? 0 : (page * pageSize) + 1, to: Math.min((page + 1) * pageSize, total), total })}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm text-muted-foreground">Por página</span>
+                      <span className="text-sm text-muted-foreground">{t("common.perPage")}</span>
                       <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(parseInt(v, 10)); setPage(0); }}>
                         <SelectTrigger className="w-[100px]">
                           <SelectValue placeholder="20" />
@@ -369,7 +362,7 @@ export default function InseminationsList() {
                           {ins.animal_tag || "-"}{ins.animal_name ? ` - ${ins.animal_name}` : ""}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(ins.service_date).toLocaleDateString()} -{" "}
+                          {formatDateOnly(ins.service_date)} -{" "}
                           {t(`reproduction.method${ins.method}`)}
                         </p>
                         {ins.sire_name && (
@@ -451,34 +444,25 @@ export default function InseminationsList() {
         insemination={editingInsemination}
       />
 
-      <AlertDialog open={!!deletingId} onOpenChange={(open) => { if (!open) setDeletingId(null); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("reproduction.deleteInsemination")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("reproduction.confirmDeleteInsemination")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("reproduction.cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={async () => {
-                if (!deletingId) return;
-                try {
-                  await deleteMutation.mutateAsync(deletingId);
-                  toast({ title: t("reproduction.inseminationDeleted") });
-                } catch {
-                  toast({ title: t("reproduction.inseminationDeleted"), variant: "destructive" });
-                }
-                setDeletingId(null);
-              }}
-            >
-              {t("reproduction.delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={!!deletingId}
+        onOpenChange={(open) => { if (!open) setDeletingId(null); }}
+        title={t("reproduction.deleteInsemination")}
+        description={t("reproduction.confirmDeleteInsemination")}
+        onConfirm={async () => {
+          try {
+            await deleteMutation.mutateAsync(deletingId!);
+            toast({ title: t("reproduction.inseminationDeleted") });
+          } catch (err) {
+            toast({
+              title: t("reproduction.couldNotDeleteInsemination"),
+              description: getApiErrorMessage(err, t("common.errorOccurred")),
+              variant: "destructive",
+            });
+            throw err;
+          }
+        }}
+      />
     </div>
   );
 }

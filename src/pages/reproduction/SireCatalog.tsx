@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useSires, useDeleteSire } from "@/hooks/useReproduction";
 import { useToast } from "@/hooks/use-toast";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { getApiErrorMessage } from "@/utils/errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -46,13 +48,19 @@ export default function SireCatalog() {
   const total = data?.total ?? 0;
   const totalPages = Math.ceil(total / pageSize);
 
-  const handleDelete = async (id: string) => {
-    if (!window.confirm(t("reproduction.confirmDeleteSire"))) return;
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const handleDelete = (id: string) => setPendingDeleteId(id);
+  const confirmDelete = async () => {
     try {
-      await deleteMutation.mutateAsync(id);
+      await deleteMutation.mutateAsync(pendingDeleteId!);
       toast({ title: t("reproduction.sireDeleted") });
-    } catch {
-      toast({ title: "Error", variant: "destructive" });
+    } catch (err) {
+      toast({
+        title: t("common.error"),
+        description: getApiErrorMessage(err, t("common.errorOccurred")),
+        variant: "destructive",
+      });
+      throw err;
     }
   };
 
@@ -60,7 +68,7 @@ export default function SireCatalog() {
     <div className="space-y-4 p-4 md:p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/reproduction")}>
+          <Button variant="ghost" size="icon" onClick={() => navigate("/reproduction")} aria-label={t("common.back")}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-xl font-bold">{t("reproduction.sireCatalog")}</h1>
@@ -107,11 +115,11 @@ export default function SireCatalog() {
             {/* Pagination Controls - Desktop */}
             <div className="flex items-center justify-between border-b pb-4 mb-4">
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">Mostrando {items.length === 0 ? 0 : (page * pageSize) + 1} - {Math.min((page + 1) * pageSize, total)} de {total}</span>
+                <span className="text-sm text-muted-foreground">{t("common.showingRange", { from: items.length === 0 ? 0 : (page * pageSize) + 1, to: Math.min((page + 1) * pageSize, total), total })}</span>
               </div>
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground">Por página</span>
+                  <span className="text-sm text-muted-foreground">{t("common.perPage")}</span>
                   <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(parseInt(v, 10)); setPage(0); }}>
                     <SelectTrigger className="w-[100px]">
                       <SelectValue placeholder="20" />
@@ -205,11 +213,11 @@ export default function SireCatalog() {
               <CardContent className="p-4">
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Mostrando {items.length === 0 ? 0 : (page * pageSize) + 1} - {Math.min((page + 1) * pageSize, total)} de {total}</span>
+                    <span className="text-sm text-muted-foreground">{t("common.showingRange", { from: items.length === 0 ? 0 : (page * pageSize) + 1, to: Math.min((page + 1) * pageSize, total), total })}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm text-muted-foreground">Por página</span>
+                      <span className="text-sm text-muted-foreground">{t("common.perPage")}</span>
                       <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(parseInt(v, 10)); setPage(0); }}>
                         <SelectTrigger className="w-[100px]">
                           <SelectValue placeholder="20" />
@@ -276,6 +284,13 @@ export default function SireCatalog() {
           </div>
         </>
       )}
+      <ConfirmDialog
+        open={!!pendingDeleteId}
+        onOpenChange={(o) => !o && setPendingDeleteId(null)}
+        title={t("reproduction.deleteSireTitle")}
+        description={t("reproduction.confirmDeleteSire")}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }
