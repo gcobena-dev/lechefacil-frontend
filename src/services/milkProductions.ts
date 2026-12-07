@@ -15,6 +15,10 @@ export interface MilkProductionItem {
   amount?: string | null;
   notes?: string | null;
   version: number;
+  /** Business day (Ecuador) of the record. */
+  date?: string;
+  /** The cow was in milk withdrawal that day: this milk is discarded, not sold. */
+  in_withdrawal?: boolean;
 }
 
 export interface MilkProductionListResponse {

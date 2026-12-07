@@ -57,6 +57,8 @@ interface RegisterEventDialogProps {
   animalBreedVariant?: string;
   animalLotId?: string | null;
   animalStatusCode?: string | null;
+  /** Opens with this event type already chosen (e.g. dry-off from "Hoy"). */
+  initialType?: EventType;
 }
 
 const EVENT_TYPES: { value: EventType; labelKey: string; descriptionKey: string }[] = [
@@ -79,10 +81,11 @@ export default function RegisterEventDialog({
   animalBreedVariant,
   animalLotId,
   animalStatusCode,
+  initialType,
 }: RegisterEventDialogProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const [selectedType, setSelectedType] = useState<EventType | null>(null);
+  const [selectedType, setSelectedType] = useState<EventType | null>(initialType ?? null);
   const { mutate: registerEvent, isPending } = useRegisterAnimalEvent(animalId);
 
   // Fetch breeds
@@ -117,7 +120,7 @@ export default function RegisterEventDialog({
 
   const form = useForm({
     defaultValues: {
-      type: "",
+      type: (initialType ?? "") as string,
       occurred_at: getLocalDateTimeInputValue(),
       // Common fields
       notes: "",

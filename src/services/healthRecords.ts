@@ -15,6 +15,7 @@ export interface HealthRecordResponse {
   duration_days?: number | null;
   withdrawal_days?: number | null;
   withdrawal_until?: string | null;
+  protocol_id?: string | null;
   created_at: string;
   updated_at: string;
   version: number;
@@ -38,6 +39,8 @@ export interface CreateHealthRecordPayload {
   medication?: string | null;
   duration_days?: number | null;
   withdrawal_days?: number | null;
+  /** Health protocol this application belongs to. */
+  protocol_id?: string | null;
 }
 
 export interface UpdateHealthRecordPayload {
@@ -179,4 +182,21 @@ export async function listAllHerdHealthRecords(
     if (res.items.length < limit || out.length >= res.total) break;
   }
   return out;
+}
+
+export interface BulkHealthRecordPayload extends CreateHealthRecordPayload {
+  animal_ids?: string[];
+  /** Every active animal of the lot. */
+  lot_id?: string | null;
+}
+
+/**
+ * Same health event for many animals at once (all or nothing). A 422 carries
+ * `details.invalid_animals: [{animal_id, message: not_found|inactive}]`.
+ */
+export async function createHealthRecordsBulk(payload: BulkHealthRecordPayload) {
+  return apiFetch<{ created: number; items: HealthRecordResponse[] }>(
+    "/api/v1/health-records/bulk",
+    { method: "POST", withAuth: true, withTenant: true, body: payload }
+  );
 }

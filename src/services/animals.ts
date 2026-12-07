@@ -1,5 +1,6 @@
 import { apiFetch } from "./client";
 import {
+  AnimalSummary,
   AnimalResponse,
   AnimalsListResponse,
   AnimalStatusResponse,
@@ -21,6 +22,8 @@ export async function listAnimals(params?: {
   sex?: string[];
   labels?: string[];
   in_milk_withdrawal?: boolean;
+  /** Reproductive statuses (computed live by the API). */
+  repro_status?: string[];
 }) {
   const csv = (a?: string[]) => (a && a.length ? a.join(",") : undefined);
   return apiFetch<AnimalsListResponse>("/api/v1/animals/", {
@@ -40,6 +43,7 @@ export async function listAnimals(params?: {
       sex: csv(params?.sex),
       labels: csv(params?.labels),
       in_milk_withdrawal: params?.in_milk_withdrawal,
+      repro_status: csv(params?.repro_status),
     },
   });
 }
@@ -77,6 +81,15 @@ export async function getAnimal(id: string) {
   return apiFetch<AnimalResponse>(`/api/v1/animals/${id}`, {
     withAuth: true,
     withTenant: true,
+  });
+}
+
+/** Reproductive status, days in milk, key dates and alerts of one animal. */
+export async function getAnimalSummary(id: string, date?: string) {
+  return apiFetch<AnimalSummary>(`/api/v1/animals/${id}/summary`, {
+    withAuth: true,
+    withTenant: true,
+    query: { date },
   });
 }
 

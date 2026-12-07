@@ -62,3 +62,32 @@ export async function deleteMilkDelivery(id: string) {
     withTenant: true,
   });
 }
+
+/** Litres come as decimal strings ("12.50"); read them with Number(). */
+type Liters = number | string;
+
+export interface ReconciliationRow {
+  date: string;
+  produced: Liters;
+  discarded_withdrawal: Liters;
+  sellable: Liters;
+  delivered: Liters;
+  /** sellable − delivered: above 0 is sellable milk that was not delivered. */
+  difference: Liters;
+}
+
+export interface ReconciliationResponse {
+  date_from: string;
+  date_to: string;
+  days: ReconciliationRow[];
+  totals: Omit<ReconciliationRow, "date">;
+}
+
+/** Produced vs discarded (withdrawal) vs delivered, day by day (max 366 days). */
+export async function getMilkReconciliation(params: { date_from: string; date_to: string }) {
+  return apiFetch<ReconciliationResponse>("/api/v1/milk-deliveries/reconciliation", {
+    withAuth: true,
+    withTenant: true,
+    query: params,
+  });
+}

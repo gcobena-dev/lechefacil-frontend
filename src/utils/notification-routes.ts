@@ -41,6 +41,13 @@ export function getNotificationRoute(
 ): string | null {
   const { type, data } = notification;
 
+  // Scheduled alerts tell where to go themselves (data.route, e.g.
+  // "/animals/<id>" for one cow or "/health" for several).
+  const explicit = (data as { route?: unknown } | undefined)?.route;
+  if (typeof explicit === "string" && explicit.startsWith("/") && !explicit.startsWith("//")) {
+    return explicit === "/settings" && type === "scale_unsynced" ? "/settings?tab=dispositivos" : explicit;
+  }
+
   switch (type) {
     // ==================== PRODUCCIÓN DE LECHE ====================
     case "production_recorded":
@@ -164,6 +171,8 @@ export function getNotificationBadgeVariant(
     case "vaccination_due":
     case "semen_stock_low":
     case "pregnancy_check_due":
+    case "health_protocol_due":
+    case "milking_not_recorded":
       return "destructive";
 
     case "pregnancy_check_recorded": {
@@ -252,6 +261,13 @@ export function getNotificationTypeLabel(type: string): string {
     semen_stock_low: "Stock de semen bajo",
     pregnancy_check_due: "Chequeos pendientes",
     calving_expected_soon: "Parto próximo",
+    withdrawal_ending: "Fin de retiro",
+    health_protocol_due: "Protocolo por aplicar",
+    dry_off_due: "Secado",
+    heat_expected: "Celo esperado",
+    open_too_long: "Días abiertos",
+    scale_unsynced: "Balanza sin sincronizar",
+    milking_not_recorded: "Ordeño sin registrar",
   };
 
   return labels[type] || type;

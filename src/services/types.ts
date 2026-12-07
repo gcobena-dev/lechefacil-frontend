@@ -111,6 +111,46 @@ export interface AnimalResponse {
   /** Milk withdrawal computed live by the API from the health records. */
   in_milk_withdrawal?: boolean;
   withdrawal_until?: string | null;
+  /** Reproductive status computed live (null for males). */
+  repro_status?: ReproStatus | null;
+  /** Days in milk of the open lactation (null when dry, heifer or male). */
+  days_in_milk?: number | null;
+  lactation_number?: number | null;
+}
+
+export type ReproStatus =
+  | "NOVILLA"
+  | "VACIA"
+  | "SERVIDA"
+  | "PRENADA"
+  | "SECA"
+  | "FRESCA"
+  | "DESCARTE";
+
+export type UdderClassification = "SANA" | "INFECTADA" | "CRONICA" | "CURADA";
+
+/** GET /animals/{id}/summary: the cow card, computed live. */
+export interface AnimalSummary {
+  animal_id: UUID;
+  date: string;
+  repro_status: ReproStatus | null;
+  days_in_milk: number | null;
+  lactation_number: number | null;
+  lactation_id: UUID | null;
+  last_calving_date: string | null;
+  last_service_id: UUID | null;
+  last_service_date: string | null;
+  last_service_status: "PENDING" | "CONFIRMED" | "OPEN" | "LOST" | null;
+  days_since_service: number | null;
+  pregnant: boolean;
+  expected_calving_date: string | null;
+  dry_off_date: string | null;
+  next_heat_date: string | null;
+  in_milk_withdrawal: boolean;
+  withdrawal_until: string | null;
+  udder_status: UdderClassification | null;
+  last_udder_test_on: string | null;
+  last_weight: number | null;
 }
 
 export interface AnimalsListResponse {

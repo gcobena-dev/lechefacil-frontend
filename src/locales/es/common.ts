@@ -39,7 +39,7 @@ export default {
   info: "Información",
 
   // Navegación
-  home: "Inicio",
+  home: "Hoy",
   dashboard: "Inicio",
   navMenu: "Menú",
   openMenu: "Abrir menú",

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Milk, Truck } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -25,7 +26,8 @@ export default function MilkCollect() {
   const { toast } = useToast();
   const { online } = useConnectivity();
   const perms = usePermissions();
-  const [activeTab, setActiveTab] = useState("production");
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(() => (searchParams.get("tab") === "delivery" ? "delivery" : "production"));
   const [ocrResetKey, setOcrResetKey] = useState<number>(0);
 
   // Get initial form data and billing
@@ -47,7 +49,10 @@ export default function MilkCollect() {
     updateAnimalQuantity,
     resetDeliveryForm,
     resetProductionForm
-  } = useMilkCollectionForm(initialData.billing);
+  } = useMilkCollectionForm(initialData.billing, {
+    shift: searchParams.get("shift"),
+    date: searchParams.get("date"),
+  });
 
   // Get updated data based on current form values
   const {

@@ -44,10 +44,17 @@ export function rememberShift(shift: string) {
   }
 }
 
-export function useMilkCollectionForm(billing?: any) {
+export function useMilkCollectionForm(
+  billing?: any,
+  /** From the URL (e.g. "Registrar ordeño de la tarde" on Hoy). */
+  preset?: { shift?: string | null; date?: string | null }
+) {
   const [formData, setFormData] = useState<MilkCollectionFormData>(() => ({
-    date: getTodayLocalDateString(),
-    shift: initialShift(),
+    date:
+      preset?.date && /^\d{4}-\d{2}-\d{2}$/.test(preset.date) && preset.date <= getTodayLocalDateString()
+        ? preset.date
+        : getTodayLocalDateString(),
+    shift: preset?.shift === "AM" || preset?.shift === "PM" ? preset.shift : initialShift(),
     animalId: "",
     inputValue: "",
     inputUnit: "L",

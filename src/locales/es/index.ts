@@ -12,6 +12,9 @@ import reproduction from "./reproduction";
 import devices from "./devices";
 import offline from "./offline";
 import accessRequests from "./accessRequests";
+import today from "./today";
+import udder from "./udder";
+import protocols from "./protocols";
 
 export default {
   common,
@@ -28,4 +31,7 @@ export default {
   devices,
   offline,
   accessRequests,
+  today,
+  udder,
+  protocols,
 };

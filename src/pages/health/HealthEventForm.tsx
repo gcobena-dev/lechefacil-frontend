@@ -26,7 +26,12 @@ export default function HealthEventForm() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [animalId, setAnimalId] = useState(searchParams.get("animal") ?? "");
-  const [type, setType] = useState<HealthEventType | null>(null);
+  const [type, setType] = useState<HealthEventType | null>(() => {
+    const requested = searchParams.get("type");
+    return requested && ["VACCINATION", "TREATMENT", "VET_OBSERVATION", "EMERGENCY"].includes(requested)
+      ? (requested as HealthEventType)
+      : null;
+  });
 
   return (
     <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto">

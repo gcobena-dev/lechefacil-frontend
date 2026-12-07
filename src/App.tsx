@@ -24,7 +24,7 @@ import ResetPassword from "./pages/auth/ResetPassword";
 import SetPassword from "./pages/auth/SetPassword";
 
 // Dashboard pages
-import Dashboard from "./pages/dashboard/Dashboard";
+import Today from "./pages/dashboard/Today";
 import Reports from "./pages/dashboard/Reports";
 
 // Animal pages
@@ -97,8 +97,8 @@ const App = () => (
         <SessionExpiredHandler />
         <Routes>
           <Route path="/" element={<RequireAuth><RequireTenant><RequirePasswordChange><AppLayout /></RequirePasswordChange></RequireTenant></RequireAuth>}>
-            <Route index element={<Dashboard />} />
-            <Route path="dashboard" element={<Dashboard />} />
+            <Route index element={<Today />} />
+            <Route path="dashboard" element={<Today />} />
             <Route path="animals" element={<Animals />} />
             <Route path="animals/new" element={<AnimalForm />} />
             <Route path="animals/:id" element={<AnimalDetail />} />
