@@ -1,5 +1,9 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import ProtocolsDuePanel from "@/components/health/ProtocolsDuePanel";
+import HealthProtocolsPanel from "@/components/health/HealthProtocolsPanel";
+import MastitisPanel from "@/components/health/MastitisPanel";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,7 +14,7 @@ import SearchableAnimalSelect from "@/components/milk/SearchableAnimalSelect";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, AlertTriangle, Syringe, Stethoscope, Pencil, Heart, RefreshCw, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, AlertTriangle, Syringe, Stethoscope, Pencil, Heart, RefreshCw, X, ChevronLeft, ChevronRight, Users, History, CalendarCheck, ClipboardList, Droplets } from "lucide-react";
 import { FloatingActionButton } from "@/components/ui/floating-action-button";
 import {
   listAllHerdHealthRecords,
@@ -23,23 +27,15 @@ import { getTodayLocalDateString, getTodayPlusDaysLocalDateString, toDate } from
 import { useTranslation } from "@/hooks/useTranslation";
 import { usePermissions } from "@/hooks/usePermissions";
 import { getApiErrorMessage } from "@/utils/errors";
+import { HEALTH_TYPE_BADGE, HEALTH_TYPE_KEYS } from "@/components/health/healthTypes";
 
 type Period = "30" | "90" | "365" | "all";
+const TABS = ["history", "due", "protocols", "mastitis"] as const;
+type HealthTab = (typeof TABS)[number];
 const PAGE = 25;
 
-const TYPE_KEYS: Record<HealthEventType, string> = {
-  VACCINATION: "health.vaccination",
-  TREATMENT: "health.treatment",
-  VET_OBSERVATION: "health.vetObservation",
-  EMERGENCY: "health.emergency",
-};
-
-const TYPE_BADGE: Record<HealthEventType, string> = {
-  VACCINATION: "bg-info/10 text-info border-info/20",
-  TREATMENT: "bg-warning/15 text-warning border-warning/25",
-  VET_OBSERVATION: "bg-muted text-foreground border-border",
-  EMERGENCY: "bg-destructive/10 text-destructive border-destructive/20",
-};
+const TYPE_KEYS = HEALTH_TYPE_KEYS;
+const TYPE_BADGE = HEALTH_TYPE_BADGE;
 
 function animalLabel(r: HerdHealthRecord) {
   if (!r.animal) return "-";
@@ -54,6 +50,10 @@ export default function Health() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const perms = usePermissions();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get("tab") as HealthTab | null;
+  const tab: HealthTab = requestedTab && TABS.includes(requestedTab) ? requestedTab : "history";
+  const changeTab = (v: string) => setSearchParams(v === "history" ? {} : { tab: v }, { replace: true });
   const [period, setPeriod] = useState<Period>("90");
   const [type, setType] = useState<"all" | HealthEventType>("all");
   const [animalId, setAnimalId] = useState("");
@@ -148,12 +148,20 @@ export default function Health() {
           <p className="text-muted-foreground text-sm sm:text-base">{t("health.pageSubtitle")}</p>
         </div>
         {perms.writeHealth && (
-          <Button asChild className="hidden md:inline-flex">
-            <Link to="/health/new">
-              <Plus className="mr-2 h-4 w-4" />
-              {t("health.newEvent")}
-            </Link>
-          </Button>
+          <div className="flex shrink-0 gap-2">
+            <Button asChild variant="outline" title={t("health.bulkEventLong")}>
+              <Link to="/health/bulk">
+                <Users className="h-4 w-4 sm:mr-2" />
+                <span className="sr-only sm:not-sr-only">{t("health.bulkEvent")}</span>
+              </Link>
+            </Button>
+            <Button asChild className="hidden md:inline-flex">
+              <Link to="/health/new">
+                <Plus className="mr-2 h-4 w-4" />
+                {t("health.newEvent")}
+              </Link>
+            </Button>
+          </div>
         )}
       </div>
 
@@ -173,6 +181,63 @@ export default function Health() {
         ))}
       </div>
 
+      <Tabs value={tab} onValueChange={changeTab} className="space-y-4">
+        <TabsList className="w-full flex-nowrap justify-start overflow-x-auto h-auto">
+          <TabsTrigger value="history" className="flex shrink-0 items-center gap-1.5">
+            <History className="h-4 w-4" />
+            {t("health.tabHistory")}
+          </TabsTrigger>
+          <TabsTrigger value="due" className="flex shrink-0 items-center gap-1.5">
+            <CalendarCheck className="h-4 w-4" />
+            {t("protocols.dueTab")}
+          </TabsTrigger>
+          <TabsTrigger value="protocols" className="flex shrink-0 items-center gap-1.5">
+            <ClipboardList className="h-4 w-4" />
+            {t("protocols.tab")}
+          </TabsTrigger>
+          <TabsTrigger value="mastitis" className="flex shrink-0 items-center gap-1.5">
+            <Droplets className="h-4 w-4" />
+            {t("udder.herdTitle")}
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="due" className="mt-0">
+          <Card>
+            <CardHeader className="px-3 pb-3 sm:px-6">
+              <CardTitle className="text-lg">{t("protocols.dueTitle")}</CardTitle>
+              <p className="text-sm text-muted-foreground">{t("protocols.dueSubtitle")}</p>
+            </CardHeader>
+            <CardContent className="px-3 sm:px-6">
+              <ProtocolsDuePanel />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="protocols" className="mt-0">
+          <Card>
+            <CardHeader className="px-3 pb-3 sm:px-6">
+              <CardTitle className="text-lg">{t("protocols.title")}</CardTitle>
+              <p className="text-sm text-muted-foreground">{t("protocols.subtitle")}</p>
+            </CardHeader>
+            <CardContent className="px-3 sm:px-6">
+              <HealthProtocolsPanel />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="mastitis" className="mt-0">
+          <Card>
+            <CardHeader className="px-3 pb-3 sm:px-6">
+              <CardTitle className="text-lg">{t("udder.herdTitle")}</CardTitle>
+              <p className="text-sm text-muted-foreground">{t("udder.herdSubtitle")}</p>
+            </CardHeader>
+            <CardContent className="px-3 sm:px-6">
+              <MastitisPanel />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="history" className="mt-0">
       <Card>
         <CardHeader className="space-y-3">
           <CardTitle className="text-lg">{t("health.herdHistory")}</CardTitle>
@@ -373,6 +438,8 @@ export default function Health() {
           )}
         </CardContent>
       </Card>
+        </TabsContent>
+      </Tabs>
 
       {perms.writeHealth && <FloatingActionButton to="/health/new" ariaLabel={t("health.newEvent")} />}
     </div>
