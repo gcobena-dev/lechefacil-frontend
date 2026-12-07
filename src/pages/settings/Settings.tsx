@@ -4,6 +4,7 @@ import { Settings as SettingsIcon, Users, Building2, Layers3, DollarSign, Smartp
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SettingsUsers from "./SettingsUsers";
 import TenantSettings from "@/components/settings/TenantSettings";
+import BreedingSettingsCard from "@/components/settings/BreedingSettingsCard";
 import Catalogs from "@/components/settings/Catalogs";
 import MilkPrices from "@/pages/milk/MilkPrices";
 import DeviceSettings from "@/components/settings/DeviceSettings";
@@ -84,8 +85,9 @@ export default function Settings() {
               </TabsContent>
             )}
             {perms.manageFarm && (
-              <TabsContent value="tenant" className="mt-6">
+              <TabsContent value="tenant" className="mt-6 space-y-6">
                 <TenantSettings />
+                <BreedingSettingsCard />
               </TabsContent>
             )}
             {perms.manageCatalogs && (

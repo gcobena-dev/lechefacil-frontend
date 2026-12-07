@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ReproStatusBadge, UdderStatusBadge } from "@/components/animals/ReproStatusBadge";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getAnimalSummary } from "@/services/animals";
-import { formatDateOnly } from "@/utils/format";
+import { formatDateOnly, formatNumber } from "@/utils/format";
 import { getTodayLocalDateString, toDate } from "@/utils/dateUtils";
 import { cn } from "@/lib/utils";
 
@@ -89,6 +89,23 @@ export default function CowSummaryCard({ animalId, canBreed, onOpenUdder }: Prop
   }
   if (s.next_heat_date) facts.push({ label: t("animals.card.nextHeat"), value: formatDateOnly(s.next_heat_date), sub: relative(s.next_heat_date) });
 
+  if (s.last_weight != null) {
+    facts.push({
+      label: t("animals.card.lastWeight"),
+      value: `${formatNumber(Number(s.last_weight))} kg`,
+      sub: [
+        s.last_weight_date ? relative(s.last_weight_date) : null,
+        s.adg_last_kg_day != null
+          ? t("animals.card.weightGain", {
+              adg: `${s.adg_last_kg_day > 0 ? "+" : ""}${formatNumber(s.adg_last_kg_day, 2)}`,
+            })
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    });
+  }
+
   const udderAlert = s.udder_status === "INFECTADA" || s.udder_status === "CRONICA";
 
   return (
@@ -156,7 +173,7 @@ export default function CowSummaryCard({ animalId, canBreed, onOpenUdder }: Prop
           </div>
         )}
         {facts.length > 0 && (
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-5">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-6">
             {facts.map((f) => (
               <div key={f.label} className="min-w-0">
                 <dt className="text-xs font-medium text-muted-foreground">{f.label}</dt>

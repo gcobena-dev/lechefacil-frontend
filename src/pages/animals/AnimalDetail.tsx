@@ -54,6 +54,8 @@ import {
 } from "lucide-react";
 import { formatDateOnly } from "@/utils/format";
 import CowSummaryCard from "@/components/animals/CowSummaryCard";
+import WeightsTab from "@/components/animals/WeightsTab";
+import { Scale } from "lucide-react";
 import UdderTab from "@/components/health/UdderTab";
 import SireInfoCard from "@/components/animals/SireInfoCard";
 import { useAnimalDetail } from "@/hooks/useAnimalDetail";
@@ -203,6 +205,7 @@ export default function AnimalDetail() {
     "events",
     "health",
     showUdder && "udder",
+    "weights",
     "genealogy",
     "certificate",
   ].filter(Boolean) as string[];
@@ -693,6 +696,10 @@ export default function AnimalDetail() {
                   <span>{t('udder.tab')}</span>
                 </TabsTrigger>
               )}
+              <TabsTrigger value="weights" className="flex shrink-0 items-center gap-1.5">
+                <Scale className="h-4 w-4" />
+                <span>{t('animals.weights.tab')}</span>
+              </TabsTrigger>
               <TabsTrigger value="genealogy" className="flex shrink-0 items-center gap-1.5">
                 <GitBranch className="h-4 w-4" />
                 <span>{t('animals.genealogy')}</span>
@@ -1008,6 +1015,10 @@ export default function AnimalDetail() {
                 <UdderTab animalId={id!} startWithForm={searchParams.get("new") === "1"} />
               </TabsContent>
             )}
+
+            <TabsContent value="weights" className="space-y-4">
+              <WeightsTab animalId={id as string} />
+            </TabsContent>
 
             <TabsContent value="genealogy" className="space-y-4">
               <div>

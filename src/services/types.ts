@@ -150,7 +150,10 @@ export interface AnimalSummary {
   withdrawal_until: string | null;
   udder_status: UdderClassification | null;
   last_udder_test_on: string | null;
-  last_weight: number | null;
+  last_weight: number | string | null;
+  last_weight_date?: string | null;
+  /** kg/day between the last two weighings. */
+  adg_last_kg_day?: number | null;
 }
 
 export interface AnimalsListResponse {
