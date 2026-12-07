@@ -595,7 +595,7 @@ export default {
     method: {
       actual: "Es la cifra real: la lactancia ya terminó o pasó los 305 días, así que se suman los litros ordeñados.",
       wood: "Se estimó con la forma típica de una lactancia (sube hasta el pico y luego baja despacio) ajustada a los ordeños de esta vaca. Los días sin registro se completan con esa curva.",
-      extension: "Hay pocos ordeños para dibujar una curva: se suman los litros registrados y, para los días que faltan, se usa el promedio de sus últimos 7 ordeños bajando un poco cada día.",
+      extension: "Los ordeños son pocos o no siguen la forma típica de una lactancia, así que no se usa una curva: se suman los litros registrados y, para los días que faltan, se usa el promedio de sus últimos 7 ordeños bajando un poco cada día.",
       none: "Todavía no hay datos suficientes para estimar los 305 días.",
     },
     confidence: {
