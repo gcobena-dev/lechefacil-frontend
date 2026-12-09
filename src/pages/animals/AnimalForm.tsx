@@ -16,7 +16,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { X, Sparkles, Check, Info, FileText, GitBranch } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createAnimal, getAnimal, updateAnimal, getAnimalStatuses, uploadMultiplePhotos, listAnimalPhotos, deleteAnimalPhoto, updateAnimalPhoto, getNextTag, listAnimals, getLabelSuggestions } from "@/services/animals";
+import { createAnimal, getAnimal, updateAnimal, getAnimalStatuses, uploadMultiplePhotos, listAnimalPhotos, deleteAnimalPhoto, updateAnimalPhoto, getNextTag, listAllAnimals, getLabelSuggestions } from "@/services/animals";
 import { getAnimalCertificate, createCertificate, updateCertificate } from "@/services/animalCertificates";
 import { getBreeds } from "@/services/breeds";
 import { getLots } from "@/services/lots";
@@ -139,10 +139,10 @@ export default function AnimalForm() {
     enabled: isEditing,
   });
 
-  // Fetch all animals for dam/sire selection (max 100 per backend limit)
+  // Every animal for dam/sire selection (the API pages at 500)
   const { data: animalsListData } = useQuery({
-    queryKey: ["animals-list"],
-    queryFn: () => listAnimals({ limit: 100 }),
+    queryKey: ["animals-list-all"],
+    queryFn: () => listAllAnimals(),
   });
 
   // Fetch existing certificate

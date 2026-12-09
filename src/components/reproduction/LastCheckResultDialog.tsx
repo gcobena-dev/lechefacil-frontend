@@ -2,7 +2,7 @@ import { formatDateOnly } from "@/utils/format";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useIsAdmin } from "@/hooks/useAuth";
+import { usePermissions } from "@/hooks/usePermissions";
 import { getInsemination } from "@/services/inseminations";
 import {
   Dialog,
@@ -35,7 +35,8 @@ interface Props {
 
 export default function LastCheckResultDialog({ inseminationId, isOpen, onClose }: Props) {
   const { t } = useTranslation();
-  const isAdmin = useIsAdmin();
+  // Correcting a recorded result is an edit: admins and managers
+  const { editInsemination: canEdit } = usePermissions();
   const [editOpen, setEditOpen] = useState(false);
 
   const { data, isLoading } = useQuery({
@@ -152,7 +153,7 @@ export default function LastCheckResultDialog({ inseminationId, isOpen, onClose 
             <Button variant="outline" onClick={onClose}>
               {t("reproduction.lastCheckClose")}
             </Button>
-            {isAdmin && (
+            {canEdit && (
               <Button
                 onClick={() => setEditOpen(true)}
                 disabled={!data}

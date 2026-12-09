@@ -58,6 +58,24 @@ export async function listMilkProductions(params: {
   return resp.items;
 }
 
+/**
+ * Every production of the range, paging at the API maximum (500). The daily
+ * list used to get only the default first 50, so busy days lost records and
+ * their totals.
+ */
+export async function listAllMilkProductions(
+  params: Omit<Parameters<typeof listMilkProductions>[0], "limit" | "offset">
+) {
+  const limit = 500;
+  const out: Awaited<ReturnType<typeof listMilkProductions>> = [];
+  for (let offset = 0; ; offset += limit) {
+    const items = await listMilkProductions({ ...params, limit, offset });
+    out.push(...items);
+    if (items.length < limit) break;
+  }
+  return out;
+}
+
 export interface CreateMilkProductionPayload {
   date?: string; // YYYY-MM-DD
   shift?: "AM" | "PM";

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useToast } from "@/hooks/use-toast";
-import { useIsAdmin } from "@/hooks/useAuth";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useUpdateInsemination } from "@/hooks/useReproduction";
 import type { InseminationResponse } from "@/services/inseminations";
 import {
@@ -44,7 +44,7 @@ export default function EditInseminationDialog({
 }: EditInseminationDialogProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const isAdmin = useIsAdmin();
+  const { editInsemination: canEdit } = usePermissions();
 
   const [serviceDate, setServiceDate] = useState("");
   const [technician, setTechnician] = useState("");
@@ -66,7 +66,7 @@ export default function EditInseminationDialog({
     }
   }, [insemination, open]);
 
-  if (!isAdmin || !insemination) return null;
+  if (!canEdit || !insemination) return null;
 
   const handleSubmit = async () => {
     try {

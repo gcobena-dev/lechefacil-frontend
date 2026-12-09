@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
+import { usePermissions } from "@/hooks/usePermissions";
 import { usePendingPregnancyChecks } from "@/hooks/useReproduction";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +9,7 @@ import { ClipboardCheck } from "lucide-react";
 import { Page, PageHeader } from "@/components/ui/page";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import TablePagination from "@/components/ui/table-pagination";
 import { PregnancyCheckDialog } from "@/components/reproduction/PregnancyCheckDialog";
 import { formatDateOnly } from "@/utils/format";
 import { toDate } from "@/utils/dateUtils";
@@ -19,8 +21,13 @@ export default function PendingPregnancyChecks() {
   const { t } = useTranslation();
   const { data: items, isLoading } = usePendingPregnancyChecks();
   const [checkDialogId, setCheckDialogId] = useState<string | null>(null);
+  // Workers see the list but do not record checks
+  const { recordReproduction: canRecord } = usePermissions();
 
   const pending = items ?? [];
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const pageItems = pending.slice(page * pageSize, (page + 1) * pageSize);
 
   return (
     <Page width="default">
@@ -46,7 +53,7 @@ export default function PendingPregnancyChecks() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {pending.map((ins) => {
+          {pageItems.map((ins) => {
             const daysSince = Math.floor(
               (Date.now() - toDate(ins.service_date).getTime()) / (1000 * 60 * 60 * 24)
             );
@@ -54,8 +61,8 @@ export default function PendingPregnancyChecks() {
             return (
               <Card
                 key={ins.id}
-                className="cursor-pointer transition-colors hover:border-primary/50 active:bg-muted/50"
-                onClick={() => setCheckDialogId(ins.id)}
+                className={canRecord ? "cursor-pointer transition-colors hover:border-primary/50 active:bg-muted/50" : undefined}
+                onClick={canRecord ? () => setCheckDialogId(ins.id) : undefined}
               >
                 <CardContent className="pt-[var(--card-p)]">
                   <div className="flex items-start justify-between gap-3">
@@ -86,21 +93,33 @@ export default function PendingPregnancyChecks() {
                           ? t("reproduction.checkOverdue", { days: daysSince })
                           : `${daysSince} ${t("reproduction.daysSinceService").toLowerCase()}`}
                       </Badge>
-                      <Button
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setCheckDialogId(ins.id);
-                        }}
-                      >
-                        {t("reproduction.recordCheck")}
-                      </Button>
+                      {canRecord && (
+                        <Button
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setCheckDialogId(ins.id);
+                          }}
+                        >
+                          {t("reproduction.recordCheck")}
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </CardContent>
               </Card>
             );
           })}
+          {pending.length > pageSize && (
+            <TablePagination
+              className="rounded-xl border bg-card"
+              page={page}
+              pageSize={pageSize}
+              total={pending.length}
+              onPageChange={setPage}
+              onPageSizeChange={setPageSize}
+            />
+          )}
         </div>
       )}
 

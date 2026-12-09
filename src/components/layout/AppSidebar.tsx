@@ -22,7 +22,6 @@ import {
   Milk,
   Settings,
   Stethoscope,
-  Bell,
   Wallet,
   createLucideIcon,
   type LucideIcon,
@@ -70,12 +69,12 @@ export function AppSidebar() {
         { titleKey: "reproduction.inseminations", url: "/reproduction/inseminations" },
         { titleKey: "reproduction.pregnancyChecks", url: "/reproduction/pregnancy-checks" },
         { titleKey: "reproduction.sireCatalog", url: "/reproduction/sires" },
+        { titleKey: "reproduction.sireCompare.title", url: "/reproduction/sires/compare" },
         { titleKey: "reproduction.semenInventory", url: "/reproduction/semen" },
       ],
     },
     { titleKey: "dashboard.reports", url: "/reports", icon: FileText },
     ...(perms.manageCosts ? [{ titleKey: "costs.title", url: "/costs", icon: Wallet }] : []),
-    { titleKey: "notifications.title", url: "/notifications", icon: Bell },
     ...(perms.seeSettings ? [{ titleKey: "common.settings", url: "/settings", icon: Settings }] : []),
   ];
 

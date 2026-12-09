@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarClock, CalendarRange, Eye, Repeat, Target, TrendingUp, UserRound, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatCard } from "@/components/ui/stat-card";
@@ -13,6 +15,8 @@ interface Props {
   dateFrom: string;
   dateTo: string;
 }
+
+const GROUP_VISIBLE = 5;
 
 const pct = (v: number | null | undefined) => (v == null ? "—" : `${formatNumber(v, 0)}%`);
 
@@ -150,6 +154,10 @@ function GroupTable({
   rows: ConceptionGroup[];
 }) {
   const { t } = useTranslation();
+  // Long lists (many bulls) show the first rows; "Ver todos" opens the rest in a
+  // scroll inside the list, so this column does not tower over the other one.
+  const [expanded, setExpanded] = useState(false);
+  const shown = expanded ? rows : rows.slice(0, GROUP_VISIBLE);
   return (
     <div className="space-y-2 min-w-0">
       <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -160,24 +168,33 @@ function GroupTable({
         <p className="text-sm text-muted-foreground">{t("reproduction.ext.noServices")}</p>
       ) : (
         // A list, not a table: four columns did not fit at 390 px
-        <ul className="divide-y rounded-lg border">
-          {rows.map((r) => (
-            <li key={r.key ?? "none"} className="flex items-center gap-3 px-3 py-2">
-              <div className="min-w-0 flex-1">
-                <p className={cn("truncate text-sm font-medium", r.key == null && "text-muted-foreground")}>{r.label}</p>
-                <p className="text-xs text-muted-foreground tabular-nums">
-                  {t("reproduction.ext.groupRow", { confirmed: r.confirmed, services: r.services })}
-                </p>
-              </div>
-              <div className="flex w-24 shrink-0 items-center gap-2">
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full bg-primary" style={{ width: `${Math.min(100, r.rate_pct ?? 0)}%` }} />
+        <div className="rounded-lg border">
+          <ul className={cn("divide-y", expanded && "max-h-80 overflow-y-auto overscroll-contain")}>
+            {shown.map((r) => (
+              <li key={r.key ?? "none"} className="flex items-center gap-3 px-3 py-2">
+                <div className="min-w-0 flex-1">
+                  <p className={cn("truncate text-sm font-medium", r.key == null && "text-muted-foreground")}>{r.label}</p>
+                  <p className="text-xs text-muted-foreground tabular-nums">
+                    {t("reproduction.ext.groupRow", { confirmed: r.confirmed, services: r.services })}
+                  </p>
                 </div>
-                <span className="w-9 text-right text-sm font-semibold tabular-nums">{pct(r.rate_pct)}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
+                <div className="flex w-24 shrink-0 items-center gap-2">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                    <div className="h-full bg-primary" style={{ width: `${Math.min(100, r.rate_pct ?? 0)}%` }} />
+                  </div>
+                  <span className="w-9 text-right text-sm font-semibold tabular-nums">{pct(r.rate_pct)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {rows.length > GROUP_VISIBLE && (
+            <div className="border-t px-3 py-1">
+              <Button variant="ghost" size="sm" className="w-full" onClick={() => setExpanded((v) => !v)}>
+                {expanded ? t("today.showLess") : t("today.showAll", { count: rows.length })}
+              </Button>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

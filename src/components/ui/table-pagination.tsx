@@ -7,6 +7,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface Props {
   page: number;
@@ -15,6 +16,8 @@ interface Props {
   pageSizeOptions?: number[];
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
+  /** Extra classes, e.g. to drop the top border when it sits under cards. */
+  className?: string;
 }
 
 export default function TablePagination({
@@ -24,6 +27,7 @@ export default function TablePagination({
   pageSizeOptions = [10, 20, 30, 50],
   onPageChange,
   onPageSizeChange,
+  className,
 }: Props) {
   const from = total === 0 ? 0 : page * pageSize + 1;
   const to = Math.min((page + 1) * pageSize, total);
@@ -31,7 +35,7 @@ export default function TablePagination({
   const isLast = (page + 1) * pageSize >= total;
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 border-t">
+    <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 border-t", className)}>
       <span className="text-xs sm:text-sm text-muted-foreground">
         Mostrando {from} - {to} de {total}
       </span>

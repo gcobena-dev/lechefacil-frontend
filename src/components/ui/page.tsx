@@ -50,8 +50,8 @@ export interface PageHeaderProps extends Omit<React.HTMLAttributes<HTMLDivElemen
 export function PageHeader({ title, description, back, backLabel = "Volver", actions, meta, className, ...props }: PageHeaderProps) {
   const navigate = useNavigate();
   return (
-    <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between", className)} {...props}>
-      <div className="flex min-w-0 items-start gap-2">
+    <div className={cn("flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between", className)} {...props}>
+      <div className="flex min-w-0 items-start gap-2 sm:min-w-[16rem] sm:flex-1">
         {back &&
           (typeof back === "string" ? (
             <Button asChild variant="ghost" size="icon" className="-ml-2 shrink-0" aria-label={backLabel}>
@@ -72,7 +72,7 @@ export function PageHeader({ title, description, back, backLabel = "Volver", act
           {description && <p className="mt-1 text-sm text-muted-foreground sm:text-base">{description}</p>}
         </div>
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 [&>*:not([data-size^=icon])]:flex-1 sm:[&>*]:flex-none">{actions}</div>}
+      {actions && <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2 [&>*:not([data-size^=icon])]:flex-1 sm:[&>*]:flex-none">{actions}</div>}
     </div>
   );
 }

@@ -5,10 +5,10 @@ import {
   getPendingProductionEntries,
   subscribeOutbox,
 } from "@/services/outbox";
-import { listAnimals, getAnimal } from "@/services/animals";
+import { listAllAnimals, getAnimal } from "@/services/animals";
 import { listBuyers } from "@/services/buyers";
 import { getBillingSettings } from "@/services/settings";
-import { listMilkProductions } from "@/services/milkProductions";
+import { listAllMilkProductions } from "@/services/milkProductions";
 import { listMilkPrices } from "@/services/milkPrices";
 import { listMilkDeliveries } from "@/services/milkDeliveries";
 import {
@@ -25,20 +25,13 @@ export function useMilkCollectionData(formData: {
   buyerId: string;
 }) {
   /**
-   * Every lactating animal in one request.
-   *
-   * The bulk form needs all of them at once anyway — it used to page through
-   * them 10 at a time in the background just to collect ids, which meant N
-   * round trips, N cache entries, and a list the user had to paginate through
-   * by hand. The endpoint caps `limit` at 500, comfortably above any herd this
-   * screen targets. Searching is done client-side over this list, so it also
-   * works with no connection.
+   * Every lactating animal, in pages of 500 (the API maximum) so a large herd
+   * is never cut off. The bulk form needs all of them at once; searching is
+   * done client-side over this list, so it also works with no connection.
    */
-  const ANIMALS_QUERY_LIMIT = 500;
   const { data: animalsData } = useQuery({
-    queryKey: ["animals", { status_codes: "LACTATING", limit: ANIMALS_QUERY_LIMIT }],
-    queryFn: () =>
-      listAnimals({ status_codes: "LACTATING", limit: ANIMALS_QUERY_LIMIT }),
+    queryKey: ["animals", { status_codes: "LACTATING", all: true }],
+    queryFn: () => listAllAnimals({ status_codes: "LACTATING" }),
   });
   const animals = animalsData?.items ?? [];
   const animalsTotal = animalsData?.total ?? null;
@@ -75,7 +68,7 @@ export function useMilkCollectionData(formData: {
       { order_by: recordsOrderBy, order: recordsOrder },
     ],
     queryFn: () =>
-      listMilkProductions({
+      listAllMilkProductions({
         date_from: formData.date,
         date_to: formData.date,
         order_by: recordsOrderBy,

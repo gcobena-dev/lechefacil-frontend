@@ -78,7 +78,8 @@ export interface MarginLine {
   feed_cost: number;
   other_costs: number;
   total_costs: number;
-  costs_by_category: Record<CostCategory, number>;
+  /** Potreraje is accrued from the grazing contracts, not recorded as an expense. */
+  costs_by_category: Record<CostCategory, number> & { POTRERAJE?: number };
   iofc: number;
   margin: number;
   iofc_per_liter: number | null;

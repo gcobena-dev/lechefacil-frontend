@@ -1,8 +1,10 @@
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
 import { DateInput } from "@/components/ui/date-input";
-import { Field } from "@/components/ui/field";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getLocalDateString, getTodayLocalDateString } from "@/utils/dateUtils";
+import { formatDateMedium } from "@/utils/format";
+import { cn } from "@/lib/utils";
 
 export interface DateRange {
   date_from: string;
@@ -35,43 +37,81 @@ export function quickRange(range: QuickRange, now: Date = new Date()): DateRange
 
 const QUICK: QuickRange[] = ["today", "lastWeek", "lastMonth", "last3Months", "thisYear"];
 
+/** The quick range a range matches, if any. */
+export function presetOf(value: DateRange): QuickRange | null {
+  return QUICK.find((r) => {
+    const q = quickRange(r);
+    return q.date_from === value.date_from && q.date_to === value.date_to;
+  }) ?? null;
+}
+
 interface Props {
   value: DateRange;
   onChange: (range: DateRange) => void;
+  className?: string;
 }
 
-/** Date inputs plus the quick ranges used across the report tabs. */
-export default function ReportDateRange({ value, onChange }: Props) {
+/**
+ * The period of a report or export, the same everywhere: one dropdown with the
+ * usual ranges ("Últimos 30 días"…) and "Personalizado", which shows the two
+ * dates. With a quick range the dates are shown as text beside it.
+ */
+export default function ReportDateRange({ value, onChange, className }: Props) {
   const { t } = useTranslation();
   const today = getTodayLocalDateString();
+  const preset = presetOf(value);
+  const [custom, setCustom] = useState(preset === null);
+  const selected = custom || preset === null ? "custom" : preset;
+
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-        <Field label={t("reports.dateFrom")} htmlFor="report-from">
+    <div className={cn("flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center", className)}>
+      <Select
+        value={selected}
+        onValueChange={(v) => {
+          if (v === "custom") return setCustom(true);
+          setCustom(false);
+          onChange(quickRange(v as QuickRange));
+        }}
+      >
+        <SelectTrigger size="sm" className="sm:w-44" aria-label={t("reports.period")}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {QUICK.map((r) => (
+            <SelectItem key={r} value={r}>
+              {t(`reports.range.${r}`)}
+            </SelectItem>
+          ))}
+          <SelectItem value="custom">{t("reports.range.custom")}</SelectItem>
+        </SelectContent>
+      </Select>
+      {selected === "custom" ? (
+        <div className="grid grid-cols-2 gap-2 sm:flex">
           <DateInput
-            id="report-from"
+            size="sm"
+            className="sm:w-40"
+            aria-label={t("reports.dateFrom")}
             value={value.date_from}
             max={value.date_to || today}
             onChange={(e) => e.target.value && onChange({ ...value, date_from: e.target.value })}
           />
-        </Field>
-        <Field label={t("reports.dateTo")} htmlFor="report-to">
           <DateInput
-            id="report-to"
+            size="sm"
+            className="sm:w-40"
+            aria-label={t("reports.dateTo")}
             value={value.date_to}
             min={value.date_from}
             max={today}
             onChange={(e) => e.target.value && onChange({ ...value, date_to: e.target.value })}
           />
-        </Field>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {QUICK.map((r) => (
-          <Button key={r} type="button" variant="outline" size="sm" onClick={() => onChange(quickRange(r))}>
-            {t(`reports.${r}`)}
-          </Button>
-        ))}
-      </div>
+        </div>
+      ) : (
+        <span className="text-sm text-muted-foreground tabular-nums">
+          {value.date_from === value.date_to
+            ? formatDateMedium(value.date_from)
+            : `${formatDateMedium(value.date_from)} – ${formatDateMedium(value.date_to)}`}
+        </span>
+      )}
     </div>
   );
 }

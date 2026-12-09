@@ -25,7 +25,7 @@ import {
 import { useOutbox } from "@/hooks/useOutbox";
 import { useConnectivity } from "@/hooks/useConnectivity";
 import { useTranslation } from "@/hooks/useTranslation";
-import { listAnimals } from "@/services/animals";
+import { listAllAnimals } from "@/services/animals";
 import { formatLocalDateShort, formatLocalTime } from "@/utils/dateUtils";
 import type { OutboxOp } from "@/services/outbox";
 
@@ -44,7 +44,7 @@ export default function PendingSync() {
   // Names for the rows. Cached, so this still reads correctly with no signal.
   const { data: animalsData } = useQuery({
     queryKey: ["animals-list-all"],
-    queryFn: () => listAnimals({ limit: 500 }),
+    queryFn: () => listAllAnimals(),
   });
   const animalName = (id: string) => {
     const a = animalsData?.items?.find((x) => x.id === id);

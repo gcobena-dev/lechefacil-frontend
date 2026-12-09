@@ -73,6 +73,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import ExportExcelButton from "@/components/common/ExportExcelButton";
 import { listMilkProductionsPaginated, exportMilkProductionsXlsx, type MilkProductionListResponse, type MilkProductionItem } from "@/services/milkProductions";
 import { usePermissions } from "@/hooks/usePermissions";
+import AncestryTree from "@/components/genealogy/AncestryTree";
+import OffspringSection from "@/components/genealogy/OffspringSection";
+import SiblingsSection from "@/components/genealogy/SiblingsSection";
+import SireServicesCard from "@/components/genealogy/SireServicesCard";
 import EditProductionDialog from "@/components/milk/EditProductionDialog";
 import ShiftBadge from "@/components/milk/ShiftBadge";
 import { useAnimalEvents } from "@/hooks/useAnimalEvents";
@@ -83,6 +87,7 @@ import WithdrawalBadge from "@/components/animals/WithdrawalBadge";
 import type { AnimalEvent } from "@/services/animalEvents";
 import LactationCard from "@/components/animals/LactationCard";
 import CertificateFiles from "@/components/animals/CertificateFiles";
+import { cn } from "@/lib/utils";
 import ProductionLineChart from "@/components/charts/ProductionLineChart";
 import { getAnimalCertificate } from "@/services/animalCertificates";
 import RegisterEventDialog from "@/components/animals/RegisterEventDialog";
@@ -90,6 +95,12 @@ import HealthSummaryCards from "@/components/health/HealthSummaryCards";
 import WithdrawalAlert from "@/components/health/WithdrawalAlert";
 import HealthEventsList from "@/components/health/HealthEventsList";
 import { getLocalDateString } from "@/utils/dateUtils";
+
+/** A calf older than this is shown as a heifer (reproduction, udder…). */
+const CALF_MAX_MONTHS = 12;
+
+const monthsSince = (isoDate: string) =>
+  (Date.now() - new Date(isoDate).getTime()) / (30.44 * 24 * 3600 * 1000);
 
 // "#012 · Vaca Bety", falling back to whichever of the two is known.
 // Returns null when the parent's identity could not be resolved.
@@ -198,17 +209,24 @@ export default function AnimalDetail() {
   // What makes sense for this animal: milk and lactations only for cows that
   // have calved, reproduction for breeding females, catalog for bulls.
   const statusCode = animal.status_code ?? "";
-  const isFemale = animal.sex === "FEMALE";
-  const isCalf = statusCode === "CALF";
+  // Sex not recorded: a status only a female can have says it (cow, heifer).
+  const isFemale =
+    animal.sex === "FEMALE" ||
+    (!animal.sex && ["LACTATING", "DRY", "PREGNANT_DRY", "HEIFER", "PREGNANT_HEIFER"].includes(statusCode));
+  // Nobody moves a calf to heifer by hand on the day: past a year old it is
+  // treated as one (the backend already counts it as a heifer to breed).
+  const ageMonths = animal.birth_date ? monthsSince(animal.birth_date) : null;
+  const isCalf = statusCode === "CALF" && (ageMonths == null || ageMonths < CALF_MAX_MONTHS);
+  const hasCalved = lactations.length > 0 || ["LACTATING", "DRY", "PREGNANT_DRY"].includes(statusCode);
   // Sold/dead/culled: by the disposition event, or by a status set by hand
   const isDisposed = !!animal.disposition_at || ["SOLD", "DEAD", "CULLED"].includes(statusCode);
   const hasMilkRecords = productionSummary.recordsCount > 0 || total > 0;
   const showProduction = isFemale && !isCalf && (statusCode === "LACTATING" || hasMilkRecords);
-  const showLactations =
-    isFemale && !isCalf && (lactations.length > 0 || ["LACTATING", "DRY", "PREGNANT_DRY"].includes(statusCode));
+  const showLactations = isFemale && !isCalf && hasCalved;
   const showReproduction = isFemale && !isCalf && !isDisposed;
   const showSireInfo = animal.sex === "MALE" && !isCalf && !isDisposed;
-  const showUdder = isFemale && !isCalf;
+  // Udder tests (CMT) are for cows that have calved, not for heifers.
+  const showUdder = isFemale && !isCalf && hasCalved;
   const visibleTabs = [
     showProduction && "production",
     showLactations && "lactations",
@@ -276,6 +294,13 @@ export default function AnimalDetail() {
     }
   };
 
+  // "Ternero/a" from the catalog, said by sex when it is known.
+  const calfLabel =
+    statusCode === "CALF" && animal.sex === "FEMALE"
+      ? t("animals.calfFemale")
+      : statusCode === "CALF" && animal.sex === "MALE"
+        ? t("animals.calfMale")
+        : null;
   const getStatusBadge = (status?: string | null, code?: string | null) => {
     // The catalog code decides the color; the catalog name is the text
     const s = getStatusKeyFromCode(code ?? "") || (status ?? "").toLowerCase();
@@ -297,7 +322,7 @@ export default function AnimalDetail() {
 
     return (
       <Badge variant={variants[s as keyof typeof variants] ?? 'outline'}>
-        {status ?? labels[s as keyof typeof labels] ?? s}
+        {calfLabel ?? status ?? labels[s as keyof typeof labels] ?? s}
       </Badge>
     );
   };
@@ -310,12 +335,14 @@ export default function AnimalDetail() {
         title={<span className="line-clamp-2 wrap-break-word">{animal.name ?? '-'}</span>}
         description={<span className="wrap-break-word">{t('animals.tagLabel', { tag: animal.tag })} • {animal.breed ?? '-'}</span>}
         actions={
-          <Button asChild>
-            <Link to={`/animals/${(animal as any).id}/edit`}>
-              <Edit />
-              <span>{t('animals.edit')}</span>
-            </Link>
-          </Button>
+          permissions.editAnimal && (
+            <Button asChild>
+              <Link to={`/animals/${(animal as any).id}/edit`}>
+                <Edit />
+                <span>{t('animals.edit')}</span>
+              </Link>
+            </Button>
+          )
         }
       />
 
@@ -330,10 +357,11 @@ export default function AnimalDetail() {
       )}
 
       {/* Cow card: reproductive status, DEL, next dates and alerts */}
-      {isFemale && (
+      {/* Not for a calf: a 6-month-old has no reproductive status yet */}
+      {isFemale && !isCalf && (
         <CowSummaryCard
           animalId={id as string}
-          canBreed={showReproduction}
+          canBreed={showReproduction && permissions.recordReproduction}
           onOpenUdder={showUdder ? openUdderTab : undefined}
         />
       )}
@@ -506,7 +534,7 @@ export default function AnimalDetail() {
       {showProduction && (
       <>
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className={cn("grid grid-cols-2 gap-3 sm:gap-4", permissions.seeMoney ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
         <StatCard
           label={t('animals.total90Days')}
           value={productionSummary.totalLiters.toFixed(1)}
@@ -519,11 +547,13 @@ export default function AnimalDetail() {
           unit="L"
           icon={TrendingUp}
         />
-        <StatCard
-          label={t('animals.earnings90Days')}
-          value={formatCurrency(productionSummary.totalEarnings)}
-          icon={Heart}
-        />
+        {permissions.seeMoney && (
+          <StatCard
+            label={t('animals.earnings90Days')}
+            value={formatCurrency(productionSummary.totalEarnings)}
+            icon={Heart}
+          />
+        )}
         <StatCard
           label={t('animals.recordsIn90Days')}
           value={total || productionSummary.recordsCount}
@@ -737,8 +767,8 @@ export default function AnimalDetail() {
                               <TableHead>{t('animals.shiftHeader')}</TableHead>
                               <TableHead>{t('animals.originalValueHeader')}</TableHead>
                               <TableHead>{t('animals.litersHeader')}</TableHead>
-                              <TableHead>{t('animals.pricePerLiterHeader')}</TableHead>
-                              <TableHead>{t('animals.amountHeader')}</TableHead>
+                              {permissions.seeMoney && <TableHead>{t('animals.pricePerLiterHeader')}</TableHead>}
+                              {permissions.seeMoney && <TableHead>{t('animals.amountHeader')}</TableHead>}
                               {canEditMilk && <TableHead className="w-10"></TableHead>}
                             </TableRow>
                           </TableHeader>
@@ -758,8 +788,8 @@ export default function AnimalDetail() {
                                     </TableCell>
                                     <TableCell>{record.input_quantity} {record.input_unit.toUpperCase()}</TableCell>
                                     <TableCell className="font-medium">{parseFloat(record.volume_l).toFixed(1)}L</TableCell>
-                                    <TableCell>{formatCurrency(price)}</TableCell>
-                                    <TableCell className="font-medium">{formatCurrency(amount)}</TableCell>
+                                    {permissions.seeMoney && <TableCell>{formatCurrency(price)}</TableCell>}
+                                    {permissions.seeMoney && <TableCell className="font-medium">{formatCurrency(amount)}</TableCell>}
                                     {canEditMilk && (
                                       <TableCell>
                                         <Button
@@ -811,7 +841,7 @@ export default function AnimalDetail() {
                                   )}
                                   <div className="text-right">
                                     <div className="font-medium text-lg">{parseFloat(record.volume_l).toFixed(1)}L</div>
-                                    <div className="text-sm text-muted-foreground">{formatCurrency(amount)}</div>
+                                    {permissions.seeMoney && <div className="text-sm text-muted-foreground">{formatCurrency(amount)}</div>}
                                   </div>
                                 </div>
                               </div>
@@ -820,10 +850,12 @@ export default function AnimalDetail() {
                                   <span className="text-muted-foreground text-xs">{t('animals.originalValueHeader')}: </span>
                                   <span className="font-medium">{record.input_quantity} {record.input_unit.toUpperCase()}</span>
                                 </div>
-                                <div>
-                                  <span className="text-muted-foreground text-xs">{t('animals.pricePerLiterHeader')}: </span>
-                                  <span className="font-medium">{formatCurrency(price)}</span>
-                                </div>
+                                {permissions.seeMoney && (
+                                  <div>
+                                    <span className="text-muted-foreground text-xs">{t('animals.pricePerLiterHeader')}: </span>
+                                    <span className="font-medium">{formatCurrency(price)}</span>
+                                  </div>
+                                )}
                               </div>
                             </div>
                           );
@@ -993,61 +1025,20 @@ export default function AnimalDetail() {
               <WeightsTab animalId={id as string} />
             </TabsContent>
 
-            <TabsContent value="genealogy" className="space-y-4">
-              <div>
-                <h3 className="text-lg font-semibold mb-4">{t('animals.genealogyInfo')}</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-3 border rounded-lg">
-                    <p className="text-sm text-muted-foreground">{t('animals.gender')}</p>
-                    <p className="font-medium">
-                      {animal.sex === 'FEMALE' ? t('animals.female') : animal.sex === 'MALE' ? t('animals.male') : '-'}
-                    </p>
-                  </div>
-                  <div className="p-3 border rounded-lg">
-                    <p className="text-sm text-muted-foreground">{t('animals.dam')}</p>
-                    <p className="font-medium">
-                      {animal.dam_id ? (
-                        <Link to={`/animals/${animal.dam_id}`} className="text-primary hover:underline">
-                          {parentLabel(animal.dam_tag, animal.dam_name) ?? t('animals.viewDam')}
-                        </Link>
-                      ) : '-'}
-                    </p>
-                  </div>
-                  <div className="p-3 border rounded-lg">
-                    <p className="text-sm text-muted-foreground">{t('animals.sire')}</p>
-                    {/* A sire can be a herd bull, a catalog bull, or both */}
-                    <div className="font-medium flex flex-col gap-0.5">
-                      {animal.sire_id && (
-                        <Link to={`/animals/${animal.sire_id}`} className="text-primary hover:underline">
-                          {parentLabel(animal.sire_tag, animal.sire_name) ?? t('animals.viewSire')}
-                        </Link>
-                      )}
-                      {animal.sire_catalog_id && (
-                        animal.sire_id ? (
-                          <Link
-                            to={`/reproduction/sires/${animal.sire_catalog_id}`}
-                            className="text-sm font-normal text-primary hover:underline"
-                          >
-                            {t('animals.viewSireInReproduction')}
-                          </Link>
-                        ) : (
-                          <Link to={`/reproduction/sires/${animal.sire_catalog_id}`} className="text-primary hover:underline">
-                            {animal.sire_catalog_name ?? animal.external_sire_code ?? t('animals.viewSire')}
-                          </Link>
-                        )
-                      )}
-                      {!animal.sire_id && !animal.sire_catalog_id && (
-                        animal.external_sire_code ? (
-                          <span>{animal.external_sire_code} {animal.external_sire_registry ? `(${animal.external_sire_registry})` : ''}</span>
-                        ) : '-'
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <p className="text-sm text-muted-foreground mt-4">
-                  {t('animals.editGenealogyHint')}
-                </p>
-              </div>
+            <TabsContent value="genealogy" className="space-y-6">
+              <AncestryTree animalId={animal.id} />
+              <SiblingsSection animalId={animal.id} />
+              {animal.sex === 'MALE' && <SireServicesCard parent={{ kind: 'animal', id: animal.id }} />}
+              {!isCalf && (
+              <OffspringSection
+                parent={{ kind: 'animal', id: animal.id }}
+                parentLabel={parentLabel(animal.tag, animal.name) ?? animal.tag}
+                role={isFemale ? 'DAM' : animal.sex === 'MALE' ? 'SIRE' : null}
+                parentBirthDate={animal.birth_date}
+                canEdit={permissions.registerEvent}
+              />
+              )}
+              <p className="text-sm text-muted-foreground">{t('animals.editGenealogyHint')}</p>
             </TabsContent>
 
             <TabsContent value="certificate" className="space-y-4">
@@ -1111,7 +1102,7 @@ export default function AnimalDetail() {
                     fields above have been filled in: photographing the
                     certificate is usually the first thing that happens. */}
                 <div className="mt-6 pt-6 border-t">
-                  <CertificateFiles animalId={id!} />
+                  <CertificateFiles animalId={id!} canEdit={permissions.editAnimal} />
                 </div>
               </div>
             </TabsContent>

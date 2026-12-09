@@ -1,20 +1,21 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts";
-import { Info } from "lucide-react";
+import { Info, Wheat } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { StatCard } from "@/components/ui/stat-card";
 import { SectionHeader } from "@/components/ui/page";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import ExportExcelButton from "@/components/common/ExportExcelButton";
 import ReportDateRange, { quickRange, type DateRange } from "@/components/reports/ReportDateRange";
+import { KpiSkeleton, ReportError, ReportToolbar } from "@/components/reports/ReportToolbar";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useFormatCurrency } from "@/hooks/useFormatCurrency";
 import { downloadMarginXlsx, getMarginReport, type MarginLine } from "@/services/farmCosts";
 import { formatNumber } from "@/utils/format";
-import { getApiErrorMessage } from "@/utils/errors";
 import { cn } from "@/lib/utils";
 
 /**
@@ -26,7 +27,7 @@ export default function MarginReport() {
   const formatCurrency = useFormatCurrency();
   const [range, setRange] = useState<DateRange>(() => quickRange("last3Months"));
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ["reports", "margin", range],
     queryFn: () => getMarginReport(range),
   });
@@ -49,27 +50,33 @@ export default function MarginReport() {
   }));
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div className="space-y-4">
+      <ReportToolbar actions={<ExportExcelButton onExport={() => downloadMarginXlsx(range)} />}>
         <ReportDateRange value={range} onChange={setRange} />
-        <ExportExcelButton className="self-start" onExport={() => downloadMarginXlsx(range)} />
-      </div>
+      </ReportToolbar>
 
-      <div className="flex items-start gap-2 rounded-lg border border-info/20 bg-info/10 p-3 text-sm">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-info" />
-        <p className="leading-relaxed">{t("costs.margin.explain")}</p>
-      </div>
+      <Alert variant="info">
+        <Info className="h-4 w-4" />
+        <AlertDescription className="text-foreground">{t("costs.margin.explain")}</AlertDescription>
+      </Alert>
 
       {error ? (
-        <p className="text-sm text-destructive">{getApiErrorMessage(error, t("costs.margin.loadError"))}</p>
+        <ReportError error={error} fallback={t("costs.margin.loadError")} onRetry={() => refetch()} retrying={isFetching} />
       ) : isLoading || !totals ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 rounded-xl" />
-          ))}
-        </div>
+        <KpiSkeleton count={6} className="lg:grid-cols-3" />
       ) : (
         <>
+          {!totals.feed_cost && totals.income > 0 && (
+            <Alert variant="warning">
+              <Wheat className="h-4 w-4" />
+              <AlertDescription className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span>{t("costs.margin.noFeedCost")}</span>
+                <Link to="/costs" className="shrink-0 font-medium underline underline-offset-4">
+                  {t("costs.margin.goToCosts")}
+                </Link>
+              </AlertDescription>
+            </Alert>
+          )}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3" data-testid="margin-totals">
             <Tile label={t("costs.margin.income")} value={money(totals.income)} hint={sourceHint(t, totals)} />
             <Tile label={t("costs.margin.feedCost")} value={money(totals.feed_cost)} />
@@ -90,7 +97,14 @@ export default function MarginReport() {
               label={t("costs.margin.margin")}
               value={money(totals.margin)}
               valueClass={tone(totals.margin)}
-              hint={t("costs.margin.otherCostsHint", { amount: money(totals.other_costs) })}
+              hint={
+                totals.costs_by_category.POTRERAJE
+                  ? t("costs.margin.otherCostsWithGrazingHint", {
+                      amount: money(totals.other_costs),
+                      grazing: money(totals.costs_by_category.POTRERAJE),
+                    })
+                  : t("costs.margin.otherCostsHint", { amount: money(totals.other_costs) })
+              }
             />
           </div>
 
@@ -115,9 +129,9 @@ export default function MarginReport() {
                         />
                       }
                     />
-                    <Bar dataKey="income" fill="var(--color-income)" radius={[3, 3, 0, 0]} maxBarSize={36} />
-                    <Bar dataKey="feed" fill="var(--color-feed)" radius={[3, 3, 0, 0]} maxBarSize={36} />
-                    <Line dataKey="iofc" type="monotone" stroke="var(--color-iofc)" strokeWidth={2} dot />
+                    <Bar dataKey="income" isAnimationActive={false} fill="var(--color-income)" radius={[3, 3, 0, 0]} maxBarSize={36} />
+                    <Bar dataKey="feed" isAnimationActive={false} fill="var(--color-feed)" radius={[3, 3, 0, 0]} maxBarSize={36} />
+                    <Line dataKey="iofc" isAnimationActive={false} type="monotone" stroke="var(--color-iofc)" strokeWidth={2} dot />
                   </ComposedChart>
                 </ChartContainer>
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 px-2 text-xs text-muted-foreground">
@@ -191,10 +205,10 @@ function MonthsTable({
   const all = totals ? [...rows, totals] : rows;
   return (
     <>
-    {/* Phones: one card per month (seven columns do not fit at 390 px) */}
-    <ul className="space-y-2 sm:hidden">
+    {/* Phones and small tablets: one card per month (seven columns do not fit) */}
+    <ul className="space-y-2 md:hidden">
       {all.map((m) => (
-        <li key={m.key} className={cn("rounded-lg border p-3", m.key === "total" && "bg-muted/50")}>
+        <li key={m.key} className={cn("rounded-xl border bg-card p-3", m.key === "total" && "bg-muted/50")}>
           <div className="flex items-baseline justify-between gap-2">
             <span className="font-semibold">{m.label}</span>
             <span className={cn("font-bold tabular-nums", tone(m.iofc))}>{money(m.iofc)}</span>
@@ -215,7 +229,7 @@ function MonthsTable({
         </li>
       ))}
     </ul>
-    <div className="hidden rounded-lg border overflow-x-auto sm:block">
+    <div className="hidden overflow-x-auto rounded-xl border bg-card md:block">
       <Table>
         <TableHeader>
           <TableRow>

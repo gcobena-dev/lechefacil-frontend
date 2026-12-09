@@ -16,6 +16,7 @@ import today from "./today";
 import udder from "./udder";
 import protocols from "./protocols";
 import costs from "./costs";
+import settings from "./settings";
 
 export default {
   common,
@@ -36,4 +37,5 @@ export default {
   udder,
   protocols,
   costs,
+  settings,
 };

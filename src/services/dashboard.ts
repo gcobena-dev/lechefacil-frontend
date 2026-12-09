@@ -4,7 +4,8 @@ import { apiFetch } from "./client";
 export interface DailyKPIs {
   date: string;
   total_liters: number;
-  total_revenue: number;
+  /** null for roles that may not see money. */
+  total_revenue: number | null;
   average_per_animal: number;
   /** Animals in the herd (not the cows milked). */
   active_animals_count: number;
@@ -15,7 +16,7 @@ export interface DailyKPIs {
   trends: {
     /** "+12%"; null when yesterday had no milk (no percentage to compare). */
     liters_vs_yesterday: string | null;
-    revenue_vs_yesterday: string;
+    revenue_vs_yesterday: string | null;
     average_vs_yesterday: string;
   };
 }

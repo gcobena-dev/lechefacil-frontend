@@ -44,6 +44,7 @@ import AnimalsFilters, {
 } from "@/components/animals/AnimalsFilters";
 import { ReproStatusBadge } from "@/components/animals/ReproStatusBadge";
 import { getPref, setPref, hasPref } from "@/utils/prefs";
+import { usePermissions } from "@/hooks/usePermissions";
 import {
   useAnimalStatuses,
   activeStatusCodes,
@@ -55,6 +56,7 @@ const FILTERS_PREF_KEY = 'prefs:animals:filters';
 export default function Animals() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const perms = usePermissions();
   const [searchTerm, setSearchTerm] = useState(() => getPref<string>('prefs:animals:search', '', { session: true }));
   const [filters, setFilters] = useState<AnimalFilterState>(() =>
     normalizeAnimalFilters(getPref<AnimalFilterState>(FILTERS_PREF_KEY, EMPTY_ANIMAL_FILTERS, { session: true })),
@@ -283,12 +285,14 @@ export default function Animals() {
               disabled={!filtersReady}
               onExport={() => exportAnimalsXlsx(filterParams)}
             />
-            <Button asChild>
-              <Link to="/animals/new">
-                <Plus />
-                {t('animals.newAnimal')}
-              </Link>
-            </Button>
+            {perms.editAnimal && (
+              <Button asChild>
+                <Link to="/animals/new">
+                  <Plus />
+                  {t('animals.newAnimal')}
+                </Link>
+              </Button>
+            )}
           </>
         }
       />
@@ -466,16 +470,18 @@ export default function Animals() {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          asChild
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Link to={`/animals/${animal.id}/edit`}>
-                            <Edit className="h-4 w-4" />
-                          </Link>
-                        </Button>
+                        {perms.editAnimal && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            asChild
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Link to={`/animals/${animal.id}/edit`}>
+                              <Edit className="h-4 w-4" />
+                            </Link>
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -556,14 +562,16 @@ export default function Animals() {
                     </div>
                   </div>
                 </Link>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  asChild>
-                  <Link to={`/animals/${animal.id}/edit`}>
-                    <Edit className="h-4 w-4" />
-                  </Link>
-                </Button>
+                {perms.editAnimal && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    asChild>
+                    <Link to={`/animals/${animal.id}/edit`}>
+                      <Edit className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                )}
               </div>
               <Link to={`/animals/${animal.id}`} className="block cursor-pointer">
                 <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
@@ -584,7 +592,9 @@ export default function Animals() {
       </div>
 
       {/* Mobile FAB */}
-      <FloatingActionButton to="/animals/new" ariaLabel={t('animals.newAnimal')} />
+      {perms.editAnimal && (
+        <FloatingActionButton to="/animals/new" ariaLabel={t('animals.newAnimal')} />
+      )}
     </Page>
   );
 }

@@ -53,6 +53,7 @@ import PendingPregnancyChecks from "./pages/reproduction/PendingPregnancyChecks"
 import SireCatalog from "./pages/reproduction/SireCatalog";
 import SireForm from "./pages/reproduction/SireForm";
 import SireDetail from "./pages/reproduction/SireDetail";
+import SireCompare from "./pages/reproduction/SireCompare";
 import SemenInventory from "./pages/reproduction/SemenInventory";
 import SemenStockForm from "./pages/reproduction/SemenStockForm";
 
@@ -114,9 +115,9 @@ const App = () => (
             <Route index element={<Today />} />
             <Route path="dashboard" element={<Today />} />
             <Route path="animals" element={<Animals />} />
-            <Route path="animals/new" element={<AnimalForm />} />
+            <Route path="animals/new" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER"]}><AnimalForm /></RoleGuard>} />
             <Route path="animals/:id" element={<AnimalDetail />} />
-            <Route path="animals/:id/edit" element={<AnimalForm />} />
+            <Route path="animals/:id/edit" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER"]}><AnimalForm /></RoleGuard>} />
             <Route path="animals/:id/health/new" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER", "VETERINARIAN", "VET"]}><RegisterHealthEvent /></RoleGuard>} />
             <Route path="animals/:id/health/:healthRecordId/edit" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER", "VETERINARIAN", "VET"]}><EditHealthEvent /></RoleGuard>} />
             <Route path="milk/collect" element={<MilkCollect />} />
@@ -130,15 +131,16 @@ const App = () => (
             <Route path="health/bulk" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER", "VETERINARIAN", "VET"]}><BulkHealthEventForm /></RoleGuard>} />
             <Route path="reproduction" element={<ReproductionDashboard />} />
             <Route path="reproduction/inseminations" element={<InseminationsList />} />
-            <Route path="reproduction/inseminations/new" element={<InseminationForm />} />
+            <Route path="reproduction/inseminations/new" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER", "VETERINARIAN", "VET"]}><InseminationForm /></RoleGuard>} />
             <Route path="reproduction/pregnancy-checks" element={<PendingPregnancyChecks />} />
             <Route path="reproduction/sires" element={<SireCatalog />} />
-            <Route path="reproduction/sires/new" element={<SireForm />} />
+            <Route path="reproduction/sires/new" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER"]}><SireForm /></RoleGuard>} />
+            <Route path="reproduction/sires/compare" element={<SireCompare />} />
             <Route path="reproduction/sires/:id" element={<SireDetail />} />
-            <Route path="reproduction/sires/:id/edit" element={<SireForm />} />
+            <Route path="reproduction/sires/:id/edit" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER"]}><SireForm /></RoleGuard>} />
             <Route path="reproduction/semen" element={<SemenInventory />} />
-            <Route path="reproduction/semen/new" element={<SemenStockForm />} />
-            <Route path="reproduction/semen/:id/edit" element={<SemenStockForm />} />
+            <Route path="reproduction/semen/new" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER"]}><SemenStockForm /></RoleGuard>} />
+            <Route path="reproduction/semen/:id/edit" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER"]}><SemenStockForm /></RoleGuard>} />
             <Route path="reports" element={<Suspense fallback={<PageFallback />}><Reports /></Suspense>} />
             <Route path="costs" element={<RoleGuard allowedRoles={["ADMIN", "MANAGER"]}><Suspense fallback={<PageFallback />}><Costs /></Suspense></RoleGuard>} />
             <Route path="notifications" element={<NotificationsPage />} />

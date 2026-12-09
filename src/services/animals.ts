@@ -63,6 +63,26 @@ export function exportAnimalsXlsx(params: Omit<ListAnimalsParams, "cursor" | "li
   });
 }
 
+/**
+ * Every animal matching the filters, paging at the API maximum (500): the
+ * pickers and lookups that need the whole herd no longer lose animals past
+ * the first page. Same shape as listAnimals.
+ */
+export async function listAllAnimals(
+  params?: Omit<ListAnimalsParams, "cursor" | "limit" | "offset" | "page">
+): Promise<AnimalsListResponse> {
+  const limit = 500;
+  const first = await listAnimals({ ...params, page: 1, limit });
+  const items: AnimalResponse[] = [...(first.items ?? [])];
+  const total = first.total ?? items.length;
+  for (let page = 2; items.length < total; page++) {
+    const got = (await listAnimals({ ...params, page, limit })).items ?? [];
+    if (!got.length) break;
+    items.push(...got);
+  }
+  return { ...first, items, total };
+}
+
 export async function fetchAllLactatingAnimals(): Promise<
   Array<{ id: string; name: string; tag: string }>
 > {

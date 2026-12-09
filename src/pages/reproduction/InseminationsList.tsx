@@ -3,6 +3,7 @@ import { useStickyState } from "@/hooks/useStickyState";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useIsAdmin } from "@/hooks/useAuth";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useInseminations, useSires, useDeleteInsemination } from "@/hooks/useReproduction";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -69,6 +70,10 @@ export default function InseminationsList() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const isAdmin = useIsAdmin();
+  const perms = usePermissions();
+  // Managers edit services too; deleting one stays with admins (backend can_delete)
+  const canEdit = perms.editInsemination;
+  const canRecord = perms.recordReproduction;
   const { toast } = useToast();
   const deleteMutation = useDeleteInsemination();
 
@@ -128,10 +133,12 @@ export default function InseminationsList() {
         title={t("reproduction.inseminations")}
         back="/reproduction"
         actions={
-          <Button onClick={() => navigate("/reproduction/inseminations/new")}>
-            <Plus />
-            {t("reproduction.newInsemination")}
-          </Button>
+          canRecord && (
+            <Button onClick={() => navigate("/reproduction/inseminations/new")}>
+              <Plus />
+              {t("reproduction.newInsemination")}
+            </Button>
+          )
         }
       />
 
@@ -192,10 +199,12 @@ export default function InseminationsList() {
             icon={Syringe}
             title={t("reproduction.noInseminations")}
             action={
-              <Button size="sm" onClick={() => navigate("/reproduction/inseminations/new")}>
-                <Plus />
-                {t("reproduction.newInsemination")}
-              </Button>
+              canRecord ? (
+                <Button size="sm" onClick={() => navigate("/reproduction/inseminations/new")}>
+                  <Plus />
+                  {t("reproduction.newInsemination")}
+                </Button>
+              ) : undefined
             }
           />
         </Card>
@@ -225,8 +234,8 @@ export default function InseminationsList() {
                   return (
                     <TableRow
                       key={ins.id}
-                      className={isAdmin ? "cursor-pointer hover:bg-muted/50" : undefined}
-                      onClick={isAdmin ? () => setEditingInsemination(ins) : undefined}
+                      className={canEdit ? "cursor-pointer hover:bg-muted/50" : undefined}
+                      onClick={canEdit ? () => setEditingInsemination(ins) : undefined}
                     >
                       <TableCell className="font-medium">
                         {ins.animal_tag || "-"}{ins.animal_name ? ` - ${ins.animal_name}` : ""}
@@ -250,7 +259,7 @@ export default function InseminationsList() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center justify-end gap-1">
-                          {ins.pregnancy_status === "PENDING" ? (
+                          {ins.pregnancy_status === "PENDING" && canRecord ? (
                             <Button
                               variant="outline"
                               size="sm"
@@ -264,7 +273,7 @@ export default function InseminationsList() {
                           ) : (
                             <div className="w-[120px]" />
                           )}
-                          {isAdmin && (
+                          {canEdit && (
                             <>
                               <Button
                                 variant="ghost"
@@ -278,18 +287,20 @@ export default function InseminationsList() {
                               >
                                 <Pencil />
                               </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                className="text-destructive hover:text-destructive"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setDeletingId(ins.id);
-                                }}
-                                aria-label={t("common.delete")}
-                              >
-                                <Trash2 />
-                              </Button>
+                              {isAdmin && (
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  className="text-destructive hover:text-destructive"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setDeletingId(ins.id);
+                                  }}
+                                  aria-label={t("common.delete")}
+                                >
+                                  <Trash2 />
+                                </Button>
+                              )}
                             </>
                           )}
                         </div>
@@ -317,8 +328,8 @@ export default function InseminationsList() {
               return (
                 <Card
                   key={ins.id}
-                  className={isAdmin ? "cursor-pointer active:bg-muted/50" : undefined}
-                  onClick={isAdmin ? () => setEditingInsemination(ins) : undefined}
+                  className={canEdit ? "cursor-pointer active:bg-muted/50" : undefined}
+                  onClick={canEdit ? () => setEditingInsemination(ins) : undefined}
                 >
                   <CardContent className="pt-[var(--card-p)]">
                     <div className="flex items-start justify-between gap-2">
@@ -344,9 +355,9 @@ export default function InseminationsList() {
                         {t(`reproduction.${ins.pregnancy_status.toLowerCase()}`)}
                       </Badge>
                     </div>
-                    {(ins.pregnancy_status === "PENDING" || isAdmin) && (
+                    {((ins.pregnancy_status === "PENDING" && canRecord) || canEdit) && (
                       <div className="mt-3 flex flex-wrap items-center gap-1 border-t pt-3">
-                        {ins.pregnancy_status === "PENDING" && (
+                        {ins.pregnancy_status === "PENDING" && canRecord && (
                           <Button
                             variant="outline"
                             size="sm"
@@ -358,7 +369,7 @@ export default function InseminationsList() {
                             {t("reproduction.recordCheck")}
                           </Button>
                         )}
-                        {isAdmin && (
+                        {canEdit && (
                           <div className="ml-auto flex items-center gap-1">
                             <Button
                               variant="ghost"
@@ -371,18 +382,20 @@ export default function InseminationsList() {
                             >
                               <Pencil />
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="text-destructive hover:text-destructive"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setDeletingId(ins.id);
-                              }}
-                              aria-label={t("common.delete")}
-                            >
-                              <Trash2 />
-                            </Button>
+                            {isAdmin && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="text-destructive hover:text-destructive"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDeletingId(ins.id);
+                                }}
+                                aria-label={t("common.delete")}
+                              >
+                                <Trash2 />
+                              </Button>
+                            )}
                           </div>
                         )}
                       </div>

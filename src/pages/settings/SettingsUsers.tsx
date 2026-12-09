@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Search, Trash2, Plus, Pencil, Users } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
@@ -17,7 +17,8 @@ import { getTenantId } from "@/services/config";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useIsAdmin, useUserId } from "@/hooks/useAuth";
-import { AdminOnly } from "@/components/auth/RoleGuard";
+import { RoleDescription, RoleMatrixButton } from "@/components/settings/RoleHelp";
+import { cn } from "@/lib/utils";
 import { getApiErrorMessage } from "@/utils/errors";
 import { formatDate as formatDateTime } from "@/utils/format";
 import {
@@ -27,7 +28,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -60,6 +60,7 @@ export default function SettingsUsers() {
   const [isEditRoleDialogOpen, setIsEditRoleDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [newRole, setNewRole] = useState("");
+  const [isAddOpen, setIsAddOpen] = useState(false);
 
 
   // Fetch users for admins
@@ -167,6 +168,7 @@ export default function SettingsUsers() {
         duration: 5000, // Mostrar por más tiempo para que puedan leer
       });
       setFormData({ email: "", role: formData.role });
+      setIsAddOpen(false);
     } catch (err) {
       console.error(err);
       toast({ title: t("common.error"), description: getApiErrorMessage(err, t("common.couldNotAddUser")), variant: "destructive" });
@@ -222,24 +224,187 @@ export default function SettingsUsers() {
     return roleOption?.label || role;
   };
 
-  // Reset page when search changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
+
+  const displayName = (user: User) =>
+    user.first_name || user.last_name
+      ? `${user.first_name || ""} ${user.last_name || ""}`.trim()
+      : user.email.split("@")[0];
+  const lastAccess = (user: User) => (user.last_login ? formatDate(user.last_login) : t("settings.users.never"));
+
+  const rowActions = (user: User, size: "sm" | "icon-sm") => {
+    const self = user.id === currentUserId;
+    return (
+      <div className="flex justify-end gap-1">
+        <Button
+          variant="outline"
+          size={size}
+          onClick={() => openEditRoleDialog(user)}
+          disabled={self}
+          className={size === "sm" ? "w-9 px-0" : undefined}
+          title={self ? t("common.cannotEditOwnRole") : t("common.editRole")}
+          aria-label={t("common.editRole")}
+        >
+          <Pencil />
+        </Button>
+        <Button
+          variant="outline"
+          size={size}
+          onClick={() => openDeleteDialog(user)}
+          disabled={self}
+          className={cn(size === "sm" && "w-9 px-0", "text-destructive hover:text-destructive")}
+          title={self ? t("common.cannotDeleteSelf") : t("common.removeUser")}
+          aria-label={t("common.removeUser")}
+        >
+          <Trash2 />
+        </Button>
+      </div>
+    );
+  };
+
+  const nameCell = (user: User) => (
+    <div className="min-w-0">
+      <p className="flex items-center gap-2 truncate font-medium">
+        <span className="truncate">{displayName(user)}</span>
+        {user.id === currentUserId && <Badge variant="muted">{t("settings.users.you")}</Badge>}
+      </p>
+      <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+    </div>
+  );
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Add User Form */}
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Plus className="h-5 w-5" />
-            {t("common.addUserToTenant")}
-          </CardTitle>
+        <CardHeader className="gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <CardTitle>{t("settings.users.title")}</CardTitle>
+              <CardDescription>
+                {t("settings.users.description")}
+                {" · "}
+                <RoleMatrixButton />
+              </CardDescription>
+            </div>
+            <Button className="w-full sm:w-auto" onClick={() => setIsAddOpen(true)}>
+              <Plus />
+              {t("settings.users.add")}
+            </Button>
+          </div>
+          <FilterBar>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                size="sm"
+                placeholder={t("common.searchUsers")}
+                aria-label={t("common.searchUsers")}
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="pl-8"
+              />
+            </div>
+          </FilterBar>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 sm:items-end">
-            <Field label={t("common.email")} htmlFor="email" className="flex-1">
+          {loadingUsers ? (
+            <div className="space-y-2">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className="h-12 w-full" />
+              ))}
+            </div>
+          ) : !usersData?.users?.length ? (
+            <EmptyState
+              size="sm"
+              icon={searchTerm ? Search : Users}
+              title={searchTerm ? t("common.noResults") : t("common.noUsersFound")}
+            />
+          ) : (
+            <div className="space-y-4">
+              {/* Desktop */}
+              <div className="hidden overflow-x-auto rounded-lg border md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("common.name")}</TableHead>
+                      <TableHead>{t("common.role")}</TableHead>
+                      <TableHead title={t("settings.users.lastAccessHint")}>{t("common.lastLogin")}</TableHead>
+                      <TableHead className="hidden lg:table-cell">{t("common.createdAt")}</TableHead>
+                      <TableHead className="w-24" />
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {usersData.users.map((user) => (
+                      <TableRow key={user.id}>
+                        <TableCell className="max-w-72">{nameCell(user)}</TableCell>
+                        <TableCell>
+                          <Badge variant={getRoleBadgeVariant(user.role)}>{getRoleLabel(user.role)}</Badge>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-sm">{lastAccess(user)}</TableCell>
+                        <TableCell className="hidden whitespace-nowrap text-sm text-muted-foreground lg:table-cell">
+                          {formatDate(user.created_at)}
+                        </TableCell>
+                        <TableCell>{rowActions(user, "sm")}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+
+              {/* Mobile: one row per user, edge to edge */}
+              <ul className="-mx-[var(--card-p)] divide-y border-y md:hidden">
+                {usersData.users.map((user) => (
+                  <li key={user.id} className="flex items-center gap-3 px-[var(--card-p)] py-3">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      {nameCell(user)}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                        <Badge variant={getRoleBadgeVariant(user.role)}>{getRoleLabel(user.role)}</Badge>
+                        <span>
+                          {t("common.lastLogin")}: {lastAccess(user)}
+                        </span>
+                      </div>
+                    </div>
+                    {rowActions(user, "icon-sm")}
+                  </li>
+                ))}
+              </ul>
+
+              {usersData.pagination.pages > 1 && (
+                <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+                  <p className="text-center text-xs text-muted-foreground sm:text-left sm:text-sm">
+                    {t("common.page")} {usersData.pagination.page} {t("common.of")} {usersData.pagination.pages}
+                    {" · "}
+                    {t("settings.users.count", { count: usersData.pagination.total })}
+                  </p>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => setCurrentPage(Math.max(1, currentPage - 1))} disabled={currentPage === 1}>
+                      {t("common.previous")}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(Math.min(usersData.pagination.pages, currentPage + 1))}
+                      disabled={currentPage === usersData.pagination.pages}
+                    >
+                      {t("common.next")}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Add user */}
+      <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("settings.users.add")}</DialogTitle>
+            <DialogDescription>{t("settings.users.addDescription")}</DialogDescription>
+          </DialogHeader>
+          <form id="add-user" onSubmit={handleSubmit} className="space-y-4">
+            <Field label={t("common.email")} htmlFor="email">
               <Input
                 id="email"
                 type="email"
@@ -249,221 +414,33 @@ export default function SettingsUsers() {
                 required
               />
             </Field>
-
-            <Field label={t("common.role")} htmlFor="role" className="w-full sm:w-48">
+            <Field label={t("common.role")} htmlFor="role">
               <Select value={formData.role} onValueChange={(value) => setFormData({ ...formData, role: value })}>
                 <SelectTrigger id="role">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {ROLE_OPTIONS.map((r) => (
-                    <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
+                    <SelectItem key={r.value} value={r.value}>
+                      {r.label}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </Field>
-
-            <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+            <RoleDescription role={formData.role} />
+          </form>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddOpen(false)}>
+              {t("common.cancel")}
+            </Button>
+            <Button type="submit" form="add-user" disabled={isPending}>
               <Plus />
               {isPending ? t("common.loading") : t("common.addUser")}
             </Button>
-          </form>
-        </CardContent>
-      </Card>
-
-      {/* Users Management - Admin Only */}
-      <AdminOnly hideOnForbidden>
-        <Card>
-          <CardHeader className="gap-4">
-            <CardTitle className="flex items-center gap-2">
-              <Users className="h-5 w-5" />
-              {t("common.usersList")}
-            </CardTitle>
-            <FilterBar>
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  size="sm"
-                  placeholder={t("common.searchUsers")}
-                  aria-label={t("common.searchUsers")}
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-8"
-                />
-              </div>
-            </FilterBar>
-          </CardHeader>
-          <CardContent>
-
-            {loadingUsers ? (
-              <div className="space-y-2">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <Skeleton key={i} className="h-12 w-full" />
-                ))}
-              </div>
-            ) : !usersData?.users?.length ? (
-              <EmptyState
-                size="sm"
-                icon={searchTerm ? Search : Users}
-                title={searchTerm ? t("common.noResults") : t("common.noUsersFound")}
-              />
-            ) : (
-              <div className="space-y-4">
-                {/* Desktop Table */}
-                <div className="hidden lg:block">
-                  <div className="overflow-x-auto rounded-lg border">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>{t("common.name")}</TableHead>
-                          <TableHead>{t("common.email")}</TableHead>
-                          <TableHead>{t("common.role")}</TableHead>
-                          <TableHead>{t("common.lastLogin")}</TableHead>
-                          <TableHead>{t("common.createdAt")}</TableHead>
-                          <TableHead className="text-right">{t("common.actions")}</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {usersData.users.map((user) => (
-                          <TableRow key={user.id}>
-                            <TableCell className="font-medium max-w-[160px] truncate">
-                              {user.first_name || user.last_name
-                                ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
-                                : '-'}
-                            </TableCell>
-                            <TableCell className="max-w-[200px] truncate">{user.email}</TableCell>
-                            <TableCell>
-                              <Badge variant={getRoleBadgeVariant(user.role)}>
-                                {getRoleLabel(user.role)}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-sm whitespace-nowrap">{formatDate(user.last_login)}</TableCell>
-                            <TableCell className="text-sm whitespace-nowrap">{formatDate(user.created_at)}</TableCell>
-                            <TableCell className="text-right">
-                              <div className="flex justify-end gap-1">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => openEditRoleDialog(user)}
-                                  disabled={user.id === currentUserId}
-                                  className="w-9 px-0"
-                                  title={user.id === currentUserId ? t("common.cannotEditOwnRole") : t("common.editRole")}
-                                  aria-label={t("common.editRole")}
-                                >
-                                  <Pencil />
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => openDeleteDialog(user)}
-                                  disabled={user.id === currentUserId}
-                                  className="w-9 px-0 text-destructive hover:text-destructive"
-                                  title={user.id === currentUserId ? t("common.cannotDeleteSelf") : t("common.removeUser")}
-                                  aria-label={t("common.removeUser")}
-                                >
-                                  <Trash2 />
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </div>
-
-                {/* Mobile/Tablet Cards */}
-                <div className="lg:hidden space-y-3">
-                  {usersData.users.map((user) => (
-                    <div key={user.id} className="overflow-hidden rounded-lg border bg-card">
-                      {/* Name + email – full width */}
-                      <div className="px-3 pt-3 pb-2 overflow-hidden">
-                        <p className="font-medium text-sm truncate">
-                          {user.first_name || user.last_name ? `${user.first_name || ''} ${user.last_name || ''}`.trim() : user.email.split("@")[0]}
-                        </p>
-                        <p className="text-xs text-muted-foreground truncate mt-0.5">
-                          {user.email}
-                        </p>
-                      </div>
-
-                      {/* Info rows */}
-                      <div className="px-3 pb-2 space-y-1">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-muted-foreground">{t("common.lastLogin")}</span>
-                          <span>{formatDate(user.last_login)}</span>
-                        </div>
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-muted-foreground">{t("common.createdAt")}</span>
-                          <span>{formatDate(user.created_at)}</span>
-                        </div>
-                      </div>
-
-                      {/* Footer: role badge + action buttons */}
-                      <div className="flex items-center justify-between px-3 py-2 border-t border-border/50 bg-muted/30">
-                        <Badge variant={getRoleBadgeVariant(user.role)}>
-                          {getRoleLabel(user.role)}
-                        </Badge>
-                        <div className="flex gap-1">
-                          <Button
-                            variant="outline"
-                            size="icon-sm"
-                            
-                            onClick={() => openEditRoleDialog(user)}
-                            disabled={user.id === currentUserId}
-                            title={user.id === currentUserId ? t("common.cannotEditOwnRole") : t("common.editRole")}
-                            aria-label={t("common.editRole")}
-                          >
-                            <Pencil />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="icon-sm"
-                            className="text-destructive hover:text-destructive"
-                            onClick={() => openDeleteDialog(user)}
-                            disabled={user.id === currentUserId}
-                            title={user.id === currentUserId ? t("common.cannotDeleteSelf") : t("common.removeUser")}
-                            aria-label={t("common.removeUser")}
-                          >
-                            <Trash2 />
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Pagination */}
-                {usersData.pagination.pages > 1 && (
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <p className="text-xs sm:text-sm text-muted-foreground text-center sm:text-left">
-                      {t("common.page")} {usersData.pagination.page} {t("common.of")} {usersData.pagination.pages}
-                      {" • "}{usersData.pagination.total} {t("common.itemsPerPage")}
-                    </p>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                        disabled={currentPage === 1}
-                      >
-                        {t("common.previous")}
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setCurrentPage(Math.min(usersData.pagination.pages, currentPage + 1))}
-                        disabled={currentPage === usersData.pagination.pages}
-                      >
-                        {t("common.next")}
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </AdminOnly>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Delete User Confirmation Dialog */}
       <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
@@ -544,6 +521,7 @@ export default function SettingsUsers() {
                   </SelectContent>
                 </Select>
               </Field>
+              <RoleDescription role={newRole} />
             </div>
           )}
 

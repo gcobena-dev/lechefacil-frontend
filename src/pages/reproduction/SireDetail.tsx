@@ -1,7 +1,7 @@
 import { formatDateOnly } from "@/utils/format";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useSire, useSirePerformance, useInseminations } from "@/hooks/useReproduction";
+import { useSire, useInseminations } from "@/hooks/useReproduction";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,8 +9,10 @@ import { Edit, Heart, Syringe } from "lucide-react";
 import { Page, PageHeader } from "@/components/ui/page";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SirePerformanceCard } from "@/components/reproduction/SirePerformanceCard";
+import SireServicesCard from "@/components/genealogy/SireServicesCard";
 import { SireSemenStockCard } from "@/components/reproduction/SireSemenStockCard";
+import OffspringSection from "@/components/genealogy/OffspringSection";
+import { usePermissions } from "@/hooks/usePermissions";
 
 const STATUS_VARIANTS: Record<string, "info" | "success" | "warning" | "destructive" | "muted"> = {
   PENDING: "info",
@@ -22,10 +24,11 @@ const STATUS_VARIANTS: Record<string, "info" | "success" | "warning" | "destruct
 export default function SireDetail() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const perms = usePermissions();
   const { id } = useParams<{ id: string }>();
 
+  const permissions = usePermissions();
   const { data: sire, isLoading } = useSire(id);
-  const { data: performance } = useSirePerformance(id);
   const { data: inseminationsData } = useInseminations({
     sire_catalog_id: id,
     limit: 10,
@@ -66,10 +69,12 @@ export default function SireDetail() {
           </Badge>
         }
         actions={
-          <Button variant="outline" onClick={() => navigate(`/reproduction/sires/${id}/edit`)}>
-            <Edit />
-            {t("reproduction.editSire")}
-          </Button>
+          perms.manageSires && (
+            <Button variant="outline" onClick={() => navigate(`/reproduction/sires/${id}/edit`)}>
+              <Edit />
+              {t("reproduction.editSire")}
+            </Button>
+          )
         }
       />
 
@@ -106,8 +111,22 @@ export default function SireDetail() {
       {/* Straws still in the tank */}
       {id && <SireSemenStockCard sireId={id} />}
 
-      {/* Performance */}
-      {performance && <SirePerformanceCard performance={performance} />}
+      {/* His services: conception and how the pregnancies ended, against the other bulls */}
+      {id && <SireServicesCard variant="card" parent={{ kind: "catalog", id }} />}
+
+      {/* Daughters and sons born in the herd (AI or, if linked, as herd bull) */}
+      {id && (
+        <Card>
+          <CardContent className="pt-6">
+            <OffspringSection
+              parent={{ kind: "catalog", id }}
+              parentLabel={sire.name}
+              role="SIRE"
+              canEdit={permissions.registerEvent}
+            />
+          </CardContent>
+        </Card>
+      )}
 
       {/* Recent Inseminations */}
       <Card>

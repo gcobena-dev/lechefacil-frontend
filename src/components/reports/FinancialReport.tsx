@@ -1,19 +1,17 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, DollarSign, Milk, RefreshCw, Scale, Users } from "lucide-react";
+import { DollarSign, Milk, Scale, Users } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { SectionHeader } from "@/components/ui/page";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useFormatCurrency } from "@/hooks/useFormatCurrency";
 import { generateFinancialReport, type FinancialReportData } from "@/services/reports";
 import { formatNumber } from "@/utils/format";
-import { getApiErrorMessage } from "@/utils/errors";
 import ExportExcelButton from "@/components/common/ExportExcelButton";
 import { downloadReportXlsx } from "@/services/reports";
 import ReportDateRange, { quickRange, type DateRange } from "./ReportDateRange";
+import { KpiSkeleton, ReportError, ReportToolbar } from "./ReportToolbar";
 
 /**
  * Money in the period. The API's `total_revenue` adds the value of what was
@@ -44,41 +42,31 @@ export default function FinancialReport() {
   }));
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div className="space-y-4">
+      <ReportToolbar
+        actions={<ExportExcelButton onExport={() => downloadReportXlsx("financial", { ...range, period: "monthly" })} />}
+      >
         <ReportDateRange value={range} onChange={setRange} />
-        <ExportExcelButton
-          className="self-start"
-          onExport={() => downloadReportXlsx("financial", { ...range, period: "monthly" })}
-        />
-      </div>
+      </ReportToolbar>
 
       {error ? (
-        <div className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm sm:flex-row sm:items-center">
-          <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
-          <span className="flex-1">{getApiErrorMessage(error, t("reports.financialReportError"))}</span>
-          <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw className={isFetching ? "animate-spin" : undefined} />
-            {t("common.retry")}
-          </Button>
-        </div>
-      ) : isLoading || !s ? (
-        <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 rounded-xl" />
-          ))}
-        </div>
+        <ReportError error={error} fallback={t("reports.financialReportError")} onRetry={() => refetch()} retrying={isFetching} />
+      ) : isLoading ? (
+        <KpiSkeleton />
+      ) : !s ? (
+        <EmptyState size="sm" icon={DollarSign} title={t("reports.noDataAvailable")} className="rounded-lg border border-dashed" />
       ) : (
         <>
           <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-            <Kpi icon={DollarSign} label={t("reports.deliveryRevenue")} value={formatCurrency(deliveryRevenue)} />
-            <Kpi icon={Milk} label={t("reports.litersDeliveredShort")} value={`${formatNumber(delivered)} L`} />
-            <Kpi
+            <StatCard icon={DollarSign} label={t("reports.deliveryRevenue")} value={formatCurrency(deliveryRevenue)} />
+            <StatCard icon={Milk} label={t("reports.litersDeliveredShort")} value={formatNumber(delivered, 0)} unit="L" />
+            <StatCard
               icon={Scale}
               label={t("reports.pricePerDeliveredLiter")}
-              value={pricePerDeliveredLiter !== null ? formatCurrency(pricePerDeliveredLiter) : "—"}
+              hint={t("reports.pricePerDeliveredLiterHint")}
+              value={pricePerDeliveredLiter !== null ? formatCurrency(pricePerDeliveredLiter, 3) : "—"}
             />
-            <Kpi
+            <StatCard
               icon={Milk}
               label={t("reports.productionValue")}
               value={formatCurrency(s.production_revenue)}
@@ -91,7 +79,7 @@ export default function FinancialReport() {
             {buyers.length === 0 ? (
               <EmptyState size="sm" icon={Users} title={t("reports.noDeliveriesInRange")} className="rounded-lg border border-dashed" />
             ) : (
-              <div className="divide-y rounded-lg border">
+              <div className="divide-y overflow-hidden rounded-xl border bg-card">
                 {buyers.map((b) => (
                   <div key={b.buyer_name} className="p-3 space-y-1.5">
                     <div className="flex items-baseline justify-between gap-2">
@@ -117,16 +105,3 @@ export default function FinancialReport() {
   );
 }
 
-function Kpi({
-  icon,
-  label,
-  value,
-  hint,
-}: {
-  icon: typeof DollarSign;
-  label: string;
-  value: string;
-  hint?: string;
-}) {
-  return <StatCard icon={icon} label={label} value={value} hint={hint} />;
-}

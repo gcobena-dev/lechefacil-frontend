@@ -3,6 +3,7 @@ import { useStickyState } from "@/hooks/useStickyState";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "@/hooks/useTranslation";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useReproductionKPIs, useReproductiveAnimals } from "@/hooks/useReproductionDashboard";
 import {
   useSires,
@@ -61,6 +62,7 @@ type PeriodKey = "3m" | "6m" | "12m" | "year";
 export default function ReproductionDashboard() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const perms = usePermissions();
 
   // Cómo quedó la tabla se conserva al ir al detalle de una vaca y volver:
   // revisar el hato es entrar y salir de fichas decenas de veces, y volver a
@@ -188,10 +190,12 @@ export default function ReproductionDashboard() {
               <ClipboardCheck />
               {t("reproduction.pregnancyCheck")}
             </Button>
-            <Button size="sm" onClick={() => navigate("/reproduction/inseminations/new")}>
-              <Plus />
-              {t("reproduction.newInsemination")}
-            </Button>
+            {perms.recordReproduction && (
+              <Button size="sm" onClick={() => navigate("/reproduction/inseminations/new")}>
+                <Plus />
+                {t("reproduction.newInsemination")}
+              </Button>
+            )}
           </>
         }
       />

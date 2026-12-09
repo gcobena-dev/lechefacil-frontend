@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/field";
 import { SectionHeader } from "@/components/ui/page";
 import { StatCard } from "@/components/ui/stat-card";
 import { EmptyState } from "@/components/ui/empty-state";
+import TablePagination from "@/components/ui/table-pagination";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   Dialog,
@@ -19,7 +20,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { DollarSign, Pencil, Plus, Store, Trash2 } from "lucide-react";
+import { DollarSign, Pencil, Plus, Trash2 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { deleteMilkPrice, listMilkPrices, updateMilkPrice } from "@/services/milkPrices";
 import { listBuyers } from "@/services/buyers";
@@ -56,7 +58,7 @@ export default function MilkPrices() {
     queryKey: ["buyers", "all"],
     queryFn: () => listBuyers(true),
   });
-  const buyers = buyersData ?? [];
+  const buyers = useMemo(() => buyersData ?? [], [buyersData]);
   const buyerName = (id?: string | null) =>
     id ? buyers.find((b) => b.id === id)?.name ?? t("milk.unknownBuyer") : t("milk.allBuyers");
 
@@ -66,23 +68,35 @@ export default function MilkPrices() {
   // or earlier; later dates are scheduled, not current.
   const { sortedPrices, stateOf } = useMemo(() => {
     const prices = [...(pricesData ?? [])].sort((a, b) => b.date.localeCompare(a.date));
+    const inactive = new Set(buyers.filter((b) => b.is_active === false).map((b) => b.id));
     const currentByBuyer = new Map<string, string>();
     for (const p of prices) {
       const key = p.buyer_id ?? "";
-      if (p.date <= today && !currentByBuyer.has(key)) currentByBuyer.set(key, p.id);
+      if (p.date <= today && !currentByBuyer.has(key) && !inactive.has(key)) currentByBuyer.set(key, p.id);
     }
     const stateOf = (p: MilkPriceResponse): PriceState =>
       p.date > today ? "scheduled" : currentByBuyer.get(p.buyer_id ?? "") === p.id ? "current" : "historical";
     return { sortedPrices: prices, stateOf };
-  }, [pricesData, today]);
+  }, [pricesData, today, buyers]);
 
-  const inForce = sortedPrices.filter((p) => stateOf(p) === "current");
-  const currentPrice = inForce[0];
-  const previousPrice = currentPrice
-    ? sortedPrices.find((p) => p.date < currentPrice.date && (p.buyer_id ?? "") === (currentPrice.buyer_id ?? ""))
-    : undefined;
-  const priceChange =
-    currentPrice && previousPrice ? parseFloat(currentPrice.price_per_l) - parseFloat(previousPrice.price_per_l) : 0;
+  // One card per buyer with a price in force, with the change against its previous price
+  const inForce = sortedPrices
+    .filter((p) => stateOf(p) === "current")
+    .map((current) => {
+      const previous = sortedPrices.find(
+        (p) => p.date < current.date && (p.buyer_id ?? "") === (current.buyer_id ?? ""),
+      );
+      const change = previous ? parseFloat(current.price_per_l) - parseFloat(previous.price_per_l) : 0;
+      return { current, change };
+    });
+
+  // History: one buyer at a time when asked, and the latest rows unless expanded
+  const [historyBuyer, setHistoryBuyer] = useState("all");
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const historyAll = sortedPrices.filter((p) => historyBuyer === "all" || (p.buyer_id ?? "") === historyBuyer);
+  const history = historyAll.slice(page * pageSize, (page + 1) * pageSize);
+  const pricedBuyerIds = [...new Set(sortedPrices.map((p) => p.buyer_id ?? ""))];
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ["milk-prices"] });
@@ -172,42 +186,54 @@ export default function MilkPrices() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <StatCard
-          label={t("milk.currentPriceLabel")}
-          value={currentPrice ? formatCurrency(parseFloat(currentPrice.price_per_l)) : "-"}
-          unit={currentPrice ? "/L" : undefined}
-          icon={DollarSign}
-          trend={previousPrice && priceChange !== 0 ? (priceChange > 0 ? "up" : "down") : undefined}
-          trendValue={
-            previousPrice && priceChange !== 0
-              ? `${priceChange > 0 ? "+" : "-"}${formatCurrency(Math.abs(priceChange))}`
-              : undefined
-          }
-          hint={
-            currentPrice
-              ? `${buyerName(currentPrice.buyer_id)} · ${t("milk.sinceDate", { date: formatDateOnly(currentPrice.date) })}`
-              : undefined
-          }
-        />
-        <StatCard
-          label={t("milk.activeBuyers")}
-          value={buyers.filter((b) => b.is_active !== false).length}
-          icon={Store}
-          hint={t("milk.buyersTotal", { count: buyers.length })}
-        />
-      </div>
+      {inForce.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {inForce.map(({ current, change }) => (
+            <StatCard
+              key={current.id}
+              label={buyerName(current.buyer_id)}
+              value={formatCurrency(parseFloat(current.price_per_l))}
+              unit="/L"
+              icon={DollarSign}
+              trend={change !== 0 ? (change > 0 ? "up" : "down") : undefined}
+              trendValue={change !== 0 ? `${change > 0 ? "+" : "-"}${formatCurrency(Math.abs(change))}` : undefined}
+              hint={t("milk.sinceDate", { date: formatDateOnly(current.date) })}
+            />
+          ))}
+        </div>
+      )}
 
       <Card>
-        <CardHeader>
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
           <CardTitle>{t("milk.priceHistoryLabel")}</CardTitle>
+          {pricedBuyerIds.length > 1 && (
+            <Select
+              value={historyBuyer}
+              onValueChange={(v) => {
+                setHistoryBuyer(v);
+                setPage(0);
+              }}
+            >
+              <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={t("milk.buyerLabel")}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t("milk.allBuyers")}</SelectItem>
+                {pricedBuyerIds.map((id) => (
+                  <SelectItem key={id || "none"} value={id}>
+                    {buyerName(id || null)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </CardHeader>
         <CardContent>
           {sortedPrices.length === 0 ? (
             <EmptyState size="sm" icon={DollarSign} title={t("milk.noPrices")} />
           ) : (
-            <>
-              <div className="hidden md:block overflow-x-auto">
+            <div className="overflow-hidden rounded-lg border">
+              <div className="hidden overflow-x-auto md:block">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -219,7 +245,7 @@ export default function MilkPrices() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {sortedPrices.map((price) => (
+                    {history.map((price) => (
                       <TableRow key={price.id}>
                         <TableCell>{formatDateOnly(price.date)}</TableCell>
                         <TableCell>{buyerName(price.buyer_id)}</TableCell>
@@ -231,9 +257,9 @@ export default function MilkPrices() {
                   </TableBody>
                 </Table>
               </div>
-              <div className="md:hidden space-y-3">
-                {sortedPrices.map((price) => (
-                  <div key={price.id} className="flex items-center gap-3 rounded-lg border border-border p-3">
+              <ul className="divide-y md:hidden">
+                {history.map((price) => (
+                  <li key={price.id} className="flex items-center gap-3 px-3 py-2.5">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-semibold tabular-nums">{formatCurrency(parseFloat(price.price_per_l))}/L</span>
@@ -244,10 +270,17 @@ export default function MilkPrices() {
                       </p>
                     </div>
                     {rowActions(price)}
-                  </div>
+                  </li>
                 ))}
-              </div>
-            </>
+              </ul>
+              <TablePagination
+                page={page}
+                pageSize={pageSize}
+                total={historyAll.length}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+              />
+            </div>
           )}
         </CardContent>
       </Card>

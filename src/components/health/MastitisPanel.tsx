@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Droplets, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import TablePagination from "@/components/ui/table-pagination";
 import { EmptyState } from "@/components/ui/empty-state";
 import { UdderStatusBadge } from "@/components/animals/ReproStatusBadge";
 import { QuarterGrid } from "@/components/health/UdderTab";
@@ -30,6 +31,9 @@ export default function MastitisPanel() {
   });
 
   const items = (data?.items ?? []).filter((i) => !filter || i.classification === filter);
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const pageItems = items.slice(page * pageSize, (page + 1) * pageSize);
 
   return (
     <div className="space-y-4">
@@ -41,7 +45,10 @@ export default function MastitisPanel() {
               key={c}
               type="button"
               aria-pressed={active}
-              onClick={() => setFilter(active ? null : c)}
+              onClick={() => {
+                setFilter(active ? null : c);
+                setPage(0);
+              }}
               title={t(`udder.classHint.${c}`)}
               className={cn(
                 "rounded-lg border bg-card p-3 text-left transition-colors hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
@@ -77,8 +84,9 @@ export default function MastitisPanel() {
       ) : items.length === 0 ? (
         <EmptyState size="sm" icon={Droplets} title={filter ? t("udder.noAnimalsForFilter") : t("udder.noAnimals")} />
       ) : (
-        <ul className="divide-y rounded-lg border">
-          {items.map((i) => (
+        <div className="overflow-hidden rounded-lg border">
+        <ul className="divide-y">
+          {pageItems.map((i) => (
             <li key={i.animal.id} className="flex items-center gap-3 px-3 py-2.5">
               <QuarterGrid test={i.last_test} />
               <div className="min-w-0 flex-1">
@@ -106,6 +114,16 @@ export default function MastitisPanel() {
             </li>
           ))}
         </ul>
+        {items.length > pageSize && (
+          <TablePagination
+            page={page}
+            pageSize={pageSize}
+            total={items.length}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
+        )}
+        </div>
       )}
     </div>
   );

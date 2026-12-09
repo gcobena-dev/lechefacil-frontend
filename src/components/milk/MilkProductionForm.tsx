@@ -11,6 +11,7 @@ import { Calculator, CheckCircle, ChevronDown, SlidersHorizontal } from "lucide-
 import { convertToLiters } from "@/utils/milk";
 import { getTodayLocalDateString } from "@/utils/dateUtils";
 import { useTranslation } from "@/hooks/useTranslation";
+import { usePermissions } from "@/hooks/usePermissions";
 import BulkAnimalSelection, { type RecordedQuantities } from "./BulkAnimalSelection";
 import { useState } from "react";
 import { AlertTriangle } from "lucide-react";
@@ -88,6 +89,8 @@ export default function MilkProductionForm({
 }: MilkProductionFormProps) {
   const { t } = useTranslation();
   const formatCurrency = useFormatCurrency();
+  // The milk price is money: only for admins and managers
+  const seeMoney = usePermissions().seeMoney;
   const todayStr = getTodayLocalDateString();
   // Field errors appear after the first submit attempt, next to the field
   const [triedSubmit, setTriedSubmit] = useState(false);
@@ -272,16 +275,18 @@ export default function MilkProductionForm({
               {/* Desktop (md+) secondary info always visible */}
               <div className="hidden md:block md:col-span-2">
                 <div className="grid gap-4 md:grid-cols-3">
-                  <Field label={t("milk.priceLabel")}>
-                    <div className="rounded-control bg-muted p-3">
-                      <p className="text-sm font-medium">{priceText}</p>
-                      {pricePerUnit !== undefined && (
-                        <p className="text-xs text-muted-foreground">
-                          {t("milk.pricePerUnitHint", { price: formatCurrency(pricePerUnit), unit: unitShort })}
-                        </p>
-                      )}
-                    </div>
-                  </Field>
+                  {seeMoney && (
+                    <Field label={t("milk.priceLabel")}>
+                      <div className="rounded-control bg-muted p-3">
+                        <p className="text-sm font-medium">{priceText}</p>
+                        {pricePerUnit !== undefined && (
+                          <p className="text-xs text-muted-foreground">
+                            {t("milk.pricePerUnitHint", { price: formatCurrency(pricePerUnit), unit: unitShort })}
+                          </p>
+                        )}
+                      </div>
+                    </Field>
+                  )}
 
                   <Field label={t("milk.unit")}>
                     <div className="rounded-control bg-muted p-3">
@@ -357,16 +362,18 @@ export default function MilkProductionForm({
                 </CollapsibleTrigger>
                 <CollapsibleContent className="space-y-4 pt-4">
                   <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
-                    <Field label={t("milk.priceLabel")}>
-                      <div className="rounded-control bg-muted p-3">
-                        <p className="text-sm font-medium">{priceText}</p>
-                        {pricePerUnit !== undefined && (
-                          <p className="text-xs text-muted-foreground">
-                            {t("milk.pricePerUnitHint", { price: formatCurrency(pricePerUnit), unit: unitShort })}
-                          </p>
-                        )}
-                      </div>
-                    </Field>
+                    {seeMoney && (
+                      <Field label={t("milk.priceLabel")}>
+                        <div className="rounded-control bg-muted p-3">
+                          <p className="text-sm font-medium">{priceText}</p>
+                          {pricePerUnit !== undefined && (
+                            <p className="text-xs text-muted-foreground">
+                              {t("milk.pricePerUnitHint", { price: formatCurrency(pricePerUnit), unit: unitShort })}
+                            </p>
+                          )}
+                        </div>
+                      </Field>
+                    )}
                     <Field label={t("milk.unit")}>
                       <div className="rounded-control bg-muted p-3">
                         <p className="text-sm font-medium">

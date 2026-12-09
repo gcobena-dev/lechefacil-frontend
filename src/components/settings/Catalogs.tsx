@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
@@ -92,6 +92,14 @@ export default function Catalogs() {
     setRenameOpen(true);
   };
 
+  // The farm's own breeds first; the system ones (fixed) after, collapsed
+  const BREED_ROWS = 6;
+  const [allBreeds, setAllBreeds] = useState(false);
+  const sortedBreeds = [...(breeds as any[])].sort(
+    (a, b) => Number(a.is_system_default) - Number(b.is_system_default),
+  );
+  const visibleBreeds = allBreeds ? sortedBreeds : sortedBreeds.slice(0, BREED_ROWS);
+
   const submitRename = async () => {
     if (!renameTarget) return;
     const newName = renameValue.trim();
@@ -110,64 +118,6 @@ export default function Catalogs() {
   return (
     <>
     <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
-      {/* Breeds */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("animals.breeds")}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!breedName.trim()) return;
-              createBreedMut.mutate();
-            }}
-            className="flex gap-2"
-          >
-            <Input placeholder={t("animals.newBreed")} aria-label={t("animals.newBreed")} value={breedName} onChange={(e) => setBreedName(e.target.value)} />
-            <Button type="submit" disabled={createBreedMut.isPending || !breedName.trim()}>{t("animals.addBreed")}</Button>
-          </form>
-          {/* Rows instead of a table: the five columns did not fit a phone */}
-          <div className="divide-y rounded-lg border">
-            {(breeds as any[]).map((b) => (
-              <div key={b.id} className="flex items-center gap-3 px-3 py-2">
-                <div className="flex-1 min-w-0">
-                  <p className={`font-medium truncate ${b.active ? "" : "text-muted-foreground line-through"}`}>{b.name}</p>
-                  <p className="text-xs text-muted-foreground truncate">
-                    {[b.code, b.is_system_default ? t("animals.systemDefault") : null, b.active ? t("common.active") : t("common.inactive")]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                </div>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  title={t("animals.rename")}
-                  aria-label={t("animals.rename")}
-                  disabled={b.is_system_default}
-                  onClick={() => openRename('breed', b.id, b.name)}
-                  className="shrink-0"
-                >
-                  <Pencil />
-                </Button>
-                <Switch
-                  checked={b.active}
-                  onCheckedChange={(v) => updateBreedMut.mutate({ id: b.id, body: { active: v } })}
-                  disabled={b.is_system_default}
-                  title={b.active ? t("animals.deactivate") : t("animals.activate")}
-                  aria-label={b.active ? t("animals.deactivate") : t("animals.activate")}
-                  size="sm"
-                  className="shrink-0"
-                />
-              </div>
-            ))}
-            {(!breeds || (breeds as any[]).length === 0) && (
-              <EmptyState size="sm" icon={Dna} title={t("animals.noBreeds")} />
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
       {/* Lots */}
       <Card>
         <CardHeader>
@@ -196,7 +146,7 @@ export default function Catalogs() {
                 <div className="flex-1 min-w-0">
                   <p className={`font-medium truncate ${l.active ? "" : "text-muted-foreground line-through"}`}>{l.name}</p>
                   <p className="text-xs text-muted-foreground truncate">
-                    {[l.active ? t("common.active") : t("common.inactive"), l.notes].filter(Boolean).join(" · ")}
+                    {[l.active ? null : t("common.inactive"), l.notes].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <Button
@@ -235,6 +185,72 @@ export default function Catalogs() {
           </div>
         </CardContent>
       </Card>
+      {/* Breeds */}
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("animals.breeds")}</CardTitle>
+          <CardDescription>{t("settings.catalogs.breedsHint")}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!breedName.trim()) return;
+              createBreedMut.mutate();
+            }}
+            className="flex gap-2"
+          >
+            <Input placeholder={t("animals.newBreed")} aria-label={t("animals.newBreed")} value={breedName} onChange={(e) => setBreedName(e.target.value)} />
+            <Button type="submit" disabled={createBreedMut.isPending || !breedName.trim()}>{t("animals.addBreed")}</Button>
+          </form>
+          {/* Rows instead of a table: the five columns did not fit a phone */}
+          <div className="divide-y rounded-lg border">
+            {visibleBreeds.map((b) => (
+              <div key={b.id} className="flex items-center gap-3 px-3 py-2">
+                <div className="flex-1 min-w-0">
+                  <p className={`font-medium truncate ${b.active ? "" : "text-muted-foreground line-through"}`}>{b.name}</p>
+                  {!b.active && <p className="text-xs text-muted-foreground">{t("common.inactive")}</p>}
+                </div>
+                {b.is_system_default ? (
+                  <span className="shrink-0 text-xs text-muted-foreground">{t("animals.systemDefault")}</span>
+                ) : (
+                <>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  title={t("animals.rename")}
+                  aria-label={t("animals.rename")}
+                  disabled={b.is_system_default}
+                  onClick={() => openRename('breed', b.id, b.name)}
+                  className="shrink-0"
+                >
+                  <Pencil />
+                </Button>
+                <Switch
+                  checked={b.active}
+                  onCheckedChange={(v) => updateBreedMut.mutate({ id: b.id, body: { active: v } })}
+                  disabled={b.is_system_default}
+                  title={b.active ? t("animals.deactivate") : t("animals.activate")}
+                  aria-label={b.active ? t("animals.deactivate") : t("animals.activate")}
+                  size="sm"
+                  className="shrink-0"
+                />
+                </>
+                )}
+              </div>
+            ))}
+            {(!breeds || (breeds as any[]).length === 0) && (
+              <EmptyState size="sm" icon={Dna} title={t("animals.noBreeds")} />
+            )}
+          </div>
+          {sortedBreeds.length > BREED_ROWS && (
+            <Button variant="ghost" size="sm" className="w-full" onClick={() => setAllBreeds((v) => !v)}>
+              {allBreeds ? t("settings.catalogs.showLess") : t("settings.catalogs.showAllBreeds", { count: sortedBreeds.length })}
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+
     </div>
 
     <Dialog open={renameOpen} onOpenChange={setRenameOpen}>

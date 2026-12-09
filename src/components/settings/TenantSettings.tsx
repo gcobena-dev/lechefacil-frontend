@@ -1,306 +1,172 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Milk } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, FieldGrid } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Edit, Save, X } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useToast } from "@/hooks/use-toast";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getTenantSettings, updateTenantSettings, TenantSettings as TenantSettingsType } from "@/services/tenantSettings";
+import { getTenantSettings, updateTenantSettings, type TenantSettings as Settings } from "@/services/tenantSettings";
 import { listBuyers } from "@/services/buyers";
-import { listMilkPrices } from "@/services/milkPrices";
 import { getApiErrorMessage } from "@/utils/errors";
-import { formatDateOnly } from "@/utils/format";
+import { normalizeDecimalInput, parseDecimal } from "@/utils/format";
 
+/**
+ * What the app proposes when milk is recorded: buyer, units, kilos per liter,
+ * currency and the fallback price. Edited in place, like the other cards.
+ */
 export default function TenantSettings() {
   const { t } = useTranslation();
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState<TenantSettingsType>({
-    default_buyer_id: null,
-    default_density: 1.03,
-    default_delivery_input_unit: "l",
-    default_production_input_unit: "lb",
-    default_currency: "USD",
-    default_price_per_l: 0,
-  });
-
-  // Fetch tenant settings
-  const { data: settings, isLoading } = useQuery({
-    queryKey: ["tenant-settings"],
-    queryFn: getTenantSettings,
-  });
-
-  // Fetch buyers for dropdown
-  const { data: buyers = [] } = useQuery({
-    queryKey: ["buyers"],
-    queryFn: () => listBuyers(),
-  });
-
-  // Fetch milk prices for selected buyer
-  const { data: milkPrices = [] } = useQuery({
-    queryKey: ["milk-prices", formData.default_buyer_id],
-    queryFn: () => listMilkPrices({ buyer_id: formData.default_buyer_id }),
-    enabled: !!formData.default_buyer_id,
-  });
-
-  // Update mutation
-  const { mutateAsync: updateSettings, isPending } = useMutation({
-    mutationFn: updateTenantSettings,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["tenant-settings"] });
-      // useTenantSettings (currency, units, default price) reads this key
-      queryClient.invalidateQueries({ queryKey: ["tenant", "settings"] });
-      toast({
-        title: t("common.success"),
-        description: t("common.updateSuccess"),
-      });
-      setIsEditing(false);
-    },
-    onError: (error: any) => {
-      toast({
-        title: t("common.error"),
-        description: getApiErrorMessage(error, t("common.updateError")),
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Update form data when settings are loaded
-  useEffect(() => {
-    if (settings) {
-      setFormData(settings);
-    }
-  }, [settings]);
-
-  const handleInputChange = (field: keyof TenantSettingsType, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await updateSettings(formData);
-  };
-
-  const handleCancel = () => {
-    if (settings) {
-      setFormData(settings);
-    }
-    setIsEditing(false);
-  };
-
-  if (isLoading) {
-    return (
-      <Card>
-        <CardHeader>
-          <Skeleton className="h-6 w-48" />
-          <Skeleton className="h-4 w-72" />
-        </CardHeader>
-        <CardContent>
-          <Skeleton className="h-32 w-full" />
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const selectedBuyer = buyers.find(b => b.id === formData.default_buyer_id);
-  // Ensure we show the most recent price for the selected buyer; fallback to configured default
-  const sortedBuyerPrices = [...milkPrices].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  const latestBuyerPrice = sortedBuyerPrices[0]?.price_per_l;
-  const currentPrice = latestBuyerPrice ?? formData.default_price_per_l;
+  const { data, isLoading } = useQuery({ queryKey: ["tenant-settings"], queryFn: getTenantSettings });
 
   return (
     <Card>
       <CardHeader>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <CardTitle>{t("common.tenantSettings")}</CardTitle>
-            <CardDescription>
-              {t("common.tenantDefaults")}
-            </CardDescription>
-          </div>
-          {!isEditing ? (
-            <Button onClick={() => setIsEditing(true)} variant="outline" size="sm" className="w-full sm:w-auto">
-              <Edit />
-              {t("common.editSettings")}
-            </Button>
-          ) : (
-            <Button onClick={handleCancel} variant="outline" size="sm" className="w-full sm:w-auto">
-              <X />
-              {t("common.cancel")}
-            </Button>
-          )}
-        </div>
+        <CardTitle className="flex items-center gap-2">
+          <Milk className="h-5 w-5" />
+          {t("settings.farm.title")}
+        </CardTitle>
+        <CardDescription>{t("settings.farm.description")}</CardDescription>
       </CardHeader>
       <CardContent>
-        {!isEditing ? (
-          // View Mode
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1">
-                <p className="text-sm font-medium text-muted-foreground">{t("common.defaultBuyer")}</p>
-                <p className="text-sm text-foreground">
-                  {selectedBuyer?.name || t("common.none")}
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <p className="text-sm font-medium text-muted-foreground">{t("common.defaultDensity")}</p>
-                <p className="text-sm text-foreground">{formData.default_density}</p>
-              </div>
-
-              <div className="space-y-1">
-                <p className="text-sm font-medium text-muted-foreground">{t("common.defaultDeliveryUnit")}</p>
-                <p className="text-sm text-foreground">{formData.default_delivery_input_unit}</p>
-              </div>
-
-              <div className="space-y-1">
-                <p className="text-sm font-medium text-muted-foreground">{t("common.defaultProductionUnit")}</p>
-                <p className="text-sm text-foreground">{formData.default_production_input_unit}</p>
-              </div>
-
-              <div className="space-y-1">
-                <p className="text-sm font-medium text-muted-foreground">{t("common.defaultCurrency")}</p>
-                <p className="text-sm text-foreground">{formData.default_currency}</p>
-              </div>
-
-              <div className="space-y-1">
-                <p className="text-sm font-medium text-muted-foreground">{t("common.defaultPricePerLiter")}</p>
-                <p className="text-sm text-foreground">
-                  {currentPrice !== undefined && currentPrice !== null ? Number(currentPrice).toFixed(2) : '-'} {formData.default_currency}
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : (
-          // Edit Mode
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <FieldGrid>
-              <Field label={t("common.defaultBuyer")} htmlFor="default_buyer">
-                <Select
-                  value={formData.default_buyer_id || "none"}
-                  onValueChange={(value) => handleInputChange("default_buyer_id", value === "none" ? null : value)}
-                >
-                  <SelectTrigger id="default_buyer">
-                    <SelectValue placeholder={t("common.selectOption")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">{t("common.none")}</SelectItem>
-                    {buyers.map(buyer => (
-                      <SelectItem key={buyer.id} value={buyer.id}>
-                        {buyer.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-
-              <Field label={t("common.defaultDensity")} htmlFor="default_density">
-                <Input
-                  id="default_density"
-                  type="number"
-                  inputMode="decimal"
-                  step="0.01"
-                  value={isNaN(formData.default_density) ? "" : formData.default_density}
-                  onChange={(e) => handleInputChange("default_density", parseFloat(e.target.value) || 0)}
-                  required
-                />
-              </Field>
-
-              <Field label={t("common.defaultDeliveryUnit")} htmlFor="default_delivery_unit">
-                <Select
-                  value={formData.default_delivery_input_unit}
-                  onValueChange={(value) => handleInputChange("default_delivery_input_unit", value)}
-                >
-                  <SelectTrigger id="default_delivery_unit">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="l">{t("common.liters")}</SelectItem>
-                    <SelectItem value="lb">{t("common.pounds")}</SelectItem>
-                    <SelectItem value="kg">{t("common.kilograms")}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </Field>
-
-              <Field label={t("common.defaultProductionUnit")} htmlFor="default_production_unit">
-                <Select
-                  value={formData.default_production_input_unit}
-                  onValueChange={(value) => handleInputChange("default_production_input_unit", value)}
-                >
-                  <SelectTrigger id="default_production_unit">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="lb">{t("common.pounds")}</SelectItem>
-                    <SelectItem value="l">{t("common.liters")}</SelectItem>
-                    <SelectItem value="kg">{t("common.kilograms")}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </Field>
-
-              <Field label={t("common.defaultCurrency")} htmlFor="default_currency">
-                <Select
-                  value={formData.default_currency}
-                  onValueChange={(value) => handleInputChange("default_currency", value)}
-                >
-                  <SelectTrigger id="default_currency">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="USD">USD</SelectItem>
-                    <SelectItem value="EUR">EUR</SelectItem>
-                    <SelectItem value="COP">COP</SelectItem>
-                    <SelectItem value="MXN">MXN</SelectItem>
-                  </SelectContent>
-                </Select>
-              </Field>
-
-              <Field label={t("common.defaultPricePerLiter")} htmlFor="default_price_per_l">
-                {formData.default_buyer_id && formData.default_buyer_id !== "none" && milkPrices.length > 0 ? (
-                  <Select
-                    value={formData.default_price_per_l.toString()}
-                    onValueChange={(value) => handleInputChange("default_price_per_l", parseFloat(value))}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder={t("common.selectOption")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {sortedBuyerPrices.map(price => (
-                        <SelectItem key={price.id} value={parseFloat(price.price_per_l).toString()}>
-                          {parseFloat(price.price_per_l).toFixed(2)} {formData.default_currency} - {formatDateOnly(price.date)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <Input
-                    id="default_price_per_l"
-                    type="number"
-                    inputMode="decimal"
-                    step="0.01"
-                    value={isNaN(formData.default_price_per_l) ? "" : formData.default_price_per_l}
-                    onChange={(e) => handleInputChange("default_price_per_l", parseFloat(e.target.value) || 0)}
-                    required
-                  />
-                )}
-              </Field>
-            </FieldGrid>
-
-            <div className="flex justify-end">
-              <Button type="submit" disabled={isPending}>
-                <Save />
-                {isPending ? t("common.loading") : t("common.update")}
-              </Button>
-            </div>
-          </form>
-        )}
+        {isLoading ? (
+          <Skeleton className="h-48 w-full" />
+        ) : data ? (
+          <SettingsForm key={JSON.stringify(data)} data={data} />
+        ) : null}
       </CardContent>
     </Card>
+  );
+}
+
+const UNITS = ["l", "lb", "kg"] as const;
+const UNIT_LABEL: Record<string, string> = { l: "common.liters", lb: "common.pounds", kg: "common.kilograms" };
+const CURRENCIES = ["USD", "EUR", "COP", "MXN"];
+
+function SettingsForm({ data }: { data: Settings }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [form, setForm] = useState(data);
+  const [density, setDensity] = useState(Number(data.default_density).toFixed(2));
+  const [price, setPrice] = useState(Number(data.default_price_per_l).toFixed(2));
+
+  const { data: buyers = [] } = useQuery({ queryKey: ["buyers"], queryFn: () => listBuyers() });
+
+  const d = parseDecimal(density);
+  const p = parseDecimal(price);
+  const densityInvalid = !Number.isFinite(d) || d < 0.9 || d > 1.2;
+  const priceInvalid = !Number.isFinite(p) || p < 0;
+  const next: Settings = { ...form, default_density: d, default_price_per_l: p };
+  // The API sends the numbers as strings ("1.00"): compare them as numbers
+  const same = (a: unknown, b: unknown) =>
+    typeof a === "number" || typeof b === "number" ? Number(a) === Number(b) : (a ?? "") === (b ?? "");
+  const dirty = (Object.keys(data) as (keyof Settings)[]).some((k) => !same(next[k], data[k]));
+
+  const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setForm((f) => ({ ...f, [k]: v }));
+
+  const mutation = useMutation({
+    mutationFn: () => updateTenantSettings(next),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["tenant-settings"] });
+      // useTenantSettings (currency, units, default price) reads this key
+      qc.invalidateQueries({ queryKey: ["tenant", "settings"] });
+      toast.success(t("common.updateSuccess"));
+    },
+    onError: (err) => toast.error(getApiErrorMessage(err, t("common.updateError"))),
+  });
+
+  const unitSelect = (id: string, field: "default_production_input_unit" | "default_delivery_input_unit") => (
+    <Select value={form[field]} onValueChange={(v) => set(field, v)}>
+      <SelectTrigger id={id}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {UNITS.map((u) => (
+          <SelectItem key={u} value={u}>
+            {t(UNIT_LABEL[u])}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        mutation.mutate();
+      }}
+    >
+      <FieldGrid>
+        <Field label={t("settings.farm.buyer")} htmlFor="default_buyer" hint={t("settings.farm.buyerHint")}>
+          <Select
+            value={form.default_buyer_id || "none"}
+            onValueChange={(v) => set("default_buyer_id", v === "none" ? null : v)}
+          >
+            <SelectTrigger id="default_buyer">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">{t("common.none")}</SelectItem>
+              {buyers.map((b) => (
+                <SelectItem key={b.id} value={b.id}>
+                  {b.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label={t("settings.farm.productionUnit")} htmlFor="default_production_unit">
+          {unitSelect("default_production_unit", "default_production_input_unit")}
+        </Field>
+        <Field label={t("settings.farm.deliveryUnit")} htmlFor="default_delivery_unit">
+          {unitSelect("default_delivery_unit", "default_delivery_input_unit")}
+        </Field>
+        <Field
+          label={t("settings.farm.density")}
+          htmlFor="default_density"
+          hint={t("settings.farm.densityHint")}
+          error={densityInvalid ? t("settings.farm.densityInvalid") : undefined}
+        >
+          <Input
+            id="default_density"
+            inputMode="decimal"
+            value={density}
+            aria-invalid={densityInvalid}
+            onChange={(e) => setDensity(normalizeDecimalInput(e.target.value))}
+          />
+        </Field>
+        <Field label={t("settings.farm.currency")} htmlFor="default_currency">
+          <Select value={form.default_currency} onValueChange={(v) => set("default_currency", v)}>
+            <SelectTrigger id="default_currency">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {CURRENCIES.map((c) => (
+                <SelectItem key={c} value={c}>
+                  {c}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label={t("settings.farm.price")} htmlFor="default_price_per_l" hint={t("settings.farm.priceHint")}>
+          <Input
+            id="default_price_per_l"
+            inputMode="decimal"
+            value={price}
+            aria-invalid={priceInvalid}
+            onChange={(e) => setPrice(normalizeDecimalInput(e.target.value))}
+          />
+        </Field>
+      </FieldGrid>
+      <Button type="submit" disabled={!dirty || densityInvalid || priceInvalid || mutation.isPending}>
+        {mutation.isPending ? t("common.saving") : t("common.save")}
+      </Button>
+    </form>
   );
 }

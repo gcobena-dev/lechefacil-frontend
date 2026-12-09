@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Capacitor } from "@capacitor/core";
@@ -26,12 +26,15 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatCard } from "@/components/ui/stat-card";
 import { Page, PageHeader } from "@/components/ui/page";
 import { EmptyState } from "@/components/ui/empty-state";
 import TodaySectionCard from "@/components/today/TodaySectionCard";
+import { visibleRows } from "@/components/today/visibleRows";
+import TopProducersCard, { TOP_PRODUCERS_LIMIT } from "@/components/today/TopProducersCard";
 import ExportExcelButton from "@/components/common/ExportExcelButton";
 import { downloadXlsx } from "@/services/download";
 import HerdMilkTrendChart from "@/components/today/HerdMilkTrendChart";
@@ -177,6 +180,45 @@ export default function Today() {
       );
   }, [todayQuery.data, perms.role]);
 
+  // Two columns on wide screens. The top producers open the left column and the
+  // sections are split so both columns come out as even as possible (every split
+  // is tried: there are only a handful of sections); the last card of each column
+  // then stretches to the bottom. `order` is the place on a phone, where everything
+  // is one list: the top producers go first.
+  type TodayEntry = { kind: "top" } | { kind: "clear" } | { kind: "section"; section: TodaySection };
+  const todayColumns = useMemo(() => {
+    // Rough heights in px: card header, one row, the "Ver todos" footer, gap.
+    const HEADER = 80, ROW = 65, FOOTER = 50, GAP = 16;
+    const heightOf = (section: TodaySection) => {
+      const rows = Math.min(section.items.length, visibleRows(section.severity));
+      return HEADER + rows * ROW + (section.items.length > rows ? FOOTER : 0) + GAP;
+    };
+    const topHeight = HEADER + TOP_PRODUCERS_LIMIT * 57 + GAP;
+    const heights = sections.map(heightOf);
+    let best = 0;
+    let bestDiff = Infinity;
+    if (sections.length <= 14) {
+      for (let mask = 0; mask < 1 << sections.length; mask++) {
+        let left = topHeight;
+        let right = 0;
+        heights.forEach((h, i) => (mask & (1 << i) ? (right += h) : (left += h)));
+        // The most urgent section opens the right column, next to the top.
+        if (sections.length > 0 && !(mask & 1)) continue;
+        const diff = Math.abs(left - right);
+        if (diff < bestDiff) [best, bestDiff] = [mask, diff];
+      }
+    } else {
+      best = sections.reduce((m, _, i) => (i % 2 ? m : m | (1 << i)), 0);
+    }
+    const cols: { entry: TodayEntry; order: number }[][] = [[], []];
+    cols[0].push({ entry: { kind: "top" }, order: -1 });
+    if (sections.length === 0) cols[1].push({ entry: { kind: "clear" }, order: 0 });
+    sections.forEach((section, index) => {
+      cols[best & (1 << index) ? 1 : 0].push({ entry: { kind: "section", section }, order: index * 2 });
+    });
+    return cols;
+  }, [sections]);
+
   const pendingTotal = sections.reduce((n, s) => n + s.count, 0);
 
   const k = kpisToday.data;
@@ -227,6 +269,7 @@ export default function Today() {
     );
 
   const serviceAction = (item: TodayItem) =>
+    perms.recordReproduction &&
     item.animal_id &&
     actionButton(t("today.action.service"), t("today.action.serviceLong"), {
       to: `/reproduction/inseminations/new?animal_id=${item.animal_id}`,
@@ -241,6 +284,7 @@ export default function Today() {
 
   const rowAction: Partial<Record<TodaySectionKey, (item: TodayItem) => React.ReactNode>> = {
     pregnancy_checks: (item) =>
+      perms.recordReproduction &&
       item.insemination_id &&
       actionButton(t("today.action.pregnancyCheck"), t("today.action.pregnancyCheckLong"), {
         onClick: () => setCheckId(item.insemination_id!),
@@ -390,7 +434,7 @@ export default function Today() {
               icon={Users}
               hint={t("today.kpiHerd", { count: num(k?.active_animals_count) })}
             />
-            {perms.seeSettings && (
+            {perms.seeMoney && (
               <StatCard
                 label={t("today.kpiRevenue")}
                 value={formatCurrency(num(k?.total_revenue))}
@@ -426,21 +470,46 @@ export default function Today() {
             }
           />
         </Card>
-      ) : sections.length === 0 ? (
-        <Card>
-          <EmptyState icon={CheckCircle2} title={t("today.allClearTitle")} description={t("today.allClearText")} />
-        </Card>
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-2">
-          {sections.map((section) => (
-            <TodaySectionCard
-              key={section.key}
-              section={section}
-              icon={SECTION_ICON[section.key]}
-              headerActions={headerActions(section)}
-              renderAction={rowAction[section.key]}
-              linkFor={section.key === "scale_unsynced" ? () => null : undefined}
-            />
+        // Both columns end at the same height: the last card of each stretches.
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
+          {todayColumns.map((column, c) => (
+            <div key={c} className="contents lg:flex lg:flex-col lg:gap-4">
+              {column.map(({ entry, order }, i) => {
+                const last = i === column.length - 1;
+                const stretch = last ? "lg:flex-1" : undefined;
+                const key = entry.kind === "section" ? entry.section.key : entry.kind;
+                return (
+                  <div
+                    key={key}
+                    // The phone order; inside a desktop column the cards keep their place.
+                    style={{ "--today-order": order } as CSSProperties}
+                    className={cn("order-[var(--today-order)] lg:order-none", last && "lg:flex lg:flex-1 lg:flex-col")}
+                  >
+                    {entry.kind === "top" ? (
+                      <TopProducersCard date={today} className={stretch} />
+                    ) : entry.kind === "clear" ? (
+                      <Card className={stretch}>
+                        <EmptyState
+                          icon={CheckCircle2}
+                          title={t("today.allClearTitle")}
+                          description={t("today.allClearText")}
+                        />
+                      </Card>
+                    ) : (
+                      <TodaySectionCard
+                        section={entry.section}
+                        icon={SECTION_ICON[entry.section.key]}
+                        headerActions={headerActions(entry.section)}
+                        renderAction={rowAction[entry.section.key]}
+                        linkFor={entry.section.key === "scale_unsynced" ? () => null : undefined}
+                        className={stretch}
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           ))}
         </div>
       )}

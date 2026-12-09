@@ -1,6 +1,8 @@
 import { formatDate as formatDateTime } from "@/utils/format";
 import { useState, useEffect, useCallback } from "react";
 import { Plus, Trash2, RefreshCw, Copy, Check, Smartphone, Wifi, WifiOff, Eye, EyeOff, Link, ChevronDown, ChevronRight, Timer } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,6 +59,7 @@ export default function DeviceSettings() {
   } | null>(null);
   const [pinTimeLeft, setPinTimeLeft] = useState<number>(0);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
+  const [showInactive, setShowInactive] = useState(false);
 
   const { data: devices = [], isLoading } = useQuery({
     queryKey: ["scale-devices"],
@@ -204,6 +207,10 @@ export default function DeviceSettings() {
 
   const formatDate = (dateString: string | null) => (dateString ? formatDateTime(dateString) : "-");
 
+  // Deactivated scales stay listed only on request: they cannot sync anymore
+  const inactiveCount = devices.filter((d) => !d.is_active).length;
+  const shownDevices = showInactive ? devices : devices.filter((d) => d.is_active);
+
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header + Add button */}
@@ -213,10 +220,20 @@ export default function DeviceSettings() {
             <Smartphone className="h-5 w-5" />
             {t("devices.title")}
           </CardTitle>
-          <Button size="sm" className="w-full sm:w-auto" onClick={() => setIsCreateOpen(true)}>
-            <Plus />
-            {t("devices.addDevice")}
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            {inactiveCount > 0 && (
+              <div className="flex items-center gap-2">
+                <Switch id="devices-show-inactive" checked={showInactive} onCheckedChange={setShowInactive} />
+                <Label htmlFor="devices-show-inactive" className="text-sm font-normal">
+                  {t("devices.showInactive", { count: inactiveCount })}
+                </Label>
+              </div>
+            )}
+            <Button size="sm" className="w-full sm:w-auto" onClick={() => setIsCreateOpen(true)}>
+              <Plus />
+              {t("devices.addDevice")}
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -248,7 +265,7 @@ export default function DeviceSettings() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {devices.map((device) => (
+                      {shownDevices.map((device) => (
                         <TableRow key={device.id} className={!device.is_active ? "opacity-50" : ""}>
                           <TableCell className="font-medium">{device.name}</TableCell>
                           <TableCell>
@@ -312,7 +329,7 @@ export default function DeviceSettings() {
 
               {/* Mobile Cards */}
               <div className="lg:hidden space-y-3">
-                {devices.map((device) => (
+                {shownDevices.map((device) => (
                   <div
                     key={device.id}
                     className={`overflow-hidden rounded-lg border bg-card ${!device.is_active ? "opacity-50" : ""}`}

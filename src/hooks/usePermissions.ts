@@ -46,6 +46,16 @@ export function permissionsFor(role: AppRole | null) {
     /** Weights: record (and edit) vs delete. */
     recordWeight: is("ADMIN", "MANAGER", "WORKER", "VETERINARIAN"),
     deleteWeight: is("ADMIN", "MANAGER"),
+    /** Income, prices paid, financial report and animal value. */
+    seeMoney: is("ADMIN", "MANAGER"),
+    /** Services (inseminations) and pregnancy checks. */
+    recordReproduction: is("ADMIN", "MANAGER", "VETERINARIAN"),
+    editInsemination: is("ADMIN", "MANAGER"),
+    /** Sire catalog and semen stock: create/edit vs delete. */
+    manageSires: is("ADMIN", "MANAGER"),
+    deleteSires: is("ADMIN"),
+    /** Create and edit animals, upload certificates (backend: can_update). */
+    editAnimal: is("ADMIN", "MANAGER"),
     /** Settings screen: admins see everything, managers prices and catalogs. */
     seeSettings: is("ADMIN", "MANAGER"),
   };

@@ -1,21 +1,19 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, DollarSign, RefreshCw, ShieldAlert, Stethoscope, Users } from "lucide-react";
+import { DollarSign, ShieldAlert, Stethoscope, Users } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { SectionHeader } from "@/components/ui/page";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useFormatCurrency } from "@/hooks/useFormatCurrency";
 import { listAllHerdHealthRecords, type HealthEventType, type HerdHealthRecord } from "@/services/healthRecords";
 import { formatDateOnly } from "@/utils/format";
-import { getApiErrorMessage } from "@/utils/errors";
 import { getLocalDateString } from "@/utils/dateUtils";
 import ExportExcelButton from "@/components/common/ExportExcelButton";
 import { downloadReportXlsx } from "@/services/reports";
 import ReportDateRange, { quickRange, type DateRange } from "./ReportDateRange";
+import { KpiSkeleton, ReportError, ReportToolbar } from "./ReportToolbar";
 
 const TYPES: { type: HealthEventType; key: string }[] = [
   { type: "VACCINATION", key: "health.vaccination" },
@@ -72,43 +70,28 @@ export default function HealthReport() {
     r.animal ? [r.animal.tag, r.animal.name].filter(Boolean).join(" · ") : "-";
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div className="space-y-4">
+      <ReportToolbar actions={<ExportExcelButton onExport={() => downloadReportXlsx("health", { ...range })} />}>
         <ReportDateRange value={range} onChange={setRange} />
-        <ExportExcelButton
-          className="self-start"
-          onExport={() => downloadReportXlsx("health", { ...range })}
-        />
-      </div>
+      </ReportToolbar>
 
       {error ? (
-        <div className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm sm:flex-row sm:items-center">
-          <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
-          <span className="flex-1">{getApiErrorMessage(error, t("reports.healthReportError"))}</span>
-          <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw className={isFetching ? "animate-spin" : undefined} />
-            {t("common.retry")}
-          </Button>
-        </div>
+        <ReportError error={error} fallback={t("reports.healthReportError")} onRetry={() => refetch()} retrying={isFetching} />
       ) : isLoading ? (
-        <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 rounded-xl" />
-          ))}
-        </div>
+        <KpiSkeleton />
       ) : (
         <>
           <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-            <Kpi icon={Stethoscope} label={t("reports.healthEvents")} value={String(stats.inRange.length)} />
-            <Kpi icon={Users} label={t("reports.animalsAttended")} value={String(stats.animals)} />
-            <Kpi icon={DollarSign} label={t("reports.healthCost")} value={formatCurrency(stats.cost)} />
-            <Kpi icon={ShieldAlert} label={t("reports.inWithdrawalToday")} value={String(stats.withdrawals.length)} />
+            <StatCard icon={Stethoscope} label={t("reports.healthEvents")} value={stats.inRange.length} />
+            <StatCard icon={Users} label={t("reports.animalsAttended")} value={stats.animals} />
+            <StatCard icon={DollarSign} label={t("reports.healthCost")} value={formatCurrency(stats.cost)} />
+            <StatCard icon={ShieldAlert} label={t("reports.inWithdrawalToday")} value={stats.withdrawals.length} />
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
             <section className="space-y-3">
               <SectionHeader title={t("reports.eventsByType")} />
-              <div className="divide-y rounded-lg border">
+              <div className="divide-y overflow-hidden rounded-xl border bg-card">
                 {TYPES.map(({ type, key }) => (
                   <div key={type} className="flex items-center justify-between p-3 text-sm">
                     <span>{t(key)}</span>
@@ -123,7 +106,7 @@ export default function HealthReport() {
               {stats.withdrawals.length === 0 ? (
                 <EmptyState size="sm" icon={ShieldAlert} title={t("reports.noWithdrawals")} className="rounded-lg border border-dashed" />
               ) : (
-                <div className="divide-y rounded-lg border">
+                <div className="divide-y overflow-hidden rounded-xl border bg-card">
                   {stats.withdrawals.map((r) => (
                     <Link
                       key={r.animal_id}
@@ -146,7 +129,7 @@ export default function HealthReport() {
             {stats.recent.length === 0 ? (
               <EmptyState size="sm" icon={Stethoscope} title={t("reports.noHealthEventsInRange")} className="rounded-lg border border-dashed" />
             ) : (
-              <div className="divide-y rounded-lg border">
+              <div className="divide-y overflow-hidden rounded-xl border bg-card">
                 {stats.recent.map((r) => (
                   <Link
                     key={r.id}
@@ -173,6 +156,3 @@ export default function HealthReport() {
   );
 }
 
-function Kpi({ icon, label, value }: { icon: typeof Stethoscope; label: string; value: string }) {
-  return <StatCard icon={icon} label={label} value={value} />;
-}

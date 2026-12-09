@@ -1,6 +1,6 @@
 import { useStickyState } from "@/hooks/useStickyState";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { RefreshCw, AlertTriangle, BarChart3, Users, DollarSign, Stethoscope, TrendingUp } from "lucide-react";
 import { usePermissions } from "@/hooks/usePermissions";
 import MarginReport from "@/components/costs/MarginReport";
@@ -29,8 +29,10 @@ export default function Reports() {
   // La pestaña elegida se conserva al entrar a un detalle y volver.
   const [storedTab, setActiveTab] = useStickyState("prefs:reports:tab", "production");
   const perms = usePermissions();
-  // Margin (costs) is for the farm's managers only
-  const tabs = TABS.filter((tab) => tab.id !== "margin" || perms.manageCosts);
+  // Money (financial, margin) is for the farm's admins and managers only
+  const tabs = TABS.filter(
+    (tab) => (tab.id !== "margin" || perms.manageCosts) && (tab.id !== "financial" || perms.seeMoney)
+  );
   const activeTab = tabs.some((tab) => tab.id === storedTab) ? storedTab : "production";
 
   const { isLoading, error, refetch, isFetching } = useReportDefinitions();
@@ -82,76 +84,28 @@ export default function Reports() {
         </TabsList>
 
         <TabsContent value="production" className="space-y-4 sm:space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <BarChart3 className="h-5 w-5" />
-                {t("reports.productionReport")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ProductionReport />
-            </CardContent>
-          </Card>
+          <ProductionReport />
           <LowProducersCard />
         </TabsContent>
 
-        <TabsContent value="financial" className="space-y-4 sm:space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <DollarSign className="h-5 w-5" />
-                {t("reports.financialReport")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <FinancialReport />
-            </CardContent>
-          </Card>
-        </TabsContent>
+        {perms.seeMoney && (
+          <TabsContent value="financial" className="space-y-4 sm:space-y-6">
+            <FinancialReport />
+          </TabsContent>
+        )}
 
         <TabsContent value="health" className="space-y-4 sm:space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Stethoscope className="h-5 w-5" />
-                {t("reports.healthReport")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <HealthReport />
-            </CardContent>
-          </Card>
+          <HealthReport />
         </TabsContent>
 
         {perms.manageCosts && (
           <TabsContent value="margin" className="space-y-4 sm:space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <TrendingUp className="h-5 w-5" />
-                  {t("reports.marginReport")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <MarginReport />
-              </CardContent>
-            </Card>
+            <MarginReport />
           </TabsContent>
         )}
 
         <TabsContent value="animals" className="space-y-4 sm:space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5" />
-                {t("reports.animalsReport")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <AnimalsReport />
-            </CardContent>
-          </Card>
+          <AnimalsReport />
         </TabsContent>
       </Tabs>
     </Page>

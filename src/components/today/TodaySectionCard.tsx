@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { TodayItem, TodaySection, TodaySeverity } from "@/services/dashboard";
+import { visibleRows } from "./visibleRows";
 
 /** How a severity looks: left border, count pill and the row marker. */
 const SEVERITY_STYLE: Record<
@@ -37,7 +38,6 @@ const SEVERITY_STYLE: Record<
   },
 };
 
-const VISIBLE = 5;
 
 interface Props {
   section: TodaySection;
@@ -48,19 +48,21 @@ interface Props {
   renderAction?: (item: TodayItem) => ReactNode;
   /** Where the row title links to (default: the animal). */
   linkFor?: (item: TodayItem) => string | null;
+  className?: string;
 }
 
-export default function TodaySectionCard({ section, icon: Icon, headerActions, renderAction, linkFor }: Props) {
+export default function TodaySectionCard({ section, icon: Icon, headerActions, renderAction, linkFor, className }: Props) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const style = SEVERITY_STYLE[section.severity];
-  const items = expanded ? section.items : section.items.slice(0, VISIBLE);
-  const hidden = section.items.length - VISIBLE;
+  const visible = visibleRows(section.severity);
+  const items = expanded ? section.items : section.items.slice(0, visible);
+  const hidden = section.items.length - visible;
 
   const defaultLink = (item: TodayItem) => (item.animal_id ? `/animals/${item.animal_id}` : null);
 
   return (
-    <Card className={cn("border-l-4 overflow-hidden", style.border)} data-section={section.key}>
+    <Card className={cn("flex flex-col border-l-4 overflow-hidden", style.border, className)} data-section={section.key}>
       <CardHeader className="flex-row items-center justify-between gap-2 pb-3">
         <CardTitle className="flex min-w-0 items-center gap-2 text-base">
           <Icon className={cn("h-5 w-5 shrink-0", style.iconClass)} aria-hidden />
@@ -71,8 +73,10 @@ export default function TodaySectionCard({ section, icon: Icon, headerActions, r
         </CardTitle>
         {headerActions && <div className="flex shrink-0 flex-wrap justify-end gap-1.5">{headerActions}</div>}
       </CardHeader>
-      <CardContent className="p-0">
-        <ul className="divide-y divide-border">
+      <CardContent className="flex flex-1 flex-col p-0">
+        {/* Expanded, a long list scrolls inside the card (about 8 rows) instead of
+            stretching the card and the page. */}
+        <ul className={cn("divide-y divide-border", expanded && "max-h-[32rem] overflow-y-auto overscroll-contain")}>
           {items.map((item, i) => {
             const href = (linkFor ?? defaultLink)(item);
             const label = [item.tag, item.name].filter(Boolean).join(" · ") || item.name || "-";
@@ -106,7 +110,7 @@ export default function TodaySectionCard({ section, icon: Icon, headerActions, r
           })}
         </ul>
         {hidden > 0 && (
-          <div className="border-t px-[var(--card-p)] py-1.5">
+          <div className="mt-auto border-t px-[var(--card-p)] py-1.5">
             <Button variant="ghost" size="sm" className="w-full" onClick={() => setExpanded((v) => !v)}>
               {expanded ? t("today.showLess") : t("today.showAll", { count: section.items.length })}
             </Button>

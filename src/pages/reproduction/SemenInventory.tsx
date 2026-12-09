@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useSemenStock, useDeleteSemenStock } from "@/hooks/useReproduction";
 import { useToast } from "@/hooks/use-toast";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
@@ -25,6 +26,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function SemenInventory() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const perms = usePermissions();
   const { toast } = useToast();
   const deleteMutation = useDeleteSemenStock();
   const [page, setPage] = useState(0);
@@ -62,10 +64,12 @@ export default function SemenInventory() {
         back="/reproduction"
         backLabel={t("common.back")}
         actions={
-          <Button onClick={() => navigate("/reproduction/semen/new")}>
-            <Plus />
-            {t("reproduction.addStock")}
-          </Button>
+          perms.manageSires && (
+            <Button onClick={() => navigate("/reproduction/semen/new")}>
+              <Plus />
+              {t("reproduction.addStock")}
+            </Button>
+          )
         }
       />
 
@@ -85,10 +89,12 @@ export default function SemenInventory() {
             title={t("reproduction.noStock")}
             description={t("reproduction.addFirstStock")}
             action={
-              <Button size="sm" onClick={() => navigate("/reproduction/semen/new")}>
-                <Plus />
-                {t("reproduction.addStock")}
-              </Button>
+              perms.manageSires ? (
+                <Button size="sm" onClick={() => navigate("/reproduction/semen/new")}>
+                  <Plus />
+                  {t("reproduction.addStock")}
+                </Button>
+              ) : undefined
             }
           />
         </Card>
@@ -148,28 +154,32 @@ export default function SemenInventory() {
                     </TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            navigate(`/reproduction/semen/${stock.id}/edit`);
-                          }}
-                          aria-label={t("common.edit")}
-                        >
-                          {t("reproduction.edit")}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-destructive hover:text-destructive"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDelete(stock.id);
-                          }}
-                        >
-                          {t("reproduction.delete")}
-                        </Button>
+                        {perms.manageSires && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/reproduction/semen/${stock.id}/edit`);
+                            }}
+                            aria-label={t("common.edit")}
+                          >
+                            {t("reproduction.edit")}
+                          </Button>
+                        )}
+                        {perms.deleteSires && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-destructive hover:text-destructive"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDelete(stock.id);
+                            }}
+                          >
+                            {t("reproduction.delete")}
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -218,17 +228,19 @@ export default function SemenInventory() {
                       <Badge variant={stock.current_quantity > 0 ? "success" : "destructive"} className="tabular-nums">
                         {stock.current_quantity} / {stock.initial_quantity}
                       </Badge>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/reproduction/semen/${stock.id}/edit`);
-                        }}
-                        aria-label={t("common.edit")}
-                      >
-                        <Pencil />
-                      </Button>
+                      {perms.manageSires && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/reproduction/semen/${stock.id}/edit`);
+                          }}
+                          aria-label={t("common.edit")}
+                        >
+                          <Pencil />
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </CardContent>

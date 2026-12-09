@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
+import TablePagination from "@/components/ui/table-pagination";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/page";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -62,6 +63,10 @@ export default function ProtocolsDuePanel() {
       listProtocolsDue({ within_days: Number(within), protocol_id: protocolId === "all" ? undefined : protocolId }),
   });
   const items = data?.items ?? [];
+  // One page at a time; "select all" still covers every item due
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const pageItems = items.slice(page * pageSize, (page + 1) * pageSize);
 
   const apply = useMutation({
     mutationFn: async (list: ProtocolDueItem[]) => {
@@ -115,7 +120,7 @@ export default function ProtocolsDuePanel() {
   return (
     <div className="space-y-4">
       <FilterBar>
-        <Select value={within} onValueChange={(v) => { setWithin(v); setSelected([]); }}>
+        <Select value={within} onValueChange={(v) => { setWithin(v); setSelected([]); setPage(0); }}>
           <SelectTrigger size="sm" className="sm:w-44" aria-label={t("protocols.withinDays")}>
             <SelectValue />
           </SelectTrigger>
@@ -125,7 +130,7 @@ export default function ProtocolsDuePanel() {
             <SelectItem value="30">{t("protocols.within30")}</SelectItem>
           </SelectContent>
         </Select>
-        <Select value={protocolId} onValueChange={(v) => { setProtocolId(v); setSelected([]); }}>
+        <Select value={protocolId} onValueChange={(v) => { setProtocolId(v); setSelected([]); setPage(0); }}>
           <SelectTrigger size="sm" className="sm:w-56" aria-label={t("protocols.allProtocols")}>
             <SelectValue />
           </SelectTrigger>
@@ -184,7 +189,7 @@ export default function ProtocolsDuePanel() {
             </label>
           )}
           <ul className="divide-y">
-            {items.map((i) => {
+            {pageItems.map((i) => {
               const k = keyOf(i);
               return (
                 <li key={k} className="flex items-center gap-3 px-3 py-2.5">
@@ -228,6 +233,15 @@ export default function ProtocolsDuePanel() {
               );
             })}
           </ul>
+          {items.length > pageSize && (
+            <TablePagination
+              page={page}
+              pageSize={pageSize}
+              total={items.length}
+              onPageChange={setPage}
+              onPageSizeChange={setPageSize}
+            />
+          )}
         </div>
       )}
 

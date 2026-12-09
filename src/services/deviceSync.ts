@@ -118,13 +118,14 @@ export async function generatePairingPin(
 
 export async function getPendingRecords(
   deviceId: string,
-  params?: { status?: string; limit?: number; offset?: number; fecha?: string }
+  params?: { status?: string; limit?: number; offset?: number; fecha?: string; date_from?: string }
 ): Promise<PendingRecordsResponse> {
   const query = new URLSearchParams();
   if (params?.status) query.set("status", params.status);
   if (params?.limit) query.set("limit", String(params.limit));
   if (params?.offset) query.set("offset", String(params.offset));
   if (params?.fecha) query.set("fecha", params.fecha);
+  if (params?.date_from) query.set("date_from", params.date_from);
   const qs = query.toString();
   return apiFetch(
     `/api/v1/scale-devices/${deviceId}/records${qs ? `?${qs}` : ""}`,
@@ -185,12 +186,13 @@ export async function importDeviceRecords(
 export async function fetchDeviceRecords(
   deviceId: string,
   status: DeviceRecordStatus,
-  fecha?: string
+  fecha?: string,
+  dateFrom?: string
 ): Promise<DeviceRecord[]> {
   const limit = 500;
   const out: DeviceRecord[] = [];
   for (let offset = 0; ; offset += limit) {
-    const res = await getPendingRecords(deviceId, { status, limit, offset, fecha });
+    const res = await getPendingRecords(deviceId, { status, limit, offset, fecha, date_from: dateFrom });
     out.push(...res.items);
     if (res.items.length < limit || out.length >= res.total) break;
   }

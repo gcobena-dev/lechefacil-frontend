@@ -1,4 +1,5 @@
 export default {
+  showInactive: "Mostrar inactivos ({{count}})",
   title: "Dispositivos",
   importFromScale: "Importar desde balanza",
   importFromScaleDesc:

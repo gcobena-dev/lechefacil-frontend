@@ -98,7 +98,7 @@ export default function MilkCollectionSidebar({
 }: MilkCollectionSidebarProps) {
   const { t } = useTranslation();
   const { data: tenantSettings } = useTenantSettings();
-  const canEditMilk = usePermissions().editMilk;
+  const { editMilk: canEditMilk, seeMoney } = usePermissions();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [editingProduction, setEditingProduction] = useState<MilkProductionItem | null>(null);
@@ -278,10 +278,12 @@ export default function MilkCollectionSidebar({
                         </div>
                       </>
                     )}
-                    <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">{discardedLiters > 0 ? t("milk.sellableAmount") : t("milk.totalAmount")}</span>
-                      <span className="font-medium">{formatCurrency(totalAmount)}</span>
-                    </div>
+                    {seeMoney && (
+                      <div className="flex justify-between">
+                        <span className="text-sm text-muted-foreground">{discardedLiters > 0 ? t("milk.sellableAmount") : t("milk.totalAmount")}</span>
+                        <span className="font-medium">{formatCurrency(totalAmount)}</span>
+                      </div>
+                    )}
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">{t("milk.averageAnimal")}</span>
                       <span className="font-medium">{dailyStats.averagePerAnimal.toFixed(1)}L</span>
@@ -462,7 +464,9 @@ export default function MilkCollectionSidebar({
                             </Button>
                           )}
                         </div>
-                        <div className={`text-right font-medium font-mono whitespace-nowrap ${p.in_withdrawal ? "line-through text-muted-foreground" : ""}`}>{formatCurrency(amount)}</div>
+                        {seeMoney && (
+                          <div className={`text-right font-medium font-mono whitespace-nowrap ${p.in_withdrawal ? "line-through text-muted-foreground" : ""}`}>{formatCurrency(amount)}</div>
+                        )}
                       </div>
                       {/* Métricas */}
                       <div className="mt-2 grid grid-cols-2 text-sm">
@@ -533,7 +537,7 @@ export default function MilkCollectionSidebar({
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex-1 min-w-0">
                       <p className="text-xs text-muted-foreground">{delivery.time}</p>
-                      {delivery.hasQuality && (
+                      {seeMoney && delivery.hasQuality && (
                         <p
                           className={`text-xs ${
                             (delivery.qualityAdjustment ?? 0) > 0
@@ -551,7 +555,7 @@ export default function MilkCollectionSidebar({
                         </p>
                       )}
                     </div>
-                    {delivery.amountValue !== undefined ? (
+                    {seeMoney && delivery.amountValue !== undefined ? (
                       <Badge variant="secondary" className="shrink-0">
                         {formatCurrency(delivery.amountValue, delivery.currency)}
                       </Badge>

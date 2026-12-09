@@ -58,11 +58,18 @@ export interface ProductionReportData {
     retention_percentage: number;
     total_records: number;
     avg_per_record: number;
+    /** What buyers paid for the deliveries of the range (same as the financial report). */
+    delivery_revenue?: number;
+    cow_days?: number;
+    avg_milking_cows?: number;
+    avg_per_cow_day?: number;
     period_from: string;
     period_to: string;
+    period_days?: number;
   };
   period_production_data: Record<string, number>;
   period_delivery_data: Record<string, number>;
+  period_delivery_revenue?: Record<string, number>;
   top_producers: Array<{
     animal_name: string;
     animal_tag: string;
@@ -99,6 +106,9 @@ export interface AnimalsReportData {
     total_animals: number;
     active_animals: number;
     inactive_animals: number;
+    /** Animals with milk recorded in the range. */
+    milking_animals?: number;
+    avg_per_cow_day?: number;
     period_from: string;
     period_to: string;
   };
@@ -106,9 +116,12 @@ export interface AnimalsReportData {
     name: string;
     tag: string;
     status: string;
+    status_code?: string | null;
     total_liters: number;
     records_count: number;
     avg_per_record: number;
+    milking_days?: number;
+    avg_per_day?: number;
   }>;
 }
 
@@ -211,9 +224,9 @@ export function downloadPDFReport(report: ReportResponse): void {
   );
 }
 
-export type XlsxReport = "production" | "financial" | "health";
+export type XlsxReport = "production" | "financial" | "health" | "animals";
 
-/** POST /reports/{production|financial|health} with format xlsx, saved as a file. */
+/** POST /reports/{production|financial|health|animals} with format xlsx, saved as a file. */
 export function downloadReportXlsx(report: XlsxReport, params: ReportRequest) {
   return downloadXlsx(`/api/v1/reports/${report}`, {
     method: "POST",

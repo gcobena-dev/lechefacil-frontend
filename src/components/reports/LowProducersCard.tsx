@@ -10,7 +10,7 @@ import type { ReproStatus } from "@/services/types";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getLowProducers } from "@/services/analysis";
 import { formatNumber } from "@/utils/format";
-import { getApiErrorMessage } from "@/utils/errors";
+import { ReportError } from "./ReportToolbar";
 
 /**
  * Cows in milk producing least compared with cows at a similar stage of
@@ -37,16 +37,16 @@ export default function LowProducersCard() {
         {isLoading ? (
           <Skeleton className="h-32 w-full" />
         ) : error ? (
-          <p className="text-sm text-destructive">{getApiErrorMessage(error, t("reports.lowProducers.loadError"))}</p>
+          <ReportError error={error} fallback={t("reports.lowProducers.loadError")} />
         ) : !data || data.items.length === 0 ? (
           <EmptyState size="sm" icon={TrendingDown} title={t("reports.lowProducers.empty")} />
         ) : (
-          <ul className="divide-y rounded-lg border">
+          <ul className="-mx-[var(--card-p)] divide-y border-y">
             {data.items.map((c) => (
               <li key={c.animal_id}>
                 <Link
                   to={`/animals/${c.animal_id}?tab=lactations`}
-                  className="flex items-start gap-3 p-3 transition-colors hover:bg-muted/50"
+                  className="flex items-start gap-3 px-[var(--card-p)] py-3 transition-colors hover:bg-muted/50"
                 >
                   <span className="mt-0.5 w-5 shrink-0 text-right text-sm font-semibold tabular-nums text-muted-foreground">
                     {c.rank}
@@ -74,7 +74,7 @@ export default function LowProducersCard() {
           </ul>
         )}
         {data && data.items.length > 0 && (
-          <p className="mt-2 text-xs text-muted-foreground">{t("reports.lowProducers.footer", { total: data.total })}</p>
+          <p className="mt-3 text-xs text-muted-foreground">{t("reports.lowProducers.footer", { total: data.total })}</p>
         )}
       </CardContent>
     </Card>

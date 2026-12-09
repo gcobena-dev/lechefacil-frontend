@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useSires, useDeleteSire } from "@/hooks/useReproduction";
 import { useToast } from "@/hooks/use-toast";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
@@ -17,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Plus, Search, Heart, Download } from "lucide-react";
+import { Plus, Search, Heart, Download, Scale } from "lucide-react";
 import ImportHerdSiresDialog from "@/components/reproduction/ImportHerdSiresDialog";
 import { Page, PageHeader, FilterBar } from "@/components/ui/page";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -27,6 +28,7 @@ import TablePagination from "@/components/ui/table-pagination";
 export default function SireCatalog() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const perms = usePermissions();
   const { toast } = useToast();
   const deleteMutation = useDeleteSire();
   const [search, setSearch] = useState("");
@@ -69,14 +71,22 @@ export default function SireCatalog() {
         backLabel={t("common.back")}
         actions={
           <>
-            <Button variant="outline" onClick={() => setImportOpen(true)}>
-              <Download />
-              {t("reproduction.importFromHerd")}
+            <Button variant="outline" onClick={() => navigate("/reproduction/sires/compare")}>
+              <Scale />
+              {t("reproduction.sireCompare.open")}
             </Button>
-            <Button onClick={() => navigate("/reproduction/sires/new")}>
-              <Plus />
-              {t("reproduction.newSire")}
-            </Button>
+            {perms.manageSires && (
+              <>
+                <Button variant="outline" onClick={() => setImportOpen(true)}>
+                  <Download />
+                  {t("reproduction.importFromHerd")}
+                </Button>
+                <Button onClick={() => navigate("/reproduction/sires/new")}>
+                  <Plus />
+                  {t("reproduction.newSire")}
+                </Button>
+              </>
+            )}
           </>
         }
       />
@@ -113,10 +123,12 @@ export default function SireCatalog() {
             title={t("reproduction.noSires")}
             description={t("reproduction.addFirstSire")}
             action={
-              <Button size="sm" onClick={() => navigate("/reproduction/sires/new")}>
-                <Plus />
-                {t("reproduction.newSire")}
-              </Button>
+              perms.manageSires ? (
+                <Button size="sm" onClick={() => navigate("/reproduction/sires/new")}>
+                  <Plus />
+                  {t("reproduction.newSire")}
+                </Button>
+              ) : undefined
             }
           />
         </Card>
@@ -164,21 +176,25 @@ export default function SireCatalog() {
                     </TableCell>
                     <TableCell>
                       <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => navigate(`/reproduction/sires/${sire.id}/edit`)}
-                        >
-                          {t("reproduction.editSire")}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-destructive hover:text-destructive"
-                          onClick={() => handleDelete(sire.id)}
-                        >
-                          {t("reproduction.delete")}
-                        </Button>
+                        {perms.manageSires && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => navigate(`/reproduction/sires/${sire.id}/edit`)}
+                          >
+                            {t("reproduction.editSire")}
+                          </Button>
+                        )}
+                        {perms.deleteSires && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-destructive hover:text-destructive"
+                            onClick={() => handleDelete(sire.id)}
+                          >
+                            {t("reproduction.delete")}
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>

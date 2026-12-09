@@ -35,7 +35,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useIsAdmin } from "@/hooks/useAuth";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useSwipeNavigation } from "@/hooks/useSwipeNavigation";
 import { PregnancyCheckDialog } from "@/components/reproduction/PregnancyCheckDialog";
 import LastCheckResultDialog from "@/components/reproduction/LastCheckResultDialog";
@@ -159,7 +159,7 @@ export default function ReproductiveAnimalsTable({
 }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const isAdmin = useIsAdmin();
+  const perms = usePermissions();
   const [checkDialogId, setCheckDialogId] = useState<string | null>(null);
   const [resultDialogId, setResultDialogId] = useState<string | null>(null);
   const [editDialogId, setEditDialogId] = useState<string | null>(null);
@@ -169,8 +169,13 @@ export default function ReproductiveAnimalsTable({
     const isEmpty = status === "OPEN" || status === "LOST";
 
     if (!row.last_insemination_id || isEmpty) {
-      // Sin inseminar o vacía (OPEN/LOST): el siguiente paso es registrar una nueva inseminación
-      navigate(`/reproduction/inseminations/new?animal_id=${row.animal_id}`);
+      // Sin inseminar o vacía (OPEN/LOST): el siguiente paso es registrar una nueva inseminación,
+      // o ver la vaca si el rol no registra servicios
+      navigate(
+        perms.recordReproduction
+          ? `/reproduction/inseminations/new?animal_id=${row.animal_id}`
+          : `/animals/${row.animal_id}`
+      );
     } else {
       // Tiene inseminación PENDING o CONFIRMED: ver detalle
       setResultDialogId(row.last_insemination_id);
@@ -262,7 +267,7 @@ export default function ReproductiveAnimalsTable({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
-          {isPending && row.last_insemination_id && (
+          {isPending && row.last_insemination_id && perms.recordReproduction && (
             <DropdownMenuItem
               onClick={(e) => {
                 e.stopPropagation();
@@ -273,7 +278,7 @@ export default function ReproductiveAnimalsTable({
               {t("reproduction.menuRecordCheck")}
             </DropdownMenuItem>
           )}
-          {isPending && row.last_insemination_id && isAdmin && (
+          {isPending && row.last_insemination_id && perms.editInsemination && (
             <DropdownMenuItem
               onClick={(e) => {
                 e.stopPropagation();
@@ -295,7 +300,7 @@ export default function ReproductiveAnimalsTable({
               {t("reproduction.menuViewResult")}
             </DropdownMenuItem>
           )}
-          {showNewInsemination && (
+          {showNewInsemination && perms.recordReproduction && (
             <DropdownMenuItem
               onClick={(e) => {
                 e.stopPropagation();
@@ -391,7 +396,7 @@ export default function ReproductiveAnimalsTable({
 
         {/* Desktop table */}
         <div
-          className={`hidden md:block min-h-[420px] transition-opacity ${
+          className={`hidden md:block transition-opacity ${isLoading && items.length === 0 ? "min-h-[420px]" : ""} ${
             isLoading && items.length > 0 ? "opacity-60" : ""
           }`}
         >
@@ -496,7 +501,7 @@ export default function ReproductiveAnimalsTable({
         {/* Mobile cards. Swiping sideways moves to the neighbouring tab. */}
         <div
           {...swipeHandlers}
-          className={`md:hidden divide-y min-h-[360px] transition-opacity ${
+          className={`md:hidden divide-y transition-opacity ${isLoading && items.length === 0 ? "min-h-[360px]" : ""} ${
             isLoading && items.length > 0 ? "opacity-60" : ""
           }`}
         >

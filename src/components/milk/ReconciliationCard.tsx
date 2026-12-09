@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useTranslation } from "@/hooks/useTranslation";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useFormatCurrency } from "@/hooks/useFormatCurrency";
 import { getMilkReconciliation } from "@/services/milkDeliveries";
 import { getTodayLocalDateString, getTodayPlusDaysLocalDateString } from "@/utils/dateUtils";
@@ -31,6 +32,7 @@ function range(period: Period) {
 export default function ReconciliationCard() {
   const { t } = useTranslation();
   const formatCurrency = useFormatCurrency();
+  const seeMoney = usePermissions().seeMoney;
   const [period, setPeriod] = useState<Period>("7");
   const [showDays, setShowDays] = useState(false);
   const params = range(period);
@@ -107,7 +109,7 @@ export default function ReconciliationCard() {
                 </div>
               ))}
             </dl>
-            {deliveredAmount > 0 && (
+            {seeMoney && deliveredAmount > 0 && (
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-lg border bg-muted/30 p-3 text-sm" data-testid="reconciliation-money">
                 <span>
                   <span className="text-muted-foreground">{t("milk.lab.deliveredAmount")}: </span>

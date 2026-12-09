@@ -32,6 +32,7 @@ import { convertToLiters } from "@/utils/milk";
 import { formatDateMedium, formatNumber } from "@/utils/format";
 import { getApiErrorMessage } from "@/utils/errors";
 import { cn } from "@/lib/utils";
+import { getTodayPlusDaysLocalDateString } from "@/utils/dateUtils";
 
 interface DeviceSyncWizardProps {
   open: boolean;
@@ -71,6 +72,9 @@ interface Group {
   kg: number;
   reason?: string | null;
 }
+
+/** Rejected records are listed from this date on when no single date is chosen. */
+const REJECTED_FROM = () => getTodayPlusDaysLocalDateString(-30);
 
 const norm = (v?: string | null) => (v ?? "").trim().toLowerCase();
 const kgOf = (r: DeviceRecord) => {
@@ -136,7 +140,8 @@ export default function DeviceSyncWizard({
         devices.map(async (d) => {
           const [p, r] = await Promise.all([
             fetchDeviceRecords(d.id, "pending", fecha),
-            fetchDeviceRecords(d.id, "rejected", fecha),
+            // Rejections pile up forever: with no date, only the last 30 days
+            fetchDeviceRecords(d.id, "rejected", fecha, fecha ? undefined : REJECTED_FROM()),
           ]);
           const tag = (x: DeviceRecord): Row => ({ ...x, deviceId: d.id, deviceName: d.name });
           return { pending: p.map(tag), rejected: r.map(tag) };

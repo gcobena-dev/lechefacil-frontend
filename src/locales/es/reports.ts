@@ -1,4 +1,5 @@
 export default {
+  monthLabel: "Mes",
   // Main title and description
   title: "Reportes",
   subtitle: "Análisis y reportes de la finca",
@@ -26,8 +27,8 @@ export default {
   // Report parameters dialog
   parametersTitle: "Parámetros del Reporte",
   selectPeriod: "Seleccionar Período",
-  dateFrom: "Fecha Desde",
-  dateTo: "Fecha Hasta",
+  dateFrom: "Desde",
+  dateTo: "Hasta",
   period: "Período",
   format: "Formato",
 
@@ -52,7 +53,8 @@ export default {
   tabAnimals: "Animales",
   deliveryRevenue: "Ingresos por entregas",
   litersDeliveredShort: "Litros entregados",
-  pricePerDeliveredLiter: "Precio promedio por litro entregado",
+  pricePerDeliveredLiter: "Precio por litro",
+  pricePerDeliveredLiterHint: "Promedio de lo entregado",
   productionValue: "Valor de lo ordeñado",
   productionValueHint: "{{liters}} L al precio vigente (estimado, no es dinero cobrado)",
   byBuyer: "Ingresos por comprador",
@@ -163,9 +165,9 @@ export default {
   recordsCount: "Número de Registros",
 
   // Filter options
-  selectAnimals: "Seleccionar Animales",
+  selectAnimals: "Animales",
   allAnimals: "Todos los Animales",
-  includeInactiveAnimals: "Incluir Animales Inactivos",
+  includeInactiveAnimals: "Incluir los que salieron del hato",
   dateRange: "Rango de Fechas",
 
   // Chart labels
@@ -205,4 +207,60 @@ export default {
     empty: "No hay vacas por debajo de sus pares, o faltan ordeños recientes para comparar.",
     footer: "Comparadas {{total}} vacas en ordeño con al menos 3 ordeños en los últimos 14 días.",
   },
+
+  // Period picker and report toolbar
+  range: {
+    today: "Hoy",
+    lastWeek: "Últimos 7 días",
+    lastMonth: "Últimos 30 días",
+    last3Months: "Últimos 3 meses",
+    thisYear: "Este año",
+    custom: "Personalizado",
+  },
+  pdfError: "No se pudo generar el PDF",
+  filtersHint: "Elige qué animales entran en el reporte. Sin filtros entran todos los que están en el hato.",
+  includeInactiveHint: "Vendidos, muertos o descartados",
+  includeInactiveChip: "Con vendidos y muertos",
+  clearFilters: "Quitar filtros",
+  applyFilters: "Aplicar",
+  groupBy: "Agrupar por",
+  groupDaily: "Por día",
+  groupWeekly: "Por semana",
+  groupMonthly: "Por mes",
+  byPeriodTitle: {
+    daily: "Por día",
+    weekly: "Por semana",
+    monthly: "Por mes",
+  },
+
+  // Production
+  viewChart: "Resumen",
+  viewByCow: "Por vaca",
+  producedVsDelivered: "Producido y entregado",
+  deliveryRevenueHint: "Lo que pagaron los compradores por las entregas",
+  deliveredShare: "{{pct}} % de lo producido · {{diff}} L sin entregar",
+  milkingCows: "Vacas en ordeño",
+  milkingCowsHint: "Promedio por día",
+  perCowDay: "Litros por vaca al día",
+  perCowDayInfo:
+    "Litros producidos divididos para los días-vaca ordeñados. Sirve para comparar períodos aunque cambie el número de vacas.",
+  litersPerDay: "{{value}} L/día",
+  litersPerDayLabel: "L/día",
+  deliveredShort: "Entregado: {{liters}}",
+  noProductionInRange: "No hay ordeños registrados en este período.",
+  weighedLb: "Pesado: {{lb}} lb",
+  cowsCount_one: "{{count}} vaca",
+  cowsCount_other: "{{count}} vacas",
+
+  // Animals
+  inHerd: "En el hato",
+  leftHerd: "Salieron del hato",
+  leftHerdHint: "Vendidos, muertos o descartados",
+  milkedAnimals: "Vacas ordeñadas",
+  topByPerDay: "Las 10 que más dan por día",
+  topByPerDayHint_one: "Litros por día de ordeño, con al menos {{count}} día ordeñado",
+  topByPerDayHint_other: "Litros por día de ordeño, con al menos {{count}} días ordeñados",
+  milkingDays: "Días de ordeño",
+  litersInDays_one: "{{liters}} L en {{count}} día",
+  litersInDays_other: "{{liters}} L en {{count}} días",
 };

@@ -1,403 +1,185 @@
-import { APP_LOCALE } from "@/utils/format";
-import { useState, useEffect, useMemo } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { ProductionReportData } from "@/services/reports";
-import { useTenantSettings } from "@/hooks/useTenantSettings";
-import { useTranslation } from "@/hooks/useTranslation";
-import { getAnimalImageUrl } from "@/utils/animals";
-import { AnimalPhotoLightbox } from "@/components/animals/AnimalPhotoLightbox";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { ChevronDown, ChevronRight, Table2 } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { ProductionReportData } from "@/services/reports";
+import { useTranslation } from "@/hooks/useTranslation";
+import { APP_LOCALE, formatNumber } from "@/utils/format";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+import { dayKeyToDate, periodLabel } from "./periodKeys";
 
-interface DailyDetailReportProps {
+const liters = (v: number) => `${formatNumber(v, 1)} L`;
+
+interface Props {
   reportData: ProductionReportData;
 }
 
-export default function DailyDetailReport({ reportData }: DailyDetailReportProps) {
+/**
+ * Liters of each cow on each day. On a computer, a grid (days down, cows across,
+ * the day column fixed while it scrolls sideways) with totals; on the phone, one
+ * row per day with its total that opens to that day's cows.
+ */
+export default function DailyDetailReport({ reportData }: Props) {
   const { t } = useTranslation();
-  const { data: tenantSettings } = useTenantSettings();
-  const [animalPage, setAnimalPage] = useState(0);
-  const [animalsPerPage, setAnimalsPerPage] = useState(2);
-  const [mobileCards, setMobileCards] = useState(false);
-  const [expandedDateKey, setExpandedDateKey] = useState<string | null>(null);
+  const from = reportData.summary.period_from;
+  const to = reportData.summary.period_to;
+  const daily = useMemo(() => reportData.daily_by_animal ?? {}, [reportData.daily_by_animal]);
 
-  useEffect(() => {
-    const updateAnimalsPerPage = () => {
-      const width = window.innerWidth;
-      if (width < 768) {
-        setAnimalsPerPage(2); // Mobile
-      } else if (width < 1024) {
-        setAnimalsPerPage(3); // Tablet
-      } else if (width < 1536) {
-        setAnimalsPerPage(6); // Desktop
-      } else {
-        setAnimalsPerPage(8); // Large desktop
-      }
-      setAnimalPage(0); // Reset to first page on resize
-    };
-    updateAnimalsPerPage();
-    window.addEventListener('resize', updateAnimalsPerPage);
-    return () => window.removeEventListener('resize', updateAnimalsPerPage);
-  }, []);
-
-  const formatCurrency = (amount: number): string => {
-    const currency = tenantSettings?.default_currency || 'USD';
-    return new Intl.NumberFormat(APP_LOCALE, {
-      style: 'currency',
-      currency: currency
-    }).format(amount);
+  const days = useMemo(
+    () =>
+      Object.keys(daily)
+        .map((key) => ({ key, date: dayKeyToDate(key, from, to) }))
+        .sort((a, b) => b.date.getTime() - a.date.getTime()),
+    [daily, from, to],
+  );
+  // One calendar month at a time: a year of days × cows does not fit a screen
+  const monthOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const months = useMemo(() => [...new Set(days.map((d) => monthOf(d.date)))], [days]);
+  const [pickedMonth, setPickedMonth] = useState<string | null>(null);
+  const month = pickedMonth && months.includes(pickedMonth) ? pickedMonth : months[0];
+  const monthDays = useMemo(() => days.filter((d) => monthOf(d.date) === month), [days, month]);
+  const monthLabel = (m: string) => {
+    const [y, mm] = m.split("-").map(Number);
+    return new Date(y, mm - 1, 1).toLocaleDateString(APP_LOCALE, { month: "long", year: "numeric" });
   };
 
-  const daily = reportData.daily_by_animal || {};
-  // Use report period year (or current year). Avoid Date parsing of YYYY-MM-DD to prevent platform quirks.
-  const getReportYear = () => {
-    const pf = reportData?.summary?.period_from;
-    if (typeof pf === 'string') {
-      const m = pf.match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (m) return parseInt(m[1], 10);
-    }
-    return new Date().getFullYear();
-  };
+  // Only cows with milk in the month, by tag
+  const cows = useMemo(() => {
+    const total = new Map<string, number>();
+    monthDays.forEach(({ key }) =>
+      Object.entries(daily[key] ?? {}).forEach(([id, v]) => total.set(id, (total.get(id) ?? 0) + (v.total_liters || 0))),
+    );
+    return (reportData.animals ?? [])
+      .filter((a) => (total.get(a.id) ?? 0) > 0)
+      .map((a) => ({ ...a, total: total.get(a.id) ?? 0 }))
+      .sort((a, b) => a.tag.localeCompare(b.tag, undefined, { numeric: true }));
+  }, [daily, monthDays, reportData.animals]);
+  const dayTotal = (key: string) => Object.values(daily[key] ?? {}).reduce((s, v) => s + (v.total_liters || 0), 0);
+  const grandTotal = cows.reduce((s, c) => s + c.total, 0);
+  const [open, setOpen] = useState<string | null>(null);
 
-  const parseDateKey = (key: string) => {
-    const [dayStr, monthStr] = key.split('/') as [string, string];
-    const day = parseInt(dayStr, 10);
-    const month = parseInt(monthStr, 10);
-    return new Date(getReportYear(), (month || 1) - 1, day || 1);
-  };
+  if (!days.length) {
+    return <EmptyState size="sm" icon={Table2} title={t("reports.noProductionInRange")} className="rounded-lg border border-dashed" />;
+  }
 
-  const dates = Object.keys(daily).sort((a, b) => {
-    return parseDateKey(a).getTime() - parseDateKey(b).getTime();
-  });
-  // For cards view, we want most recent first (desc)
-  const datesDesc = [...dates].sort((a, b) => parseDateKey(b).getTime() - parseDateKey(a).getTime());
-  // Ensure there is a default expanded card when switching to cards mode
-  const datesKey = dates.join('|');
-  useEffect(() => {
-    if (mobileCards) {
-      // Default to the latest date (end of period)
-      const last = dates[dates.length - 1];
-      setExpandedDateKey((prev) => prev ?? last ?? null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mobileCards, datesKey]);
-
-  // Paginate animals (table mode only)
-  const totalAnimals = reportData.animals?.length || 0;
-  const totalPages = Math.ceil(totalAnimals / animalsPerPage);
-  const startIndex = animalPage * animalsPerPage;
-  const endIndex = startIndex + animalsPerPage;
-  const visibleAnimals = reportData.animals?.slice(startIndex, endIndex) || [];
-  const allAnimals = reportData.animals || [];
-
-  // Calculate totals per animal
-  const animalTotals: Record<string, { liters: number; revenue: number }> = {};
-  reportData.animals?.forEach((animal) => {
-    const totalLiters = Object.values(daily).reduce((sum, dayData) => {
-      const data = dayData[animal.id];
-      return sum + (data?.total_liters || 0);
-    }, 0);
-    animalTotals[animal.id] = {
-      liters: totalLiters,
-      revenue: totalLiters * (tenantSettings?.default_price_per_l || 1)
-    };
-  });
-
-  const photoByAnimalId = useMemo(() => {
-    const map = new Map<string, string>();
-    (reportData.animals ?? []).forEach((a) => {
-      const url = getAnimalImageUrl(a as any) ?? "/logo.png";
-      map.set(a.id, url);
-    });
-    return map;
-  }, [reportData.animals]);
-
-  // Format date helper
-  const formatDate = (dateKey: string) => {
-    const date = parseDateKey(dateKey);
-    const day = String(date.getDate());
-    const weekday = date.toLocaleDateString(APP_LOCALE, { weekday: 'short' });
-    const monthShort = date.toLocaleDateString(APP_LOCALE, { month: 'short' });
-    return `${weekday} ${day}/${monthShort}`;
-  };
+  const nameOf = new Map(cows.map((c) => [c.id, c]));
 
   return (
-    <Card>
-      <CardContent className="p-0">
-        {/* Mobile view toggle */}
-        <div className="px-3 py-2 border-b md:hidden flex items-center justify-between">
-          <span className="text-xs text-muted-foreground">{t('reports.viewMode') ?? 'Modo de vista'}</span>
-          <label className="flex items-center gap-2 text-xs">
-            <Switch checked={mobileCards} onCheckedChange={setMobileCards} />
-            {mobileCards ? (t('reports.cards') ?? 'Tarjetas') : (t('reports.table') ?? 'Tabla')}
-          </label>
-        </div>
-        {/* Cards mode on mobile */}
-        {mobileCards && (
-          <div className="md:hidden p-3 space-y-3">
-            {/* Totals across dates per all animals (collapsible, default collapsed) */}
-            <div className="rounded-lg border border-primary/40 bg-muted/50">
-              <button
-                type="button"
-                className="w-full p-3 flex items-center justify-between"
-                onClick={() => setExpandedDateKey((prev) => (prev === 'TOTALS' ? null : 'TOTALS'))}
-              >
-                <div className="font-bold text-sm">{t('reports.total')}</div>
-                <div className="text-right text-xs text-muted-foreground">
-                  {/* Show overall summary numbers in header for quick glance */}
-                  <div className="font-semibold text-primary">{reportData.summary.total_liters_produced.toFixed(1)}L</div>
-                  <div className="text-[10px]">{formatCurrency(reportData.summary.total_liters_produced * (tenantSettings?.default_price_per_l || 1))}</div>
-                </div>
-              </button>
-              {expandedDateKey === 'TOTALS' && (
-                <div className="p-3 pt-0">
-                  <div className="space-y-2 text-xs">
-                    {allAnimals.map((animal) => {
-                      const totals = animalTotals[animal.id];
-                      const photoUrl = photoByAnimalId.get(animal.id) ?? "/logo.png";
-                      return (
-                        <Link
-                          to={`/animals/${animal.id}`}
-                          key={animal.id}
-                          className="flex items-center justify-between gap-3 hover:bg-accent/40 rounded-md px-2 py-1"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <div className="h-8 w-8 rounded-full overflow-hidden bg-muted border border-border shrink-0">
-                              <AnimalPhotoLightbox
-                                animalId={animal.id}
-                                primaryUrl={(animal as any).primary_photo_url}
-                                primarySignedUrl={(animal as any).primary_photo_signed_url}
-                                fallbackUrl={photoUrl}
-                                alt={animal.tag}
-                                className="h-full w-full"
-                                thumbClassName="h-full w-full"
-                              />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="font-semibold truncate leading-tight">{animal.tag}</div>
-                              {animal.name && (
-                                <div className="text-[10px] text-muted-foreground leading-tight line-clamp-2 wrap-break-word min-h-[20px]">{animal.name}</div>
-                              )}
-                            </div>
-                          </div>
-                          <div className="text-right self-center">
-                            <div className="font-bold text-primary">{totals.liters.toFixed(1)}L</div>
-                            <div className="text-[10px] text-muted-foreground">{formatCurrency(totals.revenue)}</div>
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                  <div className="mt-2 pt-2 border-t flex items-center justify-between text-xs">
-                    <span>{t('reports.totalOverall') ?? 'Total general'}</span>
-                    <div className="text-right">
-                      <div className="font-bold">{reportData.summary.total_liters_produced.toFixed(1)}L</div>
-                      <div className="text-[10px] text-muted-foreground">{formatCurrency(reportData.summary.total_liters_produced * (tenantSettings?.default_price_per_l || 1))}</div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {datesDesc.map((dateKey) => {
-              const dayData = daily[dateKey];
-              const dayTotal = Object.values(dayData).reduce((sum, d: any) => sum + d.total_liters, 0);
-              const dayRevenue = dayTotal * (tenantSettings?.default_price_per_l || 1);
-              return (
-                <div key={dateKey} className="rounded-lg border bg-card">
-                  <button
-                    type="button"
-                    className="w-full p-3 flex items-baseline justify-between"
-                    onClick={() => setExpandedDateKey((prev) => (prev === dateKey ? null : dateKey))}
-                  >
-                    <div className="font-medium text-sm text-left">{formatDate(dateKey)}</div>
-                    <div className="text-right">
-                      <div className="font-semibold text-primary text-sm">{dayTotal.toFixed(1)}L</div>
-                      <div className="text-[10px] text-muted-foreground">{formatCurrency(dayRevenue)}</div>
-                    </div>
-                  </button>
-                  {expandedDateKey === dateKey && (
-                    <div className="p-3 pt-0 space-y-2">
-                      {allAnimals
-                        .filter((animal) => !!dayData[animal.id])
-                        .map((animal) => {
-                          const data: any = dayData[animal.id];
-                          const photoUrl = photoByAnimalId.get(animal.id) ?? "/logo.png";
-                          return (
-                            <Link
-                              to={`/animals/${animal.id}`}
-                              key={animal.id}
-                              className="flex items-center justify-between text-xs hover:bg-accent/40 rounded-md px-2 py-1"
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <div className="h-8 w-8 rounded-full overflow-hidden bg-muted border border-border shrink-0">
-                                  <AnimalPhotoLightbox
-                                    animalId={animal.id}
-                                    primaryUrl={(animal as any).primary_photo_url}
-                                    primarySignedUrl={(animal as any).primary_photo_signed_url}
-                                    fallbackUrl={photoUrl}
-                                    alt={animal.tag}
-                                    className="h-full w-full"
-                                    thumbClassName="h-full w-full"
-                                  />
-                                </div>
-                                <div className="min-w-0">
-                                  <div className="font-semibold truncate max-w-[140px] leading-tight">{animal.tag}</div>
-                                  {animal.name && (
-                                    <div className="text-[10px] text-muted-foreground leading-tight line-clamp-2 wrap-break-word max-w-[140px] min-h-[20px]">{animal.name}</div>
-                                  )}
-                                </div>
-                              </div>
-                              <div className="text-right self-center">
-                                <div className="text-muted-foreground">({Number(data.weight_lb).toFixed(1)})</div>
-                                <div className="font-semibold text-primary">{Number(data.total_liters).toFixed(1)}L</div>
-                              </div>
-                            </Link>
-                          );
-                        })}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-        {/* Table mode (default): keep controls and table together so only content switches */}
-        {!mobileCards && (
-          <>
-            <div className="flex items-center justify-between gap-2 border-b bg-muted/30 px-3 py-2">
-              <div className="text-xs text-muted-foreground">
-                {t('reports.showingAnimalsRange', {
-                  start: startIndex + 1,
-                  end: Math.min(endIndex, totalAnimals),
-                  total: totalAnimals,
-                })}
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setAnimalPage(p => Math.max(0, p - 1))}
-                  aria-label={t("common.previous")}
-                  disabled={animalPage === 0 || totalPages <= 1}
-                  className="w-9 px-0"
-                >
-                  <ChevronLeft />
-                </Button>
-                <span className="text-xs text-muted-foreground">
-                  {totalPages > 0 ? `${animalPage + 1}/${totalPages}` : '0/0'}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setAnimalPage(p => Math.min(totalPages - 1, p + 1))}
-                  aria-label={t("common.next")}
-                  disabled={animalPage >= totalPages - 1 || totalPages <= 1}
-                  className="w-9 px-0"
-                >
-                  <ChevronRight />
-                </Button>
-              </div>
-              </div>
-              <Table className="text-xs md:text-sm">
-            <TableHeader className="bg-muted/50">
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="sticky left-0 z-10 w-[80px] bg-muted px-2 py-2 md:w-[120px] md:px-4 md:py-3">
-                  {t('reports.dateLabel')}
-                </TableHead>
-                {visibleAnimals?.map((animal) => {
-                  const photoUrl = photoByAnimalId.get(animal.id) ?? "/logo.png";
-                  return (
-                    <TableHead key={animal.id} className="h-auto w-[90px] whitespace-normal px-2 py-2 text-center align-top font-semibold normal-case tracking-normal text-foreground md:w-[120px] md:px-3 md:py-3">
-                      <Link to={`/animals/${animal.id}`} className="flex flex-col items-center gap-1 hover:text-primary">
-                        <div className="h-10 w-10 rounded-full overflow-hidden bg-muted border border-border">
-                          <AnimalPhotoLightbox
-                            animalId={animal.id}
-                            primaryUrl={(animal as any).primary_photo_url}
-                            primarySignedUrl={(animal as any).primary_photo_signed_url}
-                            fallbackUrl={photoUrl}
-                            alt={animal.tag}
-                            className="h-full w-full"
-                            thumbClassName="h-full w-full"
-                          />
-                        </div>
-                        <div className="font-semibold truncate w-full leading-tight">{animal.tag}</div>
-                        <div className="text-[9px] md:text-xs text-muted-foreground font-normal leading-tight line-clamp-2 wrap-break-word w-full min-h-[24px] text-center">
-                          {animal.name || "\u00A0"}
-                        </div>
-                      </Link>
-                    </TableHead>
-                  );
-                })}
-                <TableHead className="sticky right-0 z-10 h-auto w-[70px] border-l bg-muted px-2 py-2 text-center md:w-[140px] md:px-4 md:py-3">
-                  <div>{t('reports.total')}</div>
-                  <div className="text-[9px] font-normal normal-case tracking-normal md:text-xs">{t('reports.revenue')}</div>
-                </TableHead>
+    <div className="space-y-3">
+      {months.length > 1 && (
+        <Select value={month} onValueChange={(v) => { setPickedMonth(v); setOpen(null); }}>
+          <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={t("reports.monthLabel")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {months.map((m) => (
+              <SelectItem key={m} value={m}>
+                {monthLabel(m)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      {/* Computer: days × cows, scrolls sideways with the day column fixed */}
+      <Card className="hidden overflow-hidden md:block">
+        <div className="max-h-[36rem] overflow-auto">
+          <Table>
+            <TableHeader className="sticky top-0 z-20 bg-card">
+              <TableRow>
+                <TableHead className="sticky left-0 z-30 min-w-28 bg-card">{t("reports.dateLabel")}</TableHead>
+                <TableHead className="text-right">{t("reports.total")}</TableHead>
+                {cows.map((c) => (
+                  <TableHead key={c.id} className="min-w-20 text-right normal-case">
+                    <Link to={`/animals/${c.id}`} className="block leading-tight hover:text-primary" title={c.name ?? c.tag}>
+                      <span className="font-semibold">{c.tag}</span>
+                      {c.name && <span className="block max-w-24 truncate text-xs font-normal">{c.name}</span>}
+                    </Link>
+                  </TableHead>
+                ))}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {dates.map((dateKey) => {
-                const dayData = daily[dateKey];
-                const dayTotal = Object.values(dayData).reduce((sum, d) => sum + d.total_liters, 0);
-                const dayRevenue = dayTotal * (tenantSettings?.default_price_per_l || 1);
-
-                return (
-                  <TableRow key={dateKey}>
-                    <TableCell className="sticky left-0 z-10 bg-card px-2 py-2 text-[10px] font-medium md:px-4 md:py-3 md:text-sm">
-                      {formatDate(dateKey)}
-                    </TableCell>
-                    {visibleAnimals?.map((animal) => {
-                      const data = dayData[animal.id];
-                      if (!data) {
-                        return (
-                          <TableCell key={animal.id} className="px-2 py-2 text-center text-muted-foreground md:px-3 md:py-3">
-                            -
-                          </TableCell>
-                        );
-                      }
-                      return (
-                        <TableCell key={animal.id} className="px-2 py-2 text-center tabular-nums md:px-3 md:py-3">
-                          <div>
-                            <div className="text-muted-foreground text-[10px] md:text-xs">({data.weight_lb.toFixed(1)})</div>
-                            <div className="font-semibold text-primary text-xs md:text-sm">{data.total_liters.toFixed(1)}L</div>
-                          </div>
-                        </TableCell>
-                      );
-                    })}
-                    <TableCell className="sticky right-0 z-10 border-l bg-card px-2 py-2 text-center tabular-nums md:px-4 md:py-3">
-                      <div className="font-semibold text-[10px] md:text-sm">{dayTotal.toFixed(1)}L</div>
-                      <div className="text-[9px] md:text-xs text-muted-foreground whitespace-nowrap">{formatCurrency(dayRevenue)}</div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-              {/* Totals Row */}
-              <TableRow className="border-t-2 bg-muted/50 font-bold hover:bg-muted/50">
-                <TableCell className="sticky left-0 z-10 bg-muted px-2 py-2 text-[10px] md:px-4 md:py-3 md:text-sm">
-                  {t('reports.total')}
-                </TableCell>
-                {visibleAnimals?.map((animal) => {
-                  const totals = animalTotals[animal.id];
-                  return (
-                    <TableCell key={animal.id} className="px-2 py-2 text-center tabular-nums md:px-3 md:py-3">
-                      <div className="font-bold text-primary text-xs md:text-sm">{totals.liters.toFixed(1)}L</div>
-                      <div className="text-[9px] md:text-xs text-muted-foreground whitespace-nowrap">{formatCurrency(totals.revenue)}</div>
-                    </TableCell>
-                  );
-                })}
-                <TableCell className="sticky right-0 z-10 border-l bg-muted px-2 py-2 text-center tabular-nums md:px-4 md:py-3">
-                  <div className="font-bold text-xs md:text-sm">{reportData.summary.total_liters_produced.toFixed(1)}L</div>
-                  <div className="text-[9px] md:text-xs text-muted-foreground whitespace-nowrap">{formatCurrency(reportData.summary.total_liters_produced * (tenantSettings?.default_price_per_l || 1))}</div>
-                </TableCell>
-              </TableRow>
+              {monthDays.map(({ key }) => (
+                <TableRow key={key}>
+                  <TableCell className="sticky left-0 z-10 bg-card">{periodLabel(key, "daily", from, to)}</TableCell>
+                  <TableCell className="text-right font-semibold tabular-nums">{liters(dayTotal(key))}</TableCell>
+                  {cows.map((c) => {
+                    const v = daily[key]?.[c.id];
+                    return (
+                      <TableCell
+                        key={c.id}
+                        className="text-right tabular-nums"
+                        title={v?.weight_lb ? t("reports.weighedLb", { lb: formatNumber(v.weight_lb, 1) }) : undefined}
+                      >
+                        {v?.total_liters ? formatNumber(v.total_liters, 1) : <span className="text-muted-foreground">—</span>}
+                      </TableCell>
+                    );
+                  })}
+                </TableRow>
+              ))}
             </TableBody>
-              </Table>
-          </>
-        )}
-      </CardContent>
-    </Card>
+            <TableFooter className="sticky bottom-0 z-20">
+              <TableRow>
+                <TableCell className="sticky left-0 z-10 bg-muted font-semibold">{t("reports.total")}</TableCell>
+                <TableCell className="text-right font-semibold tabular-nums">{liters(grandTotal)}</TableCell>
+                {cows.map((c) => (
+                  <TableCell key={c.id} className="text-right font-semibold tabular-nums">
+                    {formatNumber(c.total, 1)}
+                  </TableCell>
+                ))}
+              </TableRow>
+            </TableFooter>
+          </Table>
+        </div>
+      </Card>
+
+      {/* Phone: one row per day; opens to that day's cows */}
+      <ul className="divide-y overflow-hidden rounded-xl border bg-card md:hidden">
+        {monthDays.map(({ key }) => {
+          const isOpen = open === key;
+          const rows = Object.entries(daily[key] ?? {})
+            .filter(([, v]) => v.total_liters > 0)
+            .sort((a, b) => b[1].total_liters - a[1].total_liters);
+          return (
+            <li key={key}>
+              <button
+                type="button"
+                className="flex min-h-12 w-full items-center gap-2 px-4 py-2.5 text-left"
+                aria-expanded={isOpen}
+                onClick={() => setOpen(isOpen ? null : key)}
+              >
+                {isOpen ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
+                <span className="flex-1">{periodLabel(key, "daily", from, to)}</span>
+                <span className="text-xs text-muted-foreground">{t("reports.cowsCount", { count: rows.length })}</span>
+                <span className="w-20 text-right font-semibold tabular-nums">{liters(dayTotal(key))}</span>
+              </button>
+              {isOpen && (
+                <ul className="divide-y border-t bg-muted/30">
+                  {rows.map(([id, v]) => {
+                    const c = nameOf.get(id);
+                    return (
+                      <li key={id} className="flex items-center gap-2 py-2 pl-10 pr-4 text-sm">
+                        <Link to={`/animals/${id}`} className={cn("min-w-0 flex-1 truncate hover:underline")}>
+                          <span className="font-medium">{c?.tag ?? "—"}</span>
+                          {c?.name && <span className="text-muted-foreground"> · {c.name}</span>}
+                        </Link>
+                        <span className="tabular-nums">{liters(v.total_liters)}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+        <li className="flex items-center justify-between bg-muted/50 px-4 py-3 font-semibold">
+          <span>{t("reports.total")}</span>
+          <span className="tabular-nums">{liters(grandTotal)}</span>
+        </li>
+      </ul>
+    </div>
   );
 }

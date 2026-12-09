@@ -1,6 +1,7 @@
 import { formatDateOnly } from "@/utils/format";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useSemenStock } from "@/hooks/useReproduction";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ interface Props {
 export function SireSemenStockCard({ sireId }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { manageSires: canEdit } = usePermissions();
   const { data, isLoading } = useSemenStock({ sire_catalog_id: sireId });
 
   const batches = data?.items ?? [];
@@ -25,14 +27,16 @@ export function SireSemenStockCard({ sireId }: Props) {
     <Card>
       <CardHeader className="flex-row items-center justify-between">
         <CardTitle>{t("reproduction.semenStock")}</CardTitle>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate("/reproduction/semen/new")}
-        >
-          <Plus />
-          {t("reproduction.addStock")}
-        </Button>
+        {canEdit && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate("/reproduction/semen/new")}
+          >
+            <Plus />
+            {t("reproduction.addStock")}
+          </Button>
+        )}
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -52,8 +56,9 @@ export function SireSemenStockCard({ sireId }: Props) {
               <button
                 key={batch.id}
                 type="button"
+                disabled={!canEdit}
                 onClick={() => navigate(`/reproduction/semen/${batch.id}/edit`)}
-                className="flex w-full items-center justify-between gap-3 rounded-md border-b px-1 py-2 text-left transition-colors last:border-0 hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex w-full items-center justify-between gap-3 rounded-md border-b px-1 py-2 text-left transition-colors last:border-0 hover:bg-muted/40 disabled:cursor-default disabled:hover:bg-transparent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">
