@@ -118,19 +118,16 @@ export class UpdateService {
   }
 
   /**
-   * Download and install update using Capacitor Updater
-   * Note: Requires @capgo/capacitor-updater plugin
+   * Baja el bundle en segundo plano y lo deja como siguiente: se aplica cuando
+   * la app pasa a segundo plano o se vuelve a abrir, sin cortar lo que la
+   * persona está haciendo. Devuelve false si no se pudo (se reintenta en el
+   * próximo chequeo).
    */
-  async downloadAndInstall(updateInfo: VersionInfo): Promise<boolean> {
+  async downloadInBackground(updateInfo: VersionInfo): Promise<boolean> {
     try {
-      console.log("📦 Starting update process...");
-      console.log("Version:", updateInfo.version);
-      console.log("URL:", updateInfo.updateBundleUrl);
-
-      // Segunda barrera, por si este método se llama desde otro lado sin haber
-      // pasado por checkForUpdates(). Instalar el bundle igual no rompe la app,
-      // pero deja funciones muertas sin ninguna señal, que es lo que hay que
-      // evitar.
+      // Segunda barrera, por si este método se llama sin pasar por
+      // checkForUpdates(): un bundle sobre un APK viejo se instala sin error
+      // pero deja funciones muertas.
       if (updateInfo.minNativeBuild != null) {
         const nativeBuild = await getNativeBuild();
         if (nativeBuild === null || nativeBuild < updateInfo.minNativeBuild) {
@@ -141,49 +138,35 @@ export class UpdateService {
           return false;
         }
       }
-
+      // El updater 8 rechaza cualquier descarga sin el SHA-256 del zip.
       if (!updateInfo.checksum) {
         console.error("[update] version.json no trae checksum: el updater rechazaría la descarga.");
         return false;
       }
 
-      // Dynamic import to avoid errors if plugin not installed
       const { CapacitorUpdater } = await import("@capgo/capacitor-updater");
 
-      // Download update bundle
-      console.log("⬇️  Downloading update bundle...");
-      const downloadResult = await CapacitorUpdater.download({
-        url: updateInfo.updateBundleUrl,
-        version: updateInfo.version,
-        checksum: updateInfo.checksum,
-      });
-
-      console.log("✅ Download result:", downloadResult);
-
-      // downloadResult is BundleInfo which has 'id' directly
-      const bundleId = downloadResult.id;
-
-      if (!bundleId) {
-        throw new Error("Download succeeded but no bundle ID returned");
+      // Si ya se bajó (otro chequeo, o la app se cerró antes de aplicarla), no
+      // se vuelve a bajar: basta con dejarla como siguiente.
+      const { bundles } = await CapacitorUpdater.list();
+      let bundle = bundles.find(
+        (b) => b.version === updateInfo.version && b.status !== "error" && b.status !== "deleted"
+      );
+      if (!bundle) {
+        console.log("⬇️  Downloading update bundle", updateInfo.version);
+        bundle = await CapacitorUpdater.download({
+          url: updateInfo.updateBundleUrl,
+          version: updateInfo.version,
+          checksum: updateInfo.checksum,
+        });
       }
+      if (!bundle?.id) throw new Error("Download succeeded but no bundle ID returned");
 
-      console.log("📦 Bundle ID:", bundleId);
-
-      // Set the new bundle as current (will apply on next reload)
-      console.log("🔄 Setting new bundle...");
-      await CapacitorUpdater.set({ id: bundleId });
-
-      console.log("🚀 Reloading app...");
-
-      // Reload app to apply update
-      await CapacitorUpdater.reload();
-
+      await CapacitorUpdater.next({ id: bundle.id });
+      console.log("✅ Update", updateInfo.version, "ready; applies on next background/launch");
       return true;
     } catch (error) {
-      console.error("❌ Update failed:", error);
-      if (error instanceof Error) {
-        console.error("Error message:", error.message);
-      }
+      console.error("❌ Update download failed:", error);
       return false;
     }
   }

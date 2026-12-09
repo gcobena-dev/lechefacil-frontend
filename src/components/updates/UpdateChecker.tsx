@@ -1,14 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  updateService,
-  type NativeUpdateRequired,
-  type UpdateCheckResult,
-} from '@/services/updateService';
+import { updateService, type NativeUpdateRequired } from '@/services/updateService';
+import { ApkInstaller, canInstallApkInApp } from '@/services/apkInstaller';
 import { toast } from 'sonner';
-import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { Capacitor } from '@capacitor/core';
-import { UpdateLoadingOverlay } from './UpdateLoadingOverlay';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,45 +22,31 @@ const LAST_ANNOUNCED_BUNDLE_KEY = 'lechefacil:lastAnnouncedBundle';
 
 export const UpdateChecker = () => {
   const { t } = useTranslation();
-  const [isUpdating, setIsUpdating] = useState(false);
-  const [updateMessage, setUpdateMessage] = useState('');
-  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
-  const [installedVersion, setInstalledVersion] = useState('');
   // El shell instalado no puede correr el bundle publicado: hay que instalar un
-  // APK, no descargar nada. No se puede descartar con un "después" porque la
-  // app se queda con funciones muertas hasta que se instale.
+  // APK. No se puede descartar con un "después" porque la app se queda con
+  // funciones muertas hasta que se instale.
   const [nativeUpdate, setNativeUpdate] = useState<NativeUpdateRequired | null>(null);
+  // Ruta del APK ya bajado por la app (APK 0.0.991+): el botón abre el instalador
+  // directo. Sin ella, el botón abre el enlace en el navegador.
+  const [apkPath, setApkPath] = useState<string | null>(null);
   // Cuándo se consultó por última vez, para no repetir en cada resume.
-  const lastCheckRef = useRef(Date.now());
-  // Actualización OTA disponible, a la espera de que el usuario acepte.
-  const [pendingUpdate, setPendingUpdate] = useState<UpdateCheckResult['update']>(null);
+  const lastCheckRef = useRef(0);
+  // Evita bajar dos veces lo mismo si coinciden el chequeo inicial y un resume.
+  const busyRef = useRef(false);
+  const stagedRef = useRef<string | null>(null);
 
-  const installUpdate = async (update: NonNullable<UpdateCheckResult['update']>) => {
-    console.log('🔄 User accepted update');
-
-    // Block UI with overlay
-    setIsUpdating(true);
-    setUpdateMessage(t('updates.downloading'));
-
-    try {
-      // Download and apply update
-      const success = await updateService.downloadAndInstall(update);
-
-      if (success) {
-        setUpdateMessage(t('updates.updateSuccess'));
-        // App should reload automatically, but just in case:
-        setTimeout(() => {
-          window.location.reload();
-        }, 1000);
-      } else {
-        setIsUpdating(false);
-        toast.error(t('updates.updateError'));
+  const installApk = async () => {
+    if (apkPath) {
+      try {
+        await ApkInstaller.install({ path: apkPath });
+        return;
+      } catch (error) {
+        console.error('[update] No se pudo abrir el instalador', error);
       }
-    } catch (error) {
-      console.error('❌ Update failed:', error);
-      setIsUpdating(false);
-      toast.error(t('updates.updateError'), { description: String(error) });
     }
+    // Abre en el navegador del sistema: la descarga de un APK dentro del
+    // WebView no dispara el instalador.
+    if (nativeUpdate?.apkUrl) window.open(nativeUpdate.apkUrl, '_blank');
   };
 
   useEffect(() => {
@@ -104,10 +85,10 @@ export const UpdateChecker = () => {
             return;
           }
 
-          // Show success dialog after a short delay
           setTimeout(() => {
-            setInstalledVersion(version);
-            setShowSuccessDialog(true);
+            toast.success(t('updates.updateInstalledTitle'), {
+              description: t('updates.updateInstalledSuccess', { version }),
+            });
           }, 1000);
         }
       } catch (error) {
@@ -119,34 +100,51 @@ export const UpdateChecker = () => {
     checkIfJustUpdated();
 
     const checkForUpdates = async () => {
+      if (busyRef.current) return;
+      busyRef.current = true;
       try {
-        console.log('🔍 Checking for updates...');
         const { update, nativeUpdate: native } = await updateService.checkForUpdates();
 
         if (native) {
           console.warn(
-            `📵 APK ${native.installedBuild ?? 'desconocido'} es anterior al mínimo ` +
-              `${native.minNativeBuild}: se requiere instalar desde la tienda.`
+            `📵 APK ${native.installedBuild ?? 'desconocido'} no puede recibir ` +
+              `${native.version} por dentro: hay que instalar el APK.`
           );
+          if (canInstallApkInApp() && native.apkUrl) {
+            // Se baja por debajo y sólo se avisa cuando ya está listo para instalar.
+            try {
+              const { path } = await ApkInstaller.download({
+                url: native.apkUrl,
+                version: native.version,
+              });
+              setApkPath(path);
+            } catch (error) {
+              console.error('[update] No se pudo bajar el APK; queda el enlace', error);
+            }
+          }
           setNativeUpdate(native);
           return;
         }
 
-        if (update) {
-          console.log('📦 Update available:', update.version);
-
-          // Ask first (ConfirmDialog below); the download starts on accept.
-          setPendingUpdate(update);
-        } else {
-          console.log('✅ Already on latest version');
+        // Actualización por dentro: se baja sin preguntar y se aplica la
+        // próxima vez que la app pase a segundo plano o se abra.
+        if (update && stagedRef.current !== update.version) {
+          const ok = await updateService.downloadInBackground(update);
+          if (ok) {
+            stagedRef.current = update.version;
+            toast.info(t('updates.updateReady', { version: update.version }));
+          }
         }
       } catch (error) {
+        // Sin conexión o servidor caído: se reintenta en el próximo chequeo.
         console.error('❌ Error checking for updates:', error);
-        // Silently fail - don't bother the user if update check fails
+      } finally {
+        busyRef.current = false;
       }
     };
 
     // Check on mount with slight delay to ensure app is ready
+    lastCheckRef.current = Date.now();
     const timer = setTimeout(() => {
       checkForUpdates();
     }, 2000);
@@ -179,86 +177,35 @@ export const UpdateChecker = () => {
     return () => cleanups.forEach((fn) => fn());
   }, [t]);
 
-  // Render overlay when updating and success dialog
   return (
-    <>
-      {isUpdating && <UpdateLoadingOverlay message={updateMessage} />}
-
-      <ConfirmDialog
-        open={!!pendingUpdate}
-        onOpenChange={(open) => {
-          if (!open) {
-            if (pendingUpdate) console.log('⏭️  User declined update');
-            setPendingUpdate(null);
-          }
-        }}
-        destructive={false}
-        title={t('updates.newVersionAvailable')}
-        description={
-          pendingUpdate
-            ? t('updates.updateAvailableDescription', {
-                version: pendingUpdate.version,
-                changelog: pendingUpdate.changelog || '',
-              })
-            : undefined
-        }
-        confirmLabel={t('updates.updateNow')}
-        cancelLabel={t('updates.updateLater')}
-        onConfirm={() => {
-          const update = pendingUpdate;
-          setPendingUpdate(null);
-          if (update) void installUpdate(update);
-        }}
-      />
-
-      {/* Sin botón de cierre ni onOpenChange: mientras el APK sea viejo el
-          bundle no se puede instalar, así que ofrecer "más tarde" sólo deja al
-          usuario con una app a medias sin saberlo. */}
-      <AlertDialog open={!!nativeUpdate}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t('updates.nativeUpdateTitle')}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('updates.nativeUpdateMessage', {
-                version: nativeUpdate?.version ?? '',
-              })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            {nativeUpdate?.apkUrl && (
-              <AlertDialogAction
-                onClick={() => {
-                  // Abre en el navegador del sistema: la descarga de un APK
-                  // dentro del WebView no dispara el instalador.
-                  window.open(nativeUpdate.apkUrl as string, '_blank');
-                }}
-              >
-                {t('updates.nativeUpdateAction')}
-              </AlertDialogAction>
-            )}
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      <AlertDialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t('updates.updateInstalledTitle')}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('updates.updateInstalledSuccess', { version: installedVersion })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogAction onClick={() => setShowSuccessDialog(false)}>
-              {t('common.ok')}
+    /* Sin botón de cierre ni onOpenChange: mientras no se instale el APK la app
+       queda a medias, así que no se ofrece "más tarde". */
+    <AlertDialog open={!!nativeUpdate}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {apkPath ? t('updates.nativeUpdateReadyTitle') : t('updates.nativeUpdateTitle')}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {apkPath
+              ? t('updates.nativeUpdateReadyMessage', { version: nativeUpdate?.version ?? '' })
+              : t('updates.nativeUpdateMessage', { version: nativeUpdate?.version ?? '' })}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          {(apkPath || nativeUpdate?.apkUrl) && (
+            <AlertDialogAction
+              onClick={(e) => {
+                // El diálogo sigue abierto: si se vuelve sin instalar, el botón sigue ahí.
+                e.preventDefault();
+                void installApk();
+              }}
+            >
+              {apkPath ? t('updates.nativeUpdateInstall') : t('updates.nativeUpdateAction')}
             </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
+          )}
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 };

@@ -18,6 +18,14 @@ export default {
     "dentro: hay que instalar la app de nuevo. Hasta entonces algunas " +
     "funciones no van a responder.",
   nativeUpdateAction: "Descargar e instalar",
+  nativeUpdateReadyTitle: "Nueva versión lista para instalar",
+  nativeUpdateReadyMessage:
+    "La versión {{version}} ya se descargó. Toca Instalar y confirma en la " +
+    "pantalla de Android; tus datos y tu sesión se mantienen. La primera vez " +
+    "Android pide permiso para instalar desde LecheFacil: actívalo y vuelve.",
+  nativeUpdateInstall: "Instalar",
+  updateReady:
+    "Versión {{version}} descargada: se aplica la próxima vez que abras la app.",
   updateInstalledTitle: "¡Actualización completada!",
   updateInstalledSuccess:
     "La aplicación se ha actualizado correctamente a la versión {{version}}.",
