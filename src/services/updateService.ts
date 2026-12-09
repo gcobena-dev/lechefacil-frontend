@@ -13,6 +13,8 @@ interface VersionInfo {
   changelog: string;
   /** versionCode de APK que este bundle necesita para funcionar. */
   minNativeBuild?: number;
+  /** SHA-256 (hex) del zip: el updater 8 no descarga sin él. */
+  checksum?: string;
 }
 
 /** El shell instalado es más viejo de lo que el bundle publicado necesita. */
@@ -140,6 +142,11 @@ export class UpdateService {
         }
       }
 
+      if (!updateInfo.checksum) {
+        console.error("[update] version.json no trae checksum: el updater rechazaría la descarga.");
+        return false;
+      }
+
       // Dynamic import to avoid errors if plugin not installed
       const { CapacitorUpdater } = await import("@capgo/capacitor-updater");
 
@@ -148,6 +155,7 @@ export class UpdateService {
       const downloadResult = await CapacitorUpdater.download({
         url: updateInfo.updateBundleUrl,
         version: updateInfo.version,
+        checksum: updateInfo.checksum,
       });
 
       console.log("✅ Download result:", downloadResult);

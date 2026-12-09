@@ -280,6 +280,16 @@ jobs:
           aws s3 cp update.zip \
             "s3://${S3_MOBILE_BUCKET}/updates/${VERSION}.zip"
 
+          # El updater 8 rechaza cualquier descarga sin el SHA-256 del zip
+          # ("Checksum required"): sin esto ningún teléfono puede actualizar.
+          CHECKSUM=$(sha256sum update.zip | cut -d' ' -f1)
+          echo "🔏 checksum: $CHECKSUM"
+          MIN_OTA_VERSION=$(node -p "require('./package.json').minOtaVersion ?? ''")
+          if [ -z "$MIN_OTA_VERSION" ]; then
+            echo "❌ Falta 'minOtaVersion' en package.json."
+            exit 1
+          fi
+
           # Generate version.json
           echo "📝 Generating version.json..."
           cat > version.json <<EOF
@@ -290,6 +300,8 @@ jobs:
             "apkUrl": "https://${S3_MOBILE_BUCKET}.s3.${AWS_REGION}.amazonaws.com/lechefacil-${VERSION}.apk",
             "latestApkUrl": "https://${S3_MOBILE_BUCKET}.s3.${AWS_REGION}.amazonaws.com/lechefacil-latest.apk",
             "updateBundleUrl": "https://${S3_MOBILE_BUCKET}.s3.${AWS_REGION}.amazonaws.com/updates/${VERSION}.zip",
+            "checksum": "${CHECKSUM}",
+            "minOtaVersion": "${MIN_OTA_VERSION}",
             "releaseDate": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
             "minVersion": "0.0.1",
             "changelog": "Release ${VERSION}"
